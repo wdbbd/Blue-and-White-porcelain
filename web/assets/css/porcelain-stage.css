@@ -10,7 +10,7 @@
 .scene-edition body{background:#d8dfd5;min-height:100vh;min-height:100dvh}
 .scene-edition .exhibition{position:relative;width:100%;max-width:none;margin:0;padding:0}
 .scene-edition .paper-theatre,.scene-edition .theatre-viewport{height:100vh;height:100dvh;width:100%;min-height:300px}
-.scene-edition .paper-theatre{border:0;border-radius:0;box-shadow:none;background-color:var(--sky);background-image:radial-gradient(ellipse at 48% 60%,#fff6de91,transparent 71%),linear-gradient(165deg,#e8eadc80 3%,transparent 44%,#e7e4d7 100%);transition:background-color .65s ease}
+.scene-edition .paper-theatre{border:0;border-radius:0;box-shadow:none;background-color:var(--sky);background-image:radial-gradient(ellipse at 48% 60%,#fff6de91,transparent 71%),linear-gradient(165deg,#e8eadc80 3%,transparent 44%,#e7e4d7 100%);transition:none}
 .scene-edition .paper-theatre:before{opacity:.22}
 .scene-edition .site-header{position:absolute;inset:0 0 auto;z-index:4;border-color:var(--rule);color:var(--text);background:none}
 .scene-edition .header-inner{height:var(--topbar);max-width:none;padding:0 var(--gutter);flex-direction:row;justify-content:space-between}
@@ -62,11 +62,18 @@ html[data-binding=open] .bound-case,html[data-binding=opening] .bound-case{point
 .sweep-veil{position:absolute;inset:0 auto 0 0;width:2066px;transform-origin:0 0;background:linear-gradient(90deg,#3b4540 2038px,rgb(59 69 64 / .45) 2048px,transparent 2064px);will-change:transform,opacity}
 
 .page-edge.front{background:linear-gradient(90deg,#baac94,#ddcfb2 36%,#d2bfa1 71%,#dacaac)}.page-edge.front svg{display:block;width:100%;height:100%}.scene-edition .binding-shadow{background:radial-gradient(ellipse closest-side,#40525467 5%,#40525450 48%,#40525420 75%,transparent 100%);border-radius:0}
-/* Home remains outside the animated scene, reachable while a page is moving. */
-.return-cover{display:none}.scene-edition[data-binding=open] .return-cover,.scene-edition[data-binding=opening] .return-cover{display:inline-flex;align-items:center;padding:6px 12px;min-height:34px;border:1px solid #42657399;border-radius:2px;background:#f6f0dd;color:#1d4656;font:600 13px var(--serif);cursor:pointer}.scene-edition .return-cover:hover{background:#224959;color:#fff3dc}.scene-edition .mast-tools{gap:12px}.scene-edition .camera-tools .orbit-mode{padding:0 10px;border-color:#456975}.scene-edition .camera-tools .orbit-mode[aria-pressed=true]{background:#244d5c;color:#fff3dc}.scene-edition .camera-tools>span{display:none}.scene-edition .theatre-viewport{cursor:ew-resize}.scene-edition .theatre-viewport:active,.scene-edition[data-binding=closed] .theatre-viewport{cursor:default}.scene-edition [data-gesture=orbit] .theatre-viewport{cursor:grab}.scene-edition [data-gesture=orbit] .theatre-viewport:active{cursor:grabbing}.scene-edition .floor-portal{cursor:pointer}.scene-edition .stage-help{pointer-events:none}
-@media(max-width:450px){.scene-edition .mast-tools{gap:8px}.scene-edition .return-cover{font-size:12px;padding:5px 7px}.scene-edition .stage-help{font-size:9px}}
+/* The cover is the first stop on the chapter rail; it is not a second pager. */
+.return-cover{display:none}
+.scene-edition .chapter-numbers{position:relative;align-items:center}
+.scene-edition .chapter-numbers .return-cover:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 12px 0 4px;margin-right:3px;border:0;border-inline-end:1px solid #45677355;background:transparent;color:#284e5e;font:600 13px var(--serif);letter-spacing:.03em;white-space:nowrap;cursor:pointer}
+.scene-edition .chapter-numbers .return-cover:hover{color:#733e30;text-decoration:underline;text-underline-offset:4px}
+.scene-edition .book-nav :focus-visible{outline:2px solid #365d70;outline-offset:2px}
+@media(min-width:980px){.scene-edition .chapter-numbers .return-cover{position:absolute;right:calc(100% + 5px)}}
+@media(max-width:450px){.scene-edition .chapter-numbers{gap:1px}.scene-edition .chapter-numbers .return-cover:not([hidden]){padding:0 5px 0 0;margin-right:1px;font-size:12px}.scene-edition .chapter-numbers a{min-width:23px;width:clamp(23px,6.5vw,29px);padding:2px 0}}
+.scene-edition .camera-tools .orbit-mode{padding:0 10px;border-color:#456975}.scene-edition .camera-tools .orbit-mode[aria-pressed=true]{background:#244d5c;color:#fff3dc}.scene-edition .camera-tools>span{display:none}.scene-edition .theatre-viewport{cursor:ew-resize}.scene-edition .theatre-viewport:active,.scene-edition[data-binding=closed] .theatre-viewport{cursor:default}.scene-edition [data-gesture=orbit] .theatre-viewport{cursor:grab}.scene-edition [data-gesture=orbit] .theatre-viewport:active{cursor:grabbing}.scene-edition .floor-portal{cursor:pointer}.scene-edition .stage-help{pointer-events:none}
+@media(max-width:450px){.scene-edition .mast-tools{gap:8px}.scene-edition .stage-help{font-size:9px}}
 /* The spread is longer front-to-back; only the back two-thirds carry pop-ups. */
-.scene-edition .theatre-world{--folio-h:508px;height:var(--folio-h);top:calc(-.5 * var(--folio-h))}.scene-edition .page-bank{height:var(--folio-h)}
+.scene-edition .theatre-world{height:var(--folio-h);top:calc(-.5 * var(--folio-h))}.scene-edition .page-bank{height:var(--folio-h)}
 .scene-edition .theatre-rig{top:56.5%}.scene-edition .card-foot{transform:translateZ(calc(var(--foot-z,0px)*var(--paper-spring,1)))}
 /* One cloth-covered board, with the print painted directly on its inside.
    The rim closes the 3-D section even when the cover is seen edge-on. */
@@ -85,7 +92,7 @@ html[data-binding=open] .bound-case,html[data-binding=opening] .bound-case{point
 .floor-panel.on-pastedown{--paper-spring:0}
 .bent-paper{position:absolute;inset:0;transform-origin:0 0;transform-style:preserve-3d;transform:scaleZ(var(--paper-spring,1));pointer-events:none}
 .surface-band,.curl-band,.curl-side{position:absolute;left:0;top:0;height:100%;transform-origin:0 0}
-.surface-band,.curl-side{background-color:#eee5cf;background-image:var(--ink),linear-gradient(90deg,#f6edd5df,#f6ecd4d4),var(--art);background-size:450px 508px;background-repeat:no-repeat;backface-visibility:hidden}
+.surface-band,.curl-side{background-color:#eee5cf;background-image:var(--ink),linear-gradient(90deg,#f6edd5df,#f6ecd4d4),var(--art);background-size:450px var(--folio-h),450px var(--folio-h),450px 450px;background-repeat:no-repeat;backface-visibility:hidden}
 .surface-band:after{content:'';position:absolute;inset:0;background:var(--relief);pointer-events:none}
 .scene-edition .floor-portal{bottom:33px;right:29px;line-height:1.25;transform:translateZ(2px)}
 .scene-edition .page-edge.front,.scene-edition .page-edge.rear{height:53px;background:none;transform:translateZ(35px) rotateX(-90deg)}.page-edge.rear svg{display:block;width:100%;height:100%}
@@ -93,10 +100,10 @@ html[data-binding=open] .bound-case,html[data-binding=opening] .bound-case{point
 .scene-edition .printed-notes{border-top:1px solid #9c988477;margin-top:16px;padding-top:10px}.printed-notes small{color:#835945;letter-spacing:.15em}.printed-notes b{display:block;font:700 16px var(--serif);margin:11px 0 4px}.printed-notes p{font:14px/1.65 var(--serif);margin:0}
 @media(max-width:760px) and (orientation:portrait){.scene-edition .theatre-rig{top:49%}}
 @media(max-height:600px) and (min-aspect-ratio:1/1){.scene-edition .theatre-rig{top:59%}}
-.ground-proof{position:absolute;inset:0;transform:translateZ(-.45px);background-color:#ede4d0;background-image:var(--ink),linear-gradient(90deg,#f6edd5df,#f6ecd4d4),var(--art);background-size:450px 508px;backface-visibility:hidden}.scene-edition .curl-viewport{position:absolute;inset:0;z-index:1;pointer-events:none}.curl-viewport[hidden]{display:none}
+.ground-proof{position:absolute;inset:0;transform:translateZ(-.45px);background-color:#ede4d0;background-image:var(--ink),linear-gradient(90deg,#f6edd5df,#f6ecd4d4),var(--art);background-size:450px var(--folio-h),450px var(--folio-h),450px 450px;backface-visibility:hidden}.scene-edition .curl-viewport{position:absolute;inset:0;z-index:1;pointer-events:none}.curl-viewport[hidden]{display:none}
 /* Overlay and book cameras have identical origins. The paper keeps the same
    projection without sharing the flat art's compositor sorting context. */
-.scene-edition .curl-viewport{width:100%;height:100%;perspective-origin:50% 54%}.curl-rig{position:absolute;left:50%;top:56.5%;width:0;height:0;transform-style:preserve-3d}.curl-world{position:absolute;left:-450px;top:-254px;width:900px;height:508px;transform-origin:center;transform-style:preserve-3d;will-change:transform}/* The two printed faces are clipped independently to each oblique material facet. */
+.scene-edition .curl-viewport{width:100%;height:100%;perspective-origin:50% 54%}.curl-rig{position:absolute;left:50%;top:56.5%;width:0;height:0;transform-style:preserve-3d}.curl-world{position:absolute;left:-450px;top:calc(-.5 * var(--folio-h));width:900px;height:var(--folio-h);transform-origin:center;transform-style:preserve-3d;will-change:transform}/* The two printed faces are clipped independently to each oblique material facet. */
 .scene-edition .cover-intro .open-hint{display:block;margin-top:12px;font:12px/1.4 var(--serif);letter-spacing:.05em;color:#47626a}
 .scene-edition:not([data-binding=closed]) .open-volume,.scene-edition:not([data-binding=closed]) .cover-intro{display:block;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility 0s .16s}
 .scene-edition[data-binding=closed] .cover-intro,.scene-edition[data-binding=closed] .open-volume{opacity:1;transition:opacity .2s ease}
@@ -105,3 +112,15 @@ html[data-binding=open] .bound-case,html[data-binding=opening] .bound-case{point
 @media(prefers-reduced-motion:reduce){.scene-edition .open-volume,.scene-edition .cover-intro{transition:none!important}}
 @keyframes folio-chrome-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){html.scene-edition[data-binding=open] :is(.stage-caption,.camera-tools,.book-nav){animation:folio-chrome-in .22s ease-out both}}
+
+/* The printed landscape is square; the extra leaf length is for type, not stretched artwork. */
+.scene-edition .cover-pastedown{background-size:100% 100%,450px var(--folio-h),450px var(--folio-h),450px 450px}
+.scene-edition .page-bank.left .underboard{background-size:100% auto}
+.scene-edition .sheet-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.scene-edition .sheet-canvas[hidden],.scene-edition .mesh-sheet .turn-strips{display:none}
+.scene-edition .theatre-viewport,.scene-edition .curl-viewport{perspective-origin:50% var(--lens-y,32%)}
+@media(max-width:760px) and (orientation:portrait){.scene-edition .field-note{top:65%}.scene-edition .page-arrow{padding-inline:5px}}
+
+.scene-edition .stage-sky-fade{position:absolute;inset:0;z-index:-2;opacity:0;background-image:inherit;pointer-events:none}
+
+@media(max-width:370px){.scene-edition .header-inner{padding-inline:8px;gap:3px}.scene-edition .brand svg{width:22px;height:22px}.scene-edition .brand b{font-size:15px}.scene-edition .site-nav{gap:4px;font-size:10px;letter-spacing:0}}

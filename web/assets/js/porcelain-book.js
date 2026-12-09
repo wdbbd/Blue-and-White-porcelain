@@ -49,8 +49,7 @@
     });
     if (animateArt && !reduced.matches) spreads[to].classList.add('rising');
     jumps.forEach((jump, item) => item === to ? jump.setAttribute('aria-current', 'page') : jump.removeAttribute('aria-current'));
-    prev.disabled = !window.inkStage && to === 0;
-    if(window.inkStage){const caption=to===0?'返回封面':'上一页';prev.querySelector('span').textContent=caption;prev.setAttribute('aria-label',caption);}
+    prev.disabled = to === 0;
     next.disabled = to === spreads.length - 1;
     label.textContent = `${number(to + 1)} / ${number(spreads.length)} · ${spreads[to].dataset.title}`;
   }
@@ -80,7 +79,7 @@
   }
   function refreshGrips(){grips.forEach((g,i)=>{g.hidden=i===0 ? index===0 : index===spreads.length-1;});}
   function begin(to,options={}) {
-    if(window.inkStage){motion={from:index,to,options,w:book.clientWidth/2,mobile:compact.matches,focus:spreads[index].contains(document.activeElement),stage:true,p:0};book.classList.add('is-turning');window.inkStage.draw(index,to,0);return;}
+    if(window.inkStage){motion={from:index,to,options,focus:spreads[index].contains(document.activeElement),stage:true,p:0};book.classList.add('is-turning');window.inkStage.draw(index,to,0);return;}
     const from=index, older=spreads[from], newer=spreads[to], forward=to>from;
     const mobile=compact.matches, r=book.getBoundingClientRect(), w=mobile?r.width:r.width/2, h=r.height;
     const dir=mobile?1:(forward?1:-1), x0=(!mobile&&forward)?w:0;
@@ -185,7 +184,7 @@
     event.preventDefault();
     turn(Number(link.dataset.turn));
   });
-  prev.addEventListener('click', () => index===0&&window.inkStage?window.inkStage.closeVolume():turn(index-1));
+  prev.addEventListener('click', () => turn(index - 1));
   next.addEventListener('click', () => turn(index + 1));
   addEventListener('hashchange', () => {
     const to = hashIndex();
@@ -195,7 +194,6 @@
   addEventListener('keydown', event => {
     if (event.defaultPrevented || event.repeat || dialog.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.('input,textarea,select,[contenteditable],#xq-assistant')) return;
     const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-    if(window.inkStage&&direction===-1&&index===0&&window.inkStage.binding==='open'){event.preventDefault();window.inkStage.closeVolume();return;}
     if (direction && valid(index + direction)) { event.preventDefault(); turn(index + direction); }
   });
   grips.forEach((button,i)=>button.addEventListener('click',()=>{if(performance.now()>suppressUntil)turn(index+(i?1:-1));}));

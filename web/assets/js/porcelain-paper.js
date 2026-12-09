@@ -2,7 +2,7 @@
 // Both the stationary signatures and the turning skin use the same profile and ink.
 (() => {
 'use strict';
-const W=450,H=508,PEAK=34,steps=[0,4,9,15,23,34,47,63,83,107,135,166,200,240,290,360,W];
+const W=450,H=600,PEAK=34,steps=[0,4,9,15,23,34,47,63,83,107,135,166,200,240,290,360,W];
 const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=sat(x);return x*x*(3-2*x)},fmt=v=>Object.is(v,-0)?'0':v.toFixed(6);
 function height(d){const x=Math.max(0,d)/41;return PEAK*x*Math.exp(1-x)*(1-ease((d-120)/152));}
 const zAt=steps.map(height);
@@ -21,11 +21,11 @@ const prints=new Map();
 function ink(sc,i,right,portal){const key=[i,+right,+portal].join('/');if(prints.has(key))return prints.get(key);
  const n=notes[i],idx=right?3:0,x=right?71:27,folio=String(i+1).padStart(2,'0');
  const text=(x,y,size,str,style='')=>`<text x="${x}" y="${y}" font-size="${size}" ${style}>${escape(str)}</text>`;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><linearGradient id="v" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f5ecd7" stop-opacity="0"/><stop offset=".28" stop-color="#f5ecd7" stop-opacity=".9"/><stop offset="1" stop-color="#f3ead3" stop-opacity=".96"/></linearGradient></defs><rect x="0" y="288" width="450" height="220" fill="url(#v)"/><rect x="12.5" y="12.5" width="425" height="483" fill="none" stroke="#607582" stroke-opacity=".40"/><g font-family="SimSun, Songti SC, serif" fill="#284a5b">${text(right?68:26,33,10,right?'JINGDEZHEN　/　PORCELAIN STUDIES':'青 花 一 线　/　纸 上 展 厅','letter-spacing="1.6"')}
- <path d="M${x} 340h28" stroke="#935e49" stroke-width="2"/>${text(x+36,344,11,right?['看器手记','釉下笔记','比较手记','纹样手记','窑火手记','工坊手记'][i]+'　/　'+folio:'观物笔记　/　'+folio,'fill="#7f5444" letter-spacing="1.6"')}
- ${text(x,376,22,n[idx],'font-weight="700"')}${text(x,406,15,n[idx+1])}${text(x,429,15,n[idx+2])}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><linearGradient id="v" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f5ecd7" stop-opacity="0"/><stop offset=".28" stop-color="#f5ecd7" stop-opacity=".9"/><stop offset="1" stop-color="#f3ead3" stop-opacity=".96"/></linearGradient></defs><rect x="0" y="${H-235}" width="450" height="235" fill="url(#v)"/><rect x="12.5" y="12.5" width="425" height="${H-25}" fill="none" stroke="#607582" stroke-opacity=".40"/><g font-family="SimSun, Songti SC, serif" fill="#284a5b">${text(right?68:26,33,10,right?'JINGDEZHEN　/　PORCELAIN STUDIES':'青 花 一 线　/　纸 上 展 厅','letter-spacing="1.6"')}
+ <g transform="translate(0 ${H-508})"><path d="M${x} 340h28" stroke="#935e49" stroke-width="2"/>${text(x+36,344,11,right?['看器手记','釉下笔记','比较手记','纹样手记','窑火手记','工坊手记'][i]+'　/　'+folio:'观物笔记　/　'+folio,'fill="#7f5444" letter-spacing="1.6"')}
+ ${text(x,376,24,n[idx],'font-weight="700"')}${text(x,406,16,n[idx+1])}${text(x,429,16,n[idx+2])}
  ${right?text(421,486,10,folio+' / 06','text-anchor="end" letter-spacing="2"')+(portal?text(420,466,18,sc.go+' ↗','text-anchor="end" font-weight="700" text-decoration="underline"'):''):text(28,474,11,sc.en,'font-family="Georgia,serif" letter-spacing="1.7"')+'<rect x="330" y="455" width="66" height="24" fill="none" stroke="#ac7761"/>'+text(363,472,13,sc.mark,'text-anchor="middle" fill="#99563f"')}
- </g></svg>`;const result=svgURL(svg);prints.set(key,result);return result;}
+ </g></g></svg>`;const result=svgURL(svg);prints.set(key,result);return result;}
 function setPrint(node,prefix,sc,i,right,portal){node.style.setProperty('--'+prefix+'ink',ink(sc,i,right,portal));node.style.setProperty('--'+prefix+'art',`url("${new URL('assets/img/hall/book-ink-'+sc.floor+'.webp',document.baseURI).href}")`);}
 function make(tag,cls,base){const n=document.createElement(tag);n.className=cls;base.append(n);return n;}
 function skin(panel,k,sc,i){const root=make('div','bent-paper',panel);root.setAttribute('aria-hidden','true');setPrint(root,'',sc,i,!!k,false);make('div','ground-proof',root);
@@ -54,9 +54,9 @@ function profile(bank,right,gauge,count){
 // adjacent faces share an entire ruling, not just its centre point. This lets
 // a picked corner lead without stretching the print, tearing seams, or making
 // a second curl. Only the one loose sheet moves; the binding stays pinned.
-function curl(host){
+function curl(host,mesh=null){
  const rad=Math.PI/180,PI=Math.PI,bands=[];
- let length=0,pair='',lastSlant=NaN;
+ let length=0,pair='',lastSlant=NaN,lastMode=null;
  for(let i=1;i<steps.length;i++){
   const dx=steps[i]-steps[i-1],n=Math.ceil(dx/16),w=dx/n,dh=(zAt[i]-zAt[i-1])/n;
   const ds=Math.hypot(w,dh),rest=Math.atan2(dh,w);
@@ -70,10 +70,11 @@ function curl(host){
  // sewn margin. At either endpoint the very same facets fit the resting gutter.
  const skewAt=s=>s<=72||length-s<1e-6?0:84*Math.pow(Math.sin(PI*(s-72)/(length-72)),1.35);
  for(const b of bands){b.mid=(b.s+b.ds*.5)/length;b.sk0=skewAt(b.s);b.sk1=skewAt(b.s+b.ds);}
- function cut(slant){
-  if(slant===lastSlant)return;lastSlant=slant;
+ function cut(slant,gpu){
+  if(slant===lastSlant&&gpu===lastMode)return;lastSlant=slant;lastMode=gpu;
   for(const b of bands){
    b.off0=b.sk0*slant;b.off1=b.sk1*slant;
+    if(gpu)continue;
    const left=b.off0/b.stretch,right=b.off1/b.stretch;
    const p=b.s===0?0:.50,q=b===bands[bands.length-1]?0:.50;
    const lo=-Math.abs(left)-p,hi=b.w+Math.abs(right)+q,width=hi-lo;
@@ -90,12 +91,15 @@ function curl(host){
   return Math.sign(rest)*(h>=pad?h:(h+pad)*(h+pad)/(4*pad));
  }
  const mix=(u,v,n,a,b,c)=>[a*u[0]+b*v[0]+c*n[0],a*u[1]+b*v[1]+c*n[1],a*u[2]+b*v[2]+c*n[2]];
+ const vertices=new Float32Array(bands.length*4*6);
  return (scenes,from,to,t,tilt,grip=0)=>{
   const fi=Math.min(from,to),bi=Math.max(from,to),key=fi+'-'+bi,fw=to>from;
-  if(key!==pair){setPrint(host,'front-',scenes[fi],fi,true,true);setPrint(host,'back-',scenes[bi],bi,false,false);pair=key;}
+  const gpu=!!mesh?.select(scenes,fi,bi);
+   if(!gpu&&key!==pair){setPrint(host,'front-',scenes[fi],fi,true,true);setPrint(host,'back-',scenes[bi],bi,false,false);pair=key;}
   t=sat(t);grip=Math.max(-1,Math.min(1,grip));
   const swing=Math.sin(PI*t),base=tilt*rad,slant=grip*ease(Math.min(t,1-t)/.21);
-  cut(slant);
+  cut(slant,gpu);
+   let cursor=0;
   let U,V,N,prev=0,X=W,Y=H/2,Z=1.35,lt=0,lb=0,rt=0,rb=0,peak=0;
   for(const b of bands){
    // Fore-edge first, sewn edge last. The broad bend travels inward as the
@@ -114,19 +118,31 @@ function curl(host){
     N=mix(U,V,N,-d*s,a*s,c);U=A;V=B;
    }
    prev=angle;
+   const lit=-.43*N[0]-.28*N[1]+.85*N[2];
+   if(gpu){
+    // Four material coordinates per facet. Neighbours meet on the exact same
+    // ruling, so the textured triangles never need screen-space masks.
+    for(let corner=0;corner<4;corner++){
+     const far=corner>=2,tail=corner%2,offset=far?b.off1:b.off0;
+     const u=(far?b.ds:0)+(tail?-offset:offset),v=(tail-.5)*H;
+     vertices[cursor++]=X-W+U[0]*u+V[0]*v;vertices[cursor++]=Y-H/2+U[1]*u+V[1]*v;vertices[cursor++]=Z+U[2]*u+V[2]*v;
+     vertices[cursor++]=(b.a+u/b.stretch)/W;vertices[cursor++]=tail;vertices[cursor++]=lit;
+    }
+   }else{
    const x=b.lo*b.stretch,y=-H/2,tx=X+U[0]*x+V[0]*y,ty=Y+U[1]*x+V[1]*y,tz=Z+U[2]*x+V[2]*y;
    b.band.style.transform=`matrix3d(${fmt(U[0]*b.stretch)},${fmt(U[1]*b.stretch)},${fmt(U[2]*b.stretch)},0,${fmt(V[0])},${fmt(V[1])},${fmt(V[2])},0,${fmt(N[0])},${fmt(N[1])},${fmt(N[2])},0,${fmt(tx)},${fmt(ty)},${fmt(tz)},1)`;
    // Matte blue-grey shade follows the surface normal, not screen progress.
-   const lit=-.43*N[0]-.28*N[1]+.85*N[2];
    b.front.style.setProperty('--leaf-shade',(swing*(.125-.105*lit)).toFixed(3));
    b.back.style.setProperty('--leaf-shade',(swing*(.125+.105*lit)).toFixed(3));
+   }
    X+=U[0]*b.ds;Y+=U[1]*b.ds;Z+=U[2]*b.ds;
    const mid=X-W+.32*Z,edge=(U[0]+.32*U[2])*b.off1-(V[0]+.32*V[2])*H/2;
    lt=Math.min(lt,mid+edge);lb=Math.min(lb,mid-edge);rt=Math.max(rt,mid+edge);rb=Math.max(rb,mid-edge);
    peak=Math.max(peak,Z+Math.abs(U[2]*b.off1-V[2]*H/2));
   }
+  if(gpu)mesh.paint(vertices,swing);
   return {lt,lb,rt,rb,peak};
  };
 }
-window.PorcelainPaper={W,H,notes,height,skin,profile,setPrint,curl};
+window.PorcelainPaper={W,H,notes,height,skin,profile,setPrint,curl,ink};
 })();

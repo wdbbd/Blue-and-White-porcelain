@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="550" height="110" viewBox="0 0 550 110">
+<defs>
+<path id="cut" d="M1 78q57-40 113-33 31 4 52-20 26-33 59-23-23 7-22 28 0 13 22 15 38 9 73-13 39-25 68-14-25 6-23 19 2 19 36 20 35 1 67-19 37-22 60-14-26 11-18 27 8 16 60 1v46q-75 4-157 0-86-4-168 6-83 9-222 4Z"/>
+<clipPath id="edge"><use href="#cut"/></clipPath>
+<pattern id="water" width="40" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)"><path fill="none" stroke="#dfebeb" opacity=".43" stroke-width=".75" d="M-10 19q10-14 20 0 10-14 20 0 10-14 20 0M0 11q10-14 20 0 10-14 20 0m-51 3q11-14 22 0 9-14 19 0 10-14 20 0"/></pattern>
+</defs>
+<use href="#cut" fill="#e8ece1" stroke="#346082" stroke-width="1.5"/>
+<g clip-path="url(#edge)">
+ <path fill="#7e9db7" d="M-10 84q56-40 122-31 40 7 66-23 15-20 34-23-15 16-11 33 10 28 52 19 34-6 58-23 26-20 47-13-18 14-13 28 15 31 69 11 22-6 50-21 19-12 34-8-14 8-12 23 3 19 77 1v62H-10Z"/>
+ <path fill="#335d89" d="M-6 95Q61 55 128 66q27 4 57-19 9-8 16-10-2 26 42 29 31 4 59-14 23-15 48-18-12 16 6 29 39 28 105-5 16-8 35-8-5 21 50 18l13 48H-6Z"/>
+ <path fill="#7497b4" d="M-5 101q71-22 157-17 38 0 67-15 34 8 66-1 29-12 66-11 29 25 78 15 33-10 64-10 9 16 61 13v43H-5Z"/>
+ <path fill="url(#water)" d="M-5 101q71-22 157-17 38 0 67-15 34 8 66-1 29-12 66-11 29 25 78 15 33-10 64-10 9 16 61 13v43H-5Z"/>
+ <g fill="none" stroke="#fcf4df" stroke-linecap="round" opacity=".87"><path stroke-width="1.6" d="M12 83q50-27 90-21m-65 16q32-14 52-11m39-5q29 4 52-23 8-9 14-11m29 34q31 3 57-12m8-2q22-18 45-20m-90 48q30 5 64-11m62 0q31 9 73-15 21-12 34-12m18 25q20 11 51 4"/><path stroke-width=".8" d="M65 82q38-10 76-9m16-3q16-6 27-16m-17 19q10-3 24-16m52 25q35 1 64-9m70 7q44 6 88-15m41 20q23 5 50-3"/></g>
+</g><use href="#cut" fill="none" stroke="#e7eee5" stroke-width=".8"/>
+</svg>

@@ -1,952 +1,220 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>青花·一线 · 青花瓷数字展厅</title>
-<meta name="theme-color" content="#071A33">
-<meta name="description" content="青花·一线——一间关于青花瓷的展厅。由一线而见山河，由一器而识千年：它如何诞生、怎样走了七百年、画着什么、又是怎样从火里得到的。">
-<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23071A33'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%235B8CC0' stroke-width='1.6'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%235B8CC0' stroke-width='1.6'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23C9DDF0'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/tokens.css">
-<link rel="preload" as="image" href="assets/img/hall/01-wanli.webp" fetchpriority="high">
-<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion-ok')}catch(e){}</script>
-<style>
-/* ==================================================================
-   青花瓷数字展厅 · 首页 v6 「青花·一线」
-   ------------------------------------------------------------------
-   全新设计，与旧版（宣纸长卷 v4/v5）在视觉、文案、图片、转场上均不同。
-   形态：一间深夜的展厅。深蓝空间里，六件青花重器被灯光逐一打亮。
-   主线：它是什么 → 为何是蓝 → 七百年怎么变 → 画着什么 → 如何出炉 → 去哪继续
-   翻页：慢速交叉溶解 + 器物牵引的连续位移；六次更迭各有不同的运动，
-         时长约 1650ms、缓入缓出，绝无硬切。
-   ================================================================== */
-:root{
-  --night:#071A33; --night-2:#0B2444; --night-3:#123059;
-  --wash:rgba(255,255,255,.055); --line:rgba(150,190,230,.20); --line-2:rgba(150,190,230,.42);
-  --ink:#EAF2FA; --ink-2:#A9C1D9; --ink-3:#6E8DAD;
-  --glow:#7FB2E4; --gold:#D8B877; --accent:#5B8CC0;
-  --song:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
-  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
-  --latin:"Cormorant Garamond",Georgia,serif;
-  --ease:cubic-bezier(.25,.8,.25,1);
-  --ease-soft:cubic-bezier(.45,.05,.25,1);
-  --nav-h:66px;
-}
-*{box-sizing:border-box}
-html,body{height:100%}
-html{background:var(--night);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--night);color:var(--ink);font-family:var(--song);
-  line-height:1.9;letter-spacing:.015em;overflow:hidden;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-::selection{background:var(--accent);color:#fff}
-:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-.skip{position:fixed;left:16px;top:-64px;z-index:300;background:#fff;color:var(--night);padding:10px 18px}
-.skip:focus{top:0}
-
-/* ---------- 顶栏（统一为制瓷页样式：深色渐变 + 宋体 + 米白文字） ---------- */
-.topbar{position:fixed;left:0;right:0;top:0;height:var(--nav-h);z-index:120;display:flex;align-items:center;
-  justify-content:space-between;gap:24px;padding:0 clamp(18px,5vw,72px);border-bottom:0;
-  background:linear-gradient(180deg,rgba(9,10,12,.92),rgba(9,10,12,.5) 62%,rgba(9,10,12,0))}
-.topbar .brand{display:flex;align-items:baseline;gap:9px;flex-shrink:0}
-.topbar .brand .cn{font-family:var(--font-serif);font-size:17px;letter-spacing:.3em;color:#f4efe7;transition:color .4s ease}
-.topbar .brand .en{font-family:var(--font-sans);font-size:10px;letter-spacing:.24em;color:rgba(236,230,218,.45);text-transform:uppercase}
-.topbar nav{display:flex;align-items:center;gap:clamp(16px,2.6vw,38px)}
-.topbar nav a{position:relative;display:flex;flex-direction:row;align-items:center;gap:0;
-  padding:6px 0;transition:none;line-height:1.2}
-.topbar nav a .nav-cn{font-family:var(--font-serif);font-size:16px;letter-spacing:.2em;color:rgba(236,230,218,.72);transition:color var(--t-fast,.2s)}
-.topbar nav a .nav-en{display:none}
-.topbar nav a:hover .nav-cn,.topbar nav a[aria-current] .nav-cn{color:#f4efe7}
-.topbar nav a[aria-current] .nav-cn{font-weight:400}
-.topbar nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(236,230,218,.5)}
-
-/* ---------- 翻页舞台 ---------- */
-/* 向下翻页：7 屏装进一条竖直轨道，整页向上滑出、下一页从下方滑入 */
-.deck{position:fixed;inset:0;z-index:10;overflow:hidden}
-.track{position:absolute;left:0;top:0;width:100%;
-  transition:transform .72s cubic-bezier(.45,0,.2,1);will-change:transform}
-.slide{position:relative;width:100%;height:var(--slide-h,100vh);overflow:hidden}
-/* 每屏共用的深蓝空间：光晕 + 细网格 */
-.room{position:absolute;inset:0;overflow:hidden}
-.room::before{content:"";position:absolute;inset:0;
-  background:radial-gradient(ellipse 62% 74% at var(--lx,68%) 42%,rgba(40,92,150,.30),transparent 72%)}
-.room::after{content:"";position:absolute;inset:0;opacity:.5;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:88px 88px;
-  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 50%,transparent 40%,#000 100%);
-  mask-image:radial-gradient(ellipse 70% 80% at 50% 50%,transparent 40%,#000 100%);opacity:.16}
-.wrap{position:relative;width:min(1200px,100% - clamp(36px,9vw,120px));height:100%;margin-inline:auto;
-  display:flex;flex-direction:column;justify-content:center;z-index:2}
-
-/* 逐件点亮的入场（灯光打到每件展品上）
-   由 JS 在激活时显式加 .shown，确保元素从隐藏态恢复时状态可靠落地 */
-html.motion-ok .slide .rv{opacity:0;transform:translateY(14px);filter:blur(4px);
-  transition:opacity .9s var(--ease),transform 1s var(--ease),filter .9s var(--ease)}
-html.motion-ok .slide .rv.shown{opacity:1;transform:none;filter:none}
-html.motion-ok .slide .rv[data-i="0"]{transition-delay:.24s}
-html.motion-ok .slide .rv[data-i="1"]{transition-delay:.38s}
-html.motion-ok .slide .rv[data-i="2"]{transition-delay:.52s}
-html.motion-ok .slide .rv[data-i="3"]{transition-delay:.66s}
-html.motion-ok .slide .rv[data-i="4"]{transition-delay:.80s}
-html.motion-ok .slide .rv[data-i="5"]{transition-delay:.94s}
-
-/* ---------- 通用排版 ---------- */
-.tag{display:flex;align-items:center;gap:12px;margin:0 0 20px;font-family:var(--latin);
-  font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--glow)}
-.tag b{font-family:var(--song);font-size:12px;letter-spacing:.2em;color:var(--gold);font-weight:500}
-.tag::before{content:"";width:22px;height:1px;background:var(--gold)}
-.h{font-size:clamp(30px,4.2vw,58px);line-height:1.22;letter-spacing:-.01em;font-weight:600;margin:0 0 16px;color:var(--ink)}
-.h em{font-style:normal;color:var(--glow)}
-.lead{font-size:clamp(14px,1.3vw,17px);line-height:2;color:var(--ink-2);max-width:37em;margin:0}
-.caption{font-family:var(--song);font-size:clamp(12.5px,1.1vw,14px);line-height:1.95;color:var(--ink-2);
-  border-left:2px solid var(--gold);padding-left:16px;margin:clamp(14px,2.4vh,26px) 0 0;max-width:30em}
-.caption b{color:var(--gold);font-weight:600}
-.cta{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:10px 24px;margin-top:24px;
-  font-size:13px;letter-spacing:.1em;color:var(--ink);border:1px solid var(--line-2);align-self:flex-start;
-  position:relative;overflow:hidden;transition:border-color .4s,color .4s}
-.cta::before{content:"";position:absolute;inset:0;background:var(--accent);transform:translateY(101%);transition:transform .5s var(--ease);z-index:-1}
-.cta:hover{color:#fff;border-color:var(--accent)}
-.cta:hover::before{transform:none}
-.cta em{font-family:var(--latin);font-size:19px;font-style:normal;line-height:1}
-.ghost{font-family:var(--song);font-size:clamp(90px,17vw,220px);line-height:.8;color:rgba(160,200,235,.05);
-  position:absolute;right:clamp(8px,3vw,44px);top:50%;transform:translateY(-50%);pointer-events:none;user-select:none;font-weight:300}
-
-/* 展签：文物图 + 编号铭牌 */
-.plate{position:relative;display:grid;place-items:center}
-.plate img{width:min(100%,clamp(260px,52vh,560px));aspect-ratio:.947;object-fit:cover;border-radius:50%;
-  box-shadow:0 0 0 1px rgba(150,190,230,.22),0 0 70px rgba(70,130,195,.20),0 40px 90px rgba(0,0,0,.5)}
-.plate .ring{position:absolute;width:min(100%,clamp(280px,56vh,600px));aspect-ratio:1;border:1px dashed var(--line);border-radius:50%;
-  animation:ringSpin 90s linear infinite}
-.plate .label{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);white-space:nowrap;
-  font-family:var(--song);font-size:11.5px;letter-spacing:.12em;color:var(--ink-3);
-  background:rgba(7,26,51,.82);padding:5px 14px;border:1px solid var(--line)}
-@keyframes ringSpin{to{transform:rotate(360deg)}}
-
-/* ---------- 0 序 ---------- */
-/* 封面两栏并排：文字在左、盘子在右，同一水平线垂直居中 */
-.hero .hero-row{flex-direction:row;align-items:center;justify-content:space-between;
-  gap:clamp(24px,5vw,72px)}
-.hero .hero-copy{flex:1 1 auto;min-width:0;max-width:34em}
-.hero .kicker{font-size:12px;letter-spacing:.4em;color:var(--glow);text-transform:uppercase;margin:0 0 clamp(20px,3.4vh,36px)}
-.hero h1{font-family:var(--song);font-size:clamp(44px,5.6vw,82px);line-height:1.14;font-weight:600;letter-spacing:.04em;
-  margin:0;color:var(--ink);text-shadow:0 0 60px rgba(120,178,228,.24);white-space:nowrap}
-.hero h1 .dot{color:var(--glow);font-weight:400;margin:0 .08em}
-.hero .def{margin-top:clamp(20px,3.4vh,34px);max-width:34em;font-size:clamp(15px,1.5vw,18px);line-height:2.05;color:var(--ink-2)}
-.hero .def b{color:var(--glow);font-weight:600}
-.hero .hero-plate{position:relative;flex:0 0 auto;
-  width:clamp(240px,32vw,440px);aspect-ratio:1;display:grid;place-items:center}
-.hero .hero-plate img{width:100%;height:100%;object-fit:contain;
-  filter:drop-shadow(0 0 70px rgba(90,150,215,.32)) drop-shadow(0 30px 70px rgba(0,0,0,.5));
-  animation:plateSpin 26s linear infinite}
-.hero .hero-plate .ring{position:absolute;inset:-5%;border:1px dashed var(--line-2);border-radius:50%}
-@keyframes plateSpin{to{transform:rotate(360deg)}}
-.hero .seat{position:absolute;left:clamp(18px,4vw,54px);bottom:clamp(90px,13vh,140px);
-  font-size:12px;letter-spacing:.24em;color:var(--ink-3)}
-
-/* ---------- 1 识：词条 + 瓶剖面图并排 ---------- */
-#s1 .wrap{padding-top:var(--nav-h)}
-#s1 .anatomy{margin-top:clamp(14px,2.2vh,26px)}
-#s1 .caption{margin-top:12px}
-.anatomy{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,404px);
-  gap:clamp(26px,3.8vw,58px);align-items:center;margin-top:clamp(20px,3.2vh,40px)}
-.anatomy .facts{display:grid;grid-template-columns:1fr;gap:clamp(10px,1.8vh,18px);margin-top:0;max-width:none}
-.anatomy .fact{border-top:1px solid var(--line-2);padding-top:13px;position:relative;
-  display:grid;grid-template-columns:auto 1fr;column-gap:18px}
-.anatomy .fact .idx{grid-column:1;grid-row:1;font-family:var(--latin);font-size:13px;color:var(--gold);letter-spacing:.18em;padding-top:4px}
-.anatomy .fact h3{grid-column:2;grid-row:1;font-size:clamp(19px,1.9vw,24px);margin:0;color:var(--ink)}
-.anatomy .fact p{grid-column:2;grid-row:2;font-size:clamp(12.5px,1.02vw,14px);line-height:1.9;color:var(--ink-2);margin:3px 0 0;max-width:34em}
-.anatomy-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:0}
-.anatomy-fig svg{width:100%;max-width:372px;height:auto;display:block}
-.anatomy-fig figcaption{font-size:11.5px;letter-spacing:.12em;color:var(--ink-3);margin-top:10px}
-.lay-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 14px;margin-top:10px;
-  font-size:12px;letter-spacing:.04em;color:var(--ink-3)}
-.lay{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.lay i{width:10px;height:10px;flex:0 0 auto;border:1px solid rgba(200,225,245,.45)}
-.lay b{color:var(--ink);font-weight:400;letter-spacing:.08em}
-.lay-note{text-align:center;font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);
-  margin:4px 0 0;opacity:.75}
-
-/* ---------- 2 源：为什么是蓝 ---------- */
-.route{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,70px);align-items:center;margin-top:clamp(10px,2vh,20px)}
-.story{display:grid;gap:clamp(14px,2.4vh,24px);max-width:31em}
-.beat{position:relative;padding-left:26px;border-left:1px solid var(--line-2)}
-.beat::before{content:"";position:absolute;left:-4px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
-.beat .when{font-family:var(--latin);font-size:13px;letter-spacing:.14em;color:var(--gold)}
-.beat h3{font-size:clamp(17px,1.7vw,22px);margin:2px 0 5px;color:var(--ink)}
-.beat p{font-size:clamp(12.5px,1.02vw,14px);line-height:1.9;color:var(--ink-2);margin:0}
-
-/* ---------- 3 变：七百年 ---------- */
-.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:clamp(20px,3.6vh,40px);max-width:1120px;position:relative}
-.timeline::before{content:"";position:absolute;left:0;right:0;top:16px;height:1px;background:var(--line-2)}
-.tl{padding:0 14px 0 0;position:relative}
-.tl .dot{width:9px;height:9px;border-radius:50%;background:var(--night);border:2px solid var(--accent);margin:11px 0 20px;position:relative;z-index:1}
-.tl.hi .dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px rgba(216,184,119,.14)}
-.tl .yr{font-family:var(--latin);font-size:clamp(20px,2vw,28px);color:var(--ink);line-height:1}
-.tl .dyn{font-size:clamp(14px,1.3vw,17px);color:var(--glow);margin:6px 0 4px;font-weight:600}
-.tl p{font-size:clamp(11px,.92vw,12.5px);line-height:1.75;color:var(--ink-2);margin:0}
-.tl .mini{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;margin-top:12px;opacity:.9;
-  box-shadow:0 6px 20px rgba(0,0,0,.4)}
-
-/* ---------- 4 纹：画着什么（走马灯） ---------- */
-.ring-belt{position:relative;margin-top:clamp(26px,4.6vh,54px);overflow:hidden;
-  padding-left:clamp(56px,7vw,108px);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.belt-track{display:flex;width:max-content;
-  animation:beltRun 58s linear infinite;animation-delay:-18s}
-html:not(.motion-ok) .belt-track{animation:none}
-.ring-belt:hover .belt-track,.ring-belt:focus-within .belt-track{animation-play-state:paused}
-@keyframes beltRun{to{transform:translateX(-50%)}}
-.ring-item{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 auto;
-  margin-right:clamp(26px,3.2vw,48px);padding:0;text-align:center;
-  transition:transform .5s var(--ease)}
-.ring-item .disc{position:relative;display:block;width:clamp(118px,11.6vw,158px);aspect-ratio:1;
-  border-radius:50%;overflow:hidden;background:#F4F1EA;
-  box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(216,184,119,.35);
-  transition:box-shadow .5s var(--ease),transform .5s var(--ease)}
-.ring-item .disc img{width:100%;height:100%;object-fit:cover;
-  transition:transform .7s var(--ease),filter .5s var(--ease);filter:saturate(1.02)}
-.ring-item .disc::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.35),transparent 46%)}
-.ring-item:hover{transform:translateY(-6px)}
-.ring-item:hover .disc{box-shadow:0 26px 54px rgba(0,0,0,.5),0 0 0 1px var(--gold),0 0 44px rgba(127,178,228,.35)}
-.ring-item:hover .disc img{transform:scale(1.06)}
-.ring-item .rn{font-size:clamp(12.5px,1.05vw,14px);color:var(--ink);letter-spacing:.04em;line-height:1.5}
-.ring-item .re{font-size:11px;letter-spacing:.05em;color:#8199B4;margin-top:-4px;line-height:1.5}
-.ring-hint{margin-top:clamp(16px,2.8vh,30px);font-size:11.5px;letter-spacing:.2em;color:var(--ink-3);opacity:.8}
-
-/* 纹样详情：点开某一纹样 */
-.moire{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;
-  padding:clamp(16px,4vw,48px);background:rgba(4,14,28,.78);backdrop-filter:blur(14px);
-  opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility .45s}
-.moire.is-open{opacity:1;visibility:visible}
-.moire-card{position:relative;width:min(920px,100%);max-height:88vh;overflow:auto;
-  display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:clamp(22px,3.4vw,46px);
-  align-items:center;padding:clamp(24px,3.4vw,44px);
-  background:linear-gradient(150deg,rgba(18,44,78,.96),rgba(9,28,52,.98));
-  border:1px solid var(--line-2);box-shadow:0 40px 90px rgba(0,0,0,.6);
-  transform:translateY(18px) scale(.985);transition:transform .5s var(--ease)}
-.moire.is-open .moire-card{transform:none}
-.moire-fig{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#F4F1EA;
-  box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(216,184,119,.4)}
-.moire-fig img{width:100%;height:100%;object-fit:cover}
-.moire-tag{font-size:11.5px;letter-spacing:.24em;color:var(--gold);margin:0}
-.moire-name{font-size:clamp(24px,2.6vw,34px);margin:6px 0 10px;color:var(--ink);letter-spacing:.06em}
-.moire-motto{font-size:14px;letter-spacing:.14em;color:var(--glow);margin:0 0 clamp(14px,2.2vh,22px);
-  padding-bottom:clamp(12px,2vh,18px);border-bottom:1px solid var(--line)}
-.moire-copy dl{margin:0;display:grid;gap:4px}
-.moire-copy dt{font-size:11.5px;letter-spacing:.2em;color:var(--ink-3);margin-top:10px}
-.moire-copy dt:first-child{margin-top:0}
-.moire-copy dd{margin:0;font-size:clamp(13px,1.05vw,14.5px);line-height:1.95;color:var(--ink-2)}
-.moire-x{position:absolute;right:10px;top:8px;width:38px;height:38px;font-size:22px;color:var(--ink-2);
-  display:grid;place-items:center;border-radius:50%;transition:color .3s,background .3s}
-.moire-x:hover{color:var(--ink);background:rgba(255,255,255,.07)}
-
-/* ---------- 5 火：怎样出炉 ---------- */
-.kiln .wrap{align-items:flex-start}
-.temp{font-family:var(--latin);font-size:clamp(76px,11vw,150px);line-height:.9;color:var(--gold);font-weight:300;
-  font-variant-numeric:tabular-nums;margin:clamp(12px,2.4vh,26px) 0 4px;text-shadow:0 0 50px rgba(216,184,119,.3)}
-.temp small{font-size:.3em;color:var(--ink-3);margin-left:6px}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,24px) 18px;max-width:980px;margin-top:clamp(14px,2.6vh,28px)}
-.step{border-top:1px solid var(--line);padding-top:10px;opacity:.4;transform:translateY(6px);
-  transition:opacity .7s var(--ease),transform .7s var(--ease)}
-.slide.is-active .step{opacity:1;transform:none}
-.slide.is-active .step:nth-child(1){transition-delay:.5s}.slide.is-active .step:nth-child(2){transition-delay:.58s}
-.slide.is-active .step:nth-child(3){transition-delay:.66s}.slide.is-active .step:nth-child(4){transition-delay:.74s}
-.slide.is-active .step:nth-child(5){transition-delay:.82s}.slide.is-active .step:nth-child(6){transition-delay:.9s}
-.slide.is-active .step:nth-child(7){transition-delay:.98s}.slide.is-active .step:nth-child(8){transition-delay:1.06s}
-.step b{font-family:var(--latin);font-size:11px;color:var(--gold)}
-.step h4{font-size:clamp(15px,1.4vw,18px);margin:4px 0 2px;font-weight:600}
-.step p{font-size:clamp(11px,.9vw,12.5px);line-height:1.7;color:var(--ink-2);margin:0}
-.kiln-glow{position:absolute;left:50%;bottom:-26%;width:96vw;height:62vh;transform:translateX(-50%);
-  background:radial-gradient(ellipse at center bottom,rgba(216,150,70,.16),transparent 66%);pointer-events:none;filter:blur(26px)}
-
-/* ---------- 6 续：四扇门 ---------- */
-.doors{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
-  border:1px solid var(--line);margin-top:clamp(20px,3.6vh,38px);max-width:1040px}
-.door{background:rgba(12,38,70,.72);padding:clamp(20px,3vh,32px);position:relative;overflow:hidden;min-height:clamp(116px,16vh,156px);
-  transition:background .5s var(--ease)}
-.door:hover{background:rgba(20,56,96,.9)}
-.door::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(127,178,228,.09));opacity:0;transition:opacity .5s}
-.door:hover::after{opacity:1}
-.door .en{font-family:var(--song);font-size:11px;letter-spacing:.26em;color:var(--gold)}
-.door h3{font-size:clamp(21px,2.3vw,29px);letter-spacing:.1em;margin:6px 0 6px}
-.door p{font-size:clamp(12px,1vw,13.5px);line-height:1.8;color:var(--ink-2);margin:0;max-width:26em}
-.door .go{position:absolute;right:24px;bottom:20px;font-family:var(--latin);font-size:26px;color:var(--gold);transition:transform .45s var(--ease)}
-.door:hover .go{transform:translate(5px,-5px)}
-.colophon{margin-top:clamp(18px,3vh,28px);font-size:12px;line-height:1.9;color:var(--ink-3);max-width:56em}
-
-/* ---------- 页码 / 章节 / 翻页 ---------- */
-.rail{position:fixed;right:clamp(12px,2.4vw,32px);top:50%;transform:translateY(-50%);z-index:130;display:grid;gap:12px}
-.rail button{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:4px}
-.rail .lbl{font-size:12px;letter-spacing:.1em;color:var(--ink-2);opacity:0;transform:translateX(6px);transition:.35s var(--ease);white-space:nowrap}
-.rail .pip{width:7px;height:7px;border-radius:50%;border:1px solid var(--line-2);transition:.4s var(--ease)}
-.rail button:hover .lbl,.rail button[aria-current] .lbl{opacity:1;transform:none}
-.rail button[aria-current] .pip{background:var(--gold);border-color:var(--gold);transform:scale(1.5);box-shadow:0 0 0 5px rgba(216,184,119,.13)}
-.pager{position:fixed;left:clamp(18px,4vw,54px);bottom:clamp(18px,3.4vh,38px);z-index:130;display:flex;align-items:center;gap:12px;color:var(--ink)}
-.pager .cur{font-family:var(--latin);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
-.pager .sep{width:36px;height:1px;background:var(--line-2);position:relative}
-.pager .sep i{position:absolute;left:0;top:-1px;height:3px;background:var(--gold);width:0;transition:width .7s var(--ease)}
-.pager .tot{font-family:var(--latin);font-size:15px;color:var(--ink-3)}
-.pager .name{margin-left:6px;font-size:13px;letter-spacing:.12em;color:var(--ink-2)}
-.turn{position:fixed;right:clamp(56px,8vw,120px);bottom:clamp(18px,3.4vh,38px);z-index:130;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
-.turn button{width:46px;height:46px;border:1px solid var(--line-2);border-radius:50%;display:grid;place-items:center;font-family:var(--latin);font-size:20px;transition:.4s var(--ease)}
-.turn button:hover{background:var(--gold);border-color:var(--gold);color:var(--night);transform:translateY(-3px)}
-@media(max-width:900px){.turn span{display:none}.rail .lbl{display:none}}
-
-@media(max-width:760px){
-  :root{--nav-h:58px}
-  .topbar .brand .en{display:none}
-  .topbar .brand .cn{font-size:15px;letter-spacing:.18em}
-  .topbar nav{gap:12px}
-  .topbar nav a .nav-cn{font-size:13px;letter-spacing:.08em}
-  .hero h1{font-size:clamp(38px,10.5vw,56px)}
-  /* 窄屏：文字在上、盘子在下的竖排 */
-  .hero .hero-row{flex-direction:column;align-items:stretch;justify-content:flex-start;
-    gap:clamp(18px,3.5vh,32px);padding-top:calc(var(--nav-h) + 7vh)}
-  .hero .hero-copy{max-width:none;width:100%}
-  .hero .def{max-width:100%}
-  .hero .hero-plate{position:relative;right:auto;top:auto;bottom:auto;transform:none;
-    width:min(52vw,200px);align-self:center}
-  .hero .hero-plate .ring{display:none}
-  .hero .seat{display:none}
-  .facts{grid-template-columns:1fr;gap:14px}
-  .fact{padding-top:10px}
-  .anatomy{grid-template-columns:1fr;gap:20px}
-  .anatomy-fig svg{max-width:min(74vw,300px)}
-  .lay-key{font-size:11px;gap:4px 10px}
-  .lay-note{font-size:10.5px}
-  .route{grid-template-columns:1fr}
-  .route .plate{order:-1}
-  .route .plate img{width:min(60vw,240px)}
-  .route .plate .ring{display:none}
-  .timeline{grid-template-columns:repeat(2,1fr);row-gap:14px}
-  .timeline::before{display:none}
-  .tl .dot{margin:0 0 8px}
-  .tl .mini{display:none}
-  .ring-row{display:grid;grid-template-columns:none;grid-auto-flow:column;
-    grid-auto-columns:88px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
-    max-width:none;padding-bottom:6px;gap:0 14px;margin-inline:calc(-1 * clamp(18px,9vw,60px));padding-inline:clamp(18px,9vw,60px)}
-  .ring-item .disc{max-width:88px}
-  .ring-item .rn{font-size:11.5px}
-  .ring-item .re{font-size:10px}
-  .steps{grid-template-columns:repeat(2,1fr)}
-  .doors{grid-template-columns:1fr}
-  .door{min-height:0}
-  .ghost{font-size:44vw}
-  .pager .name{display:none}
-  .slide .wrap{padding-block:calc(var(--nav-h) + 14px) 78px;overflow-y:auto}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  html.motion-ok .slide .rv{opacity:1!important;transform:none!important;filter:none!important}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f2546">
+  <meta name="description" content="青花·一线：翻开立体书，从白胎、钴蓝和窑火读懂青花瓷，走进制瓷工序、时间长廊、资料库与 AI 工坊。">
+  <title>青花·一线｜青花瓷数字展厅</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23132d53'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='%23eee9d8'/%3E%3Cpath d='M24 12q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12' fill='%23eee9d8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/porcelain-book.css?v=2">
+  <link rel="stylesheet" href="assets/css/porcelain-stage.css?v=folio12">
   <link rel="stylesheet" href="assets/css/assistant.css">
+  <script defer src="assets/js/assistant.js?v=20261118"></script>
+  <script defer src="assets/js/porcelain-paper.js?v=folio12"></script>
+  <script defer src="assets/js/porcelain-stage.js?v=folio12"></script>
+  <script defer src="assets/js/porcelain-book.js?v=folio12"></script>
 </head>
-<body data-scene="0">
-
-<a class="skip" href="#main">跳到正文</a>
-
-<header class="topbar">
-  <a class="brand" href="#s0" data-goto="0"><span class="cn">青花·一线</span><span class="en">Blue &amp; White</span></a>
-  <nav aria-label="主导航">
-    <a href="#s0" data-goto="0" aria-current="true"><span class="nav-cn">首页</span><span class="nav-en">Home</span></a>
-    <a href="modules/gallery/index.html" class="out"><span class="nav-cn">制瓷</span><span class="nav-en">Craft</span></a>
-    <a href="modules/ai/index.html" class="out"><span class="nav-cn">AI 制作</span><span class="nav-en">AI Studio</span></a>
-    <a href="modules/timeline/immersive/walk/index.html" class="out"><span class="nav-cn">长廊</span><span class="nav-en">Timeline</span></a>
-    <a href="modules/library/index.html" class="out"><span class="nav-cn">资料库</span><span class="nav-en">Library</span></a>
-  </nav>
-</header>
-
-<nav class="rail" id="rail" aria-label="展厅章节">
-  <button data-goto="0" aria-current="true"><span class="lbl">序 · 蓝</span><span class="pip"></span></button>
-  <button data-goto="1"><span class="lbl">一 · 它是什么</span><span class="pip"></span></button>
-  <button data-goto="2"><span class="lbl">二 · 为何是蓝</span><span class="pip"></span></button>
-  <button data-goto="3"><span class="lbl">三 · 七百年</span><span class="pip"></span></button>
-  <button data-goto="4"><span class="lbl">四 · 画着什么</span><span class="pip"></span></button>
-  <button data-goto="5"><span class="lbl">五 · 怎样出炉</span><span class="pip"></span></button>
-  <button data-goto="6"><span class="lbl">六 · 继续走</span><span class="pip"></span></button>
-</nav>
-
-<div class="pager" aria-hidden="true">
-  <span class="cur" id="pgCur">01</span><span class="sep"><i id="pgFill"></i></span><span class="tot">07</span>
-  <span class="name" id="pgName">序 · 蓝</span>
-</div>
-<div class="turn"><span>翻页</span><button id="nextBtn" aria-label="下一页">↓</button></div>
-
-<main id="main" class="deck" aria-live="polite">
-<div class="track" id="track">
-
-  <!-- 0 序 -->
-  <section class="slide hero is-active" id="s0" data-scene="0">
-    <div class="room" style="--lx:70%"></div>
-    <span class="ghost" aria-hidden="true">青花</span>
-    <div class="wrap hero-row">
-      <div class="hero-copy">
-        <p class="kicker rv">一间关于青花瓷的展厅</p>
-        <h1 class="rv">青花<span class="dot">·</span>一线</h1>
-        <p class="def rv">素胚为纸，钴蓝作墨，一笔一线皆落釉下。待千度窑火开过，<b>那一抹蓝便凝在瓷骨里，历百年而不褪。</b>由一线而见山河，由一器而识千年——这，便是青花。</p>
-      </div>
-      <div class="hero-plate rv" aria-hidden="true">
-        <div class="ring"></div>
-        <img src="assets/img/hall/rotation-plate.webp" alt="">
-      </div>
-      <p class="seat rv">向下翻页 · 七屏观展</p>
-    </div>
-  </section>
-
-  <!-- 1 识 -->
-  <section class="slide" id="s1" data-scene="1" aria-hidden="true">
-    <div class="room" style="--lx:22%"></div>
-    <span class="ghost" aria-hidden="true" style="right:auto;left:clamp(8px,3vw,52px);opacity:.04">壹</span>
-    <div class="wrap">
-      <p class="tag rv">展签 一 <b>它是什么</b></p>
-      <h2 class="h rv">说到底，它就是<em>三件事</em></h2>
-      <p class="lead rv">青花瓷并不神秘。把下面三件事凑齐，你就已经懂它大半了——剩下的，交给眼睛和时间。</p>
-      <div class="anatomy rv">
-        <div class="facts">
-          <div class="fact"><span class="idx">01</span><h3>白的胎</h3>
-            <p>先有一块干净的白色瓷胎。它得够细、够白，蓝色的纹样画上去才显得清清楚楚。</p></div>
-          <div class="fact"><span class="idx">02</span><h3>蓝的料</h3>
-            <p>蓝色不是染上去的，是把一种含钴的石头磨成粉、调成墨，拿来在胎上画画。</p></div>
-          <div class="fact"><span class="idx">03</span><h3>透明的罩</h3>
-            <p>画完罩一层透明釉再烧。蓝被封在釉底下，所以摸上去是平的，用多久都不会掉色。</p></div>
-        </div>
-
-        <figure class="anatomy-fig">
-          <svg viewBox="0 0 440 400" role="img" aria-label="青花梅瓶剖面结构示意：自外而内为透明釉、钴料、瓷胎">
-            <defs>
-              <pattern id="wallHatch" width="5" height="5" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-                <rect width="5" height="5" fill="rgba(150,192,232,.13)"/>
-                <line x1="0" y1="0" x2="0" y2="5" stroke="#9CC3E8" stroke-width=".8" opacity=".5"/>
-              </pattern>
-              <clipPath id="magClip"><circle cx="322" cy="205" r="86"/></clipPath>
-            </defs>
-
-            <!-- 梅瓶器壁：外轮廓与内轮廓之间即胎壁 -->
-            <g transform="scale(1,.9)">
-              <line x1="120" y1="16" x2="120" y2="420" stroke="#9CC3E8" stroke-width=".8"
-                    stroke-dasharray="3 9" opacity=".18"/>
-              <path d="M101.0,24.0 C100.8,25.0 99.2,28.0 100.0,30.0 C100.8,32.0 104.4,33.3 105.5,36.0 C106.6,38.7 106.5,43.0 106.5,46.0 C106.5,49.0 106.2,51.3 105.5,54.0 C104.8,56.7 104.1,59.0 102.0,62.0 C99.9,65.0 96.5,68.3 93.0,72.0 C89.5,75.7 85.0,79.7 81.0,84.0 C77.0,88.3 72.2,93.0 69.0,98.0 C65.8,103.0 63.5,108.0 61.5,114.0 C59.5,120.0 58.0,126.3 57.0,134.0 C56.0,141.7 55.7,150.7 55.5,160.0 C55.3,169.3 55.6,180.0 56.0,190.0 C56.4,200.0 57.0,210.0 58.0,220.0 C59.0,230.0 60.5,240.0 62.0,250.0 C63.5,260.0 65.2,270.0 67.0,280.0 C68.8,290.0 71.0,300.0 73.0,310.0 C75.0,320.0 77.2,330.7 79.0,340.0 C80.8,349.3 82.5,358.3 84.0,366.0 C85.5,373.7 87.0,380.3 88.0,386.0 C89.0,391.7 90.1,396.0 90.0,400.0 C89.9,404.0 87.9,407.0 87.5,410.0 C87.1,413.0 87.5,416.7 87.5,418.0 L152.5,418.0 C152.5,416.7 152.9,413.0 152.5,410.0 C152.1,407.0 150.1,404.0 150.0,400.0 C149.9,396.0 151.0,391.7 152.0,386.0 C153.0,380.3 154.5,373.7 156.0,366.0 C157.5,358.3 159.2,349.3 161.0,340.0 C162.8,330.7 165.0,320.0 167.0,310.0 C169.0,300.0 171.2,290.0 173.0,280.0 C174.8,270.0 176.5,260.0 178.0,250.0 C179.5,240.0 181.0,230.0 182.0,220.0 C183.0,210.0 183.6,200.0 184.0,190.0 C184.4,180.0 184.7,169.3 184.5,160.0 C184.3,150.7 184.0,141.7 183.0,134.0 C182.0,126.3 180.5,120.0 178.5,114.0 C176.5,108.0 174.2,103.0 171.0,98.0 C167.8,93.0 163.0,88.3 159.0,84.0 C155.0,79.7 150.5,75.7 147.0,72.0 C143.5,68.3 140.1,65.0 138.0,62.0 C135.9,59.0 135.2,56.7 134.5,54.0 C133.8,51.3 133.5,49.0 133.5,46.0 C133.5,43.0 133.4,38.7 134.5,36.0 C135.6,33.3 139.2,32.0 140.0,30.0 C140.8,28.0 139.2,25.0 139.0,24.0 C141.0,31.0 138.0,34.5 129.5,36.0 C129.3,37.7 128.5,43.0 128.5,46.0 C128.5,49.0 128.8,51.3 129.5,54.0 C130.2,56.7 130.9,59.0 133.0,62.0 C135.1,65.0 138.5,68.3 142.0,72.0 C145.5,75.7 150.0,79.7 154.0,84.0 C158.0,88.3 162.8,93.0 166.0,98.0 C169.2,103.0 171.5,108.0 173.5,114.0 C175.5,120.0 177.0,126.3 178.0,134.0 C179.0,141.7 179.3,150.7 179.5,160.0 C179.7,169.3 179.4,180.0 179.0,190.0 C178.6,200.0 178.0,210.0 177.0,220.0 C176.0,230.0 174.5,240.0 173.0,250.0 C171.5,260.0 169.8,270.0 168.0,280.0 C166.2,290.0 164.0,300.0 162.0,310.0 C160.0,320.0 157.8,330.7 156.0,340.0 C154.2,349.3 152.5,358.3 151.0,366.0 C149.5,373.7 148.0,380.3 147.0,386.0 C146.0,391.7 145.3,397.7 145.0,400.0 L95.0,400.0 C94.7,397.7 94.0,391.7 93.0,386.0 C92.0,380.3 90.5,373.7 89.0,366.0 C87.5,358.3 85.8,349.3 84.0,340.0 C82.2,330.7 80.0,320.0 78.0,310.0 C76.0,300.0 73.8,290.0 72.0,280.0 C70.2,270.0 68.5,260.0 67.0,250.0 C65.5,240.0 64.0,230.0 63.0,220.0 C62.0,210.0 61.4,200.0 61.0,190.0 C60.6,180.0 60.3,169.3 60.5,160.0 C60.7,150.7 61.0,141.7 62.0,134.0 C63.0,126.3 64.5,120.0 66.5,114.0 C68.5,108.0 70.8,103.0 74.0,98.0 C77.2,93.0 82.0,88.3 86.0,84.0 C90.0,79.7 94.5,75.7 98.0,72.0 C101.5,68.3 104.9,65.0 107.0,62.0 C109.1,59.0 109.8,56.7 110.5,54.0 C111.2,51.3 111.5,49.0 111.5,46.0 C111.5,43.0 110.7,37.7 110.5,36.0 C102.0,34.5 99.0,31.0 101.0,24.0 Z"
-                    fill="url(#wallHatch)" stroke="#AECCE8" stroke-width="1.5" stroke-linejoin="round"/>
-              <ellipse cx="120" cy="26" rx="20" ry="3.4" fill="none" stroke="#AECCE8" stroke-width="1.1" opacity=".75"/>
-              <path d="M62,182 C82,170 100,194 120,182 C140,170 158,194 178,182"
-                    fill="none" stroke="#4E82BC" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-              <path d="M64,212 C84,200 101,224 120,212 C139,200 156,224 176,212"
-                    fill="none" stroke="#4E82BC" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
-              <path d="M70,242 C88,230 103,254 120,242 C137,230 152,254 170,242"
-                    fill="none" stroke="#4E82BC" stroke-width="1.3" stroke-linecap="round" opacity=".32"/>
-            </g>
-
-            <!-- 引线：肩部器壁 → 放大圈 -->
-            <line x1="185" y1="158" x2="252" y2="140" stroke="#D8B877" stroke-width="1" opacity=".75"/>
-            <circle cx="185" cy="158" r="2.6" fill="#D8B877"/>
-
-            <!-- 放大圈：器壁横截面 左→右 = 外→内 -->
-            <g clip-path="url(#magClip)">
-              <rect x="234" y="117" width="176" height="176" fill="#0B2444"/>
-              <rect x="234" y="117" width="56" height="176" fill="rgba(162,202,240,.34)"/>
-              <rect x="290" y="117" width="26" height="176" fill="#1E4C86"/>
-              <rect x="316" y="117" width="92" height="176" fill="#E4DAC3"/>
-              <line x1="290" y1="117" x2="290" y2="293" stroke="#DCE9F6" stroke-width="1" opacity=".5"/>
-              <line x1="316" y1="117" x2="316" y2="293" stroke="#7A5F33" stroke-width="1" opacity=".3"/>
-              <path d="M240,124 Q247,119 254,124 L254,286 Q247,291 240,286 Z" fill="#EAF4FF" opacity=".1"/>
-              <g font-family="'Noto Serif SC','Songti SC',serif" font-size="11.5" font-weight="700"
-                 text-anchor="middle" fill="#0B2444">
-                <circle cx="263" cy="248" r="11" fill="#CFE3F5"/>
-                <text x="263" y="252.5">1</text>
-                <circle cx="303" cy="248" r="11" fill="#B9CFE4"/>
-                <text x="303" y="252.5">2</text>
-                <circle cx="358" cy="248" r="11" fill="#F3EBD8"/>
-                <text x="358" y="252.5">3</text>
-              </g>
-            </g>
-            <circle cx="322" cy="205" r="86" fill="none" stroke="#D8B877" stroke-width="1.4" opacity=".9"/>
-            <circle cx="322" cy="205" r="93" fill="none" stroke="#D8B877" stroke-width=".7" opacity=".26"/>
-            <text x="322" y="322" fill="#7E9BBA" font-size="10" text-anchor="middle"
-                  font-family="'Noto Serif SC','Songti SC',serif" letter-spacing="1.5">器壁横截面（放大）</text>
-          </svg>
-          <div class="lay-key">
-            <span class="lay"><i style="background:rgba(160,200,238,.5)"></i><b>① 透明釉</b>石灰碱釉</span>
-            <span class="lay"><i style="background:#1E4C86"></i><b>② 钴料</b>含钴矿物</span>
-            <span class="lay"><i style="background:#E4DAC3"></i><b>③ 瓷胎</b>高岭土</span>
-          </div>
-          <p class="lay-note">自外而内：釉 → 钴料 → 胎，所以叫「釉下彩」</p>
-          <figcaption>青花梅瓶剖面：蓝在釉下，胎在最里</figcaption>
-        </figure>
-      </div>
-      <p class="caption rv">你大概听人说过"釉下彩"，意思就是<b>先画、后罩、再烧</b>。蓝在釉的下面，而不是贴在上面。</p>
-    </div>
-  </section>
-
-  <!-- 2 源 -->
-  <section class="slide" id="s2" data-scene="2" aria-hidden="true">
-    <div class="room" style="--lx:72%"></div>
-    <span class="ghost" aria-hidden="true">贰</span>
-    <div class="wrap">
-      <p class="tag rv">展签 二 <b>为何是蓝</b></p>
-      <h2 class="h rv">这抹蓝，<em>走了很远的路</em></h2>
-      <p class="lead rv">白色好理解，蓝色却来之不易。青花之所以是青花，是因为一种远方的矿石，遇见了中国的瓷。</p>
-      <div class="route rv">
-        <div class="story">
-          <div class="beat"><span class="when">起点 · 九世纪</span><h3>有人先试了一笔</h3>
-            <p>唐代的长沙窑，工匠试着把蓝彩画在釉下。还很简单，却第一次证明了这条路走得通。</p></div>
-          <div class="beat"><span class="when">中途 · 一条商路</span><h3>蓝从西边来</h3>
-            <p>那时候最好的钴蓝，是从西亚沿着丝绸之路运来的。颜色本身就带着旅途。</p></div>
-          <div class="beat"><span class="when">相遇 · 元代景德镇</span><h3>白瓷遇上蓝料</h3>
-            <p>细腻的白胎、进口的钴料、够高的窑温，在景德镇凑齐了。成熟的青花，就此登场。</p></div>
-        </div>
-        <div class="plate"><div class="ring"></div>
-          <img src="assets/img/hall/05-yuan.webp" alt="元代青花鸳鸯荷花纹花口盘">
-          <span class="label">元 · 青花鸳鸯荷花纹花口盘</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3 变 -->
-  <section class="slide" id="s3" data-scene="3" aria-hidden="true">
-    <div class="room" style="--lx:50%"></div>
-    <span class="ghost" aria-hidden="true">叁</span>
-    <div class="wrap">
-      <p class="tag rv">展签 三 <b>七百年</b></p>
-      <h2 class="h rv">同样是蓝，<em>每个时代都不一样</em></h2>
-      <p class="lead rv">看盘子的变化，比看文字更快。下面这只盘，从元走到今天，一路换着模样。</p>
-      <div class="timeline rv">
-        <div class="tl"><div class="dot"></div><div class="yr">元</div><div class="dyn">浓</div><p>蓝得酣畅，花纹一层压一层。</p><img class="mini" src="assets/img/hall/05-yuan.webp" alt=""></div>
-        <div class="tl hi"><div class="dot"></div><div class="yr">明</div><div class="dyn">变</div><p>有的雄健，有的清淡，风格最多。</p><img class="mini" src="assets/img/hall/06-he.webp" alt=""></div>
-        <div class="tl hi"><div class="dot"></div><div class="yr">清</div><div class="dyn">精</div><p>浓淡分出层次，像在瓷上作画。</p><img class="mini" src="assets/img/hall/03-qing.webp" alt=""></div>
-        <div class="tl"><div class="dot"></div><div class="yr">近代</div><div class="dyn">逸</div><p>文人拿起笔，画意进了器物。</p><img class="mini" src="assets/img/hall/04-jiaqing.webp" alt=""></div>
-        <div class="tl"><div class="dot"></div><div class="yr">今天</div><div class="dyn">生</div><p>茶器、文创、数字生成，继续被想象。</p><img class="mini" src="assets/img/hall/02-xuande.webp" alt=""></div>
-        <div class="tl"><div class="dot"></div><div class="yr">未来</div><div class="dyn">？</div><p>下一笔，也许由你来画。</p><img class="mini" src="assets/img/hall/01-wanli.webp" alt=""></div>
-      </div>
-      <a class="cta rv" href="modules/timeline/immersive/walk/index.html">进时间长廊，走进这些年代 <em>↗</em></a>
-    </div>
-  </section>
-
-  <!-- 4 纹 -->
-  <section class="slide" id="s4" data-scene="4" aria-hidden="true">
-    <div class="room" style="--lx:26%"></div>
-    <span class="ghost" aria-hidden="true">肆</span>
-    <div class="wrap">
-      <p class="tag rv">展签 四 <b>画着什么</b></p>
-      <h2 class="h rv">花纹里，藏着<em>说出口的祝愿</em></h2>
-      <p class="lead rv">青花的图案几乎都有讲究。挑一朵点开，看它画的是什么，又想对你说什么。</p>
-      <div class="ring-belt rv" aria-label="十六种青花纹样走马灯">
-        <div class="belt-track">
-          <button class="ring-item" data-k="0" aria-label="打开宝相花的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-15-t.jpg" alt="宝相花" loading="lazy"></span>
-            <span class="rn">宝相花</span><span class="re">唐 · 花开见佛</span>
-          </button>
-          <button class="ring-item" data-k="1" aria-label="打开缠枝牡丹纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-1-t.jpg" alt="缠枝牡丹纹" loading="lazy"></span>
-            <span class="rn">缠枝牡丹纹</span><span class="re">元 · 富贵连绵</span>
-          </button>
-          <button class="ring-item" data-k="2" aria-label="打开云龙纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-2-t.jpg" alt="云龙纹" loading="lazy"></span>
-            <span class="rn">云龙纹</span><span class="re">元 · 风调雨顺</span>
-          </button>
-          <button class="ring-item" data-k="3" aria-label="打开人物故事纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-16-t.jpg" alt="人物故事纹" loading="lazy"></span>
-            <span class="rn">人物故事纹</span><span class="re">元 · 以瓷说史</span>
-          </button>
-          <button class="ring-item" data-k="4" aria-label="打开海水纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-3-t.jpg" alt="海水纹" loading="lazy"></span>
-            <span class="rn">海水纹</span><span class="re">元 · 绵延不息</span>
-          </button>
-          <button class="ring-item" data-k="5" aria-label="打开莲瓣纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-4-t.jpg" alt="莲瓣纹" loading="lazy"></span>
-            <span class="rn">莲瓣纹</span><span class="re">元 · 清净自在</span>
-          </button>
-          <button class="ring-item" data-k="6" aria-label="打开杂宝纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-5-t.jpg" alt="杂宝纹" loading="lazy"></span>
-            <span class="rn">杂宝纹</span><span class="re">元 · 八宝随身</span>
-          </button>
-          <button class="ring-item" data-k="7" aria-label="打开折枝花果纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-6-t.jpg" alt="折枝花果纹" loading="lazy"></span>
-            <span class="rn">折枝花果纹</span><span class="re">明·永宣 · 折枝取意</span>
-          </button>
-          <button class="ring-item" data-k="8" aria-label="打开海水江崖纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-7-t.jpg" alt="海水江崖纹" loading="lazy"></span>
-            <span class="rn">海水江崖纹</span><span class="re">明·永宣 · 江山永固</span>
-          </button>
-          <button class="ring-item" data-k="9" aria-label="打开鱼藻纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-8-t.jpg" alt="鱼藻纹" loading="lazy"></span>
-            <span class="rn">鱼藻纹</span><span class="re">明·嘉万 · 年年有余</span>
-          </button>
-          <button class="ring-item" data-k="10" aria-label="打开龙凤纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-11-t.jpg" alt="龙凤纹" loading="lazy"></span>
-            <span class="rn">龙凤纹</span><span class="re">明·嘉万 · 龙凤呈祥</span>
-          </button>
-          <button class="ring-item" data-k="11" aria-label="打开婴戏纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-9-t.jpg" alt="婴戏纹" loading="lazy"></span>
-            <span class="rn">婴戏纹</span><span class="re">明·万历 · 多子多福</span>
-          </button>
-          <button class="ring-item" data-k="12" aria-label="打开锦地开光纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-10-t.jpg" alt="锦地开光纹" loading="lazy"></span>
-            <span class="rn">锦地开光纹</span><span class="re">明·嘉万 · 锦上添花</span>
-          </button>
-          <button class="ring-item" data-k="13" aria-label="打开山水纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-13-t.jpg" alt="山水纹" loading="lazy"></span>
-            <span class="rn">山水纹</span><span class="re">清·康熙 · 咫尺千里</span>
-          </button>
-          <button class="ring-item" data-k="14" aria-label="打开博古图纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-14-t.jpg" alt="博古图纹" loading="lazy"></span>
-            <span class="rn">博古图纹</span><span class="re">清·康熙 · 博古清供</span>
-          </button>
-          <button class="ring-item" data-k="15" aria-label="打开八宝吉祥纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-12-t.jpg" alt="八宝吉祥纹" loading="lazy"></span>
-            <span class="rn">八宝吉祥纹</span><span class="re">清·乾隆 · 八宝护身</span>
-          </button>
-
-          <button class="ring-item" data-k="0" tabindex="-1" aria-label="打开宝相花的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-15-t.jpg" alt="宝相花" loading="lazy"></span>
-            <span class="rn">宝相花</span><span class="re">唐 · 花开见佛</span>
-          </button>
-          <button class="ring-item" data-k="1" tabindex="-1" aria-label="打开缠枝牡丹纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-1-t.jpg" alt="缠枝牡丹纹" loading="lazy"></span>
-            <span class="rn">缠枝牡丹纹</span><span class="re">元 · 富贵连绵</span>
-          </button>
-          <button class="ring-item" data-k="2" tabindex="-1" aria-label="打开云龙纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-2-t.jpg" alt="云龙纹" loading="lazy"></span>
-            <span class="rn">云龙纹</span><span class="re">元 · 风调雨顺</span>
-          </button>
-          <button class="ring-item" data-k="3" tabindex="-1" aria-label="打开人物故事纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-16-t.jpg" alt="人物故事纹" loading="lazy"></span>
-            <span class="rn">人物故事纹</span><span class="re">元 · 以瓷说史</span>
-          </button>
-          <button class="ring-item" data-k="4" tabindex="-1" aria-label="打开海水纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-3-t.jpg" alt="海水纹" loading="lazy"></span>
-            <span class="rn">海水纹</span><span class="re">元 · 绵延不息</span>
-          </button>
-          <button class="ring-item" data-k="5" tabindex="-1" aria-label="打开莲瓣纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-4-t.jpg" alt="莲瓣纹" loading="lazy"></span>
-            <span class="rn">莲瓣纹</span><span class="re">元 · 清净自在</span>
-          </button>
-          <button class="ring-item" data-k="6" tabindex="-1" aria-label="打开杂宝纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-5-t.jpg" alt="杂宝纹" loading="lazy"></span>
-            <span class="rn">杂宝纹</span><span class="re">元 · 八宝随身</span>
-          </button>
-          <button class="ring-item" data-k="7" tabindex="-1" aria-label="打开折枝花果纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-6-t.jpg" alt="折枝花果纹" loading="lazy"></span>
-            <span class="rn">折枝花果纹</span><span class="re">明·永宣 · 折枝取意</span>
-          </button>
-          <button class="ring-item" data-k="8" tabindex="-1" aria-label="打开海水江崖纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-7-t.jpg" alt="海水江崖纹" loading="lazy"></span>
-            <span class="rn">海水江崖纹</span><span class="re">明·永宣 · 江山永固</span>
-          </button>
-          <button class="ring-item" data-k="9" tabindex="-1" aria-label="打开鱼藻纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-8-t.jpg" alt="鱼藻纹" loading="lazy"></span>
-            <span class="rn">鱼藻纹</span><span class="re">明·嘉万 · 年年有余</span>
-          </button>
-          <button class="ring-item" data-k="10" tabindex="-1" aria-label="打开龙凤纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-11-t.jpg" alt="龙凤纹" loading="lazy"></span>
-            <span class="rn">龙凤纹</span><span class="re">明·嘉万 · 龙凤呈祥</span>
-          </button>
-          <button class="ring-item" data-k="11" tabindex="-1" aria-label="打开婴戏纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-9-t.jpg" alt="婴戏纹" loading="lazy"></span>
-            <span class="rn">婴戏纹</span><span class="re">明·万历 · 多子多福</span>
-          </button>
-          <button class="ring-item" data-k="12" tabindex="-1" aria-label="打开锦地开光纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-10-t.jpg" alt="锦地开光纹" loading="lazy"></span>
-            <span class="rn">锦地开光纹</span><span class="re">明·嘉万 · 锦上添花</span>
-          </button>
-          <button class="ring-item" data-k="13" tabindex="-1" aria-label="打开山水纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-13-t.jpg" alt="山水纹" loading="lazy"></span>
-            <span class="rn">山水纹</span><span class="re">清·康熙 · 咫尺千里</span>
-          </button>
-          <button class="ring-item" data-k="14" tabindex="-1" aria-label="打开博古图纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-14-t.jpg" alt="博古图纹" loading="lazy"></span>
-            <span class="rn">博古图纹</span><span class="re">清·康熙 · 博古清供</span>
-          </button>
-          <button class="ring-item" data-k="15" tabindex="-1" aria-label="打开八宝吉祥纹的介绍">
-            <span class="disc"><img src="assets/img/hall/motifs/motif-12-t.jpg" alt="八宝吉祥纹" loading="lazy"></span>
-            <span class="rn">八宝吉祥纹</span><span class="re">清·乾隆 · 八宝护身</span>
-          </button>
-
-        </div>
-      </div>
-      <p class="ring-hint rv">十六样常用的祝愿 · 悬停停住 · 点开看它想说什么</p>
-      <a class="cta rv" href="modules/library/index.html">到资料库翻更多纹样 <em>↗</em></a>
-    </div>
-  </section>
-
-  <!-- 5 火 -->
-  <section class="slide kiln" id="s5" data-scene="5" aria-hidden="true">
-    <div class="room" style="--lx:50%"></div>
-    <div class="kiln-glow" aria-hidden="true"></div>
-    <span class="ghost" aria-hidden="true">伍</span>
-    <div class="wrap">
-      <p class="tag rv">展签 五 <b>怎样出炉</b></p>
-      <h2 class="h rv">前面都能重来，<em>只有火不能</em></h2>
-      <p class="lead rv">揉泥、拉坯、画花、上釉，每一步不满意都可以推倒重来。可一旦进了窑，就只能等——温度差一点，一炉就废了。</p>
-      <div class="temp rv" id="temp">20<small>℃</small></div>
-      <div class="steps rv">
-        <div class="step"><b>01</b><h4>揉泥</h4><p>把气泡揉出去，泥才听话。</p></div>
-        <div class="step"><b>02</b><h4>拉坯</h4><p>辘轳一转，形状全在手上。</p></div>
-        <div class="step"><b>03</b><h4>利坯</h4><p>半干时旋削，定薄厚。</p></div>
-        <div class="step"><b>04</b><h4>画坯</h4><p>蘸着钴蓝落笔，不能改。</p></div>
-        <div class="step"><b>05</b><h4>施釉</h4><p>罩一层透明的外衣。</p></div>
-        <div class="step"><b>06</b><h4>装匣</h4><p>装进匣钵，隔开窑灰。</p></div>
-        <div class="step"><b>07</b><h4>烧成</h4><p>升到约一千三百度，慢慢来。</p></div>
-        <div class="step"><b>08</b><h4>开窑</h4><p>等它凉透，成没成，一眼见分晓。</p></div>
-      </div>
-      <a class="cta rv" href="modules/gallery/index.html">看完整的制瓷过程 <em>↗</em></a>
-    </div>
-  </section>
-
-  <!-- 6 续 -->
-  <section class="slide" id="s6" data-scene="6" aria-hidden="true">
-    <div class="room" style="--lx:74%"></div>
-    <span class="ghost" aria-hidden="true">陆</span>
-    <div class="wrap">
-      <p class="tag rv">出口 <b>继续走</b></p>
-      <h2 class="h rv">灯还亮着，<em>里面还有四间展厅</em></h2>
-      <p class="lead rv">这里看到的只是个开头。往里走，你可以看泥怎么变成瓷、亲手画一只自己的蓝、沿着年代漫游，或者翻开图鉴慢慢查。</p>
-      <div class="doors rv">
-        <a class="door" href="modules/gallery/index.html"><span class="en">其一</span><h3>制瓷工序</h3><p>从一团泥到一只瓶，八道工序拆开来看，还能动手试。</p><span class="go">↗</span></a>
-        <a class="door" href="modules/ai/index.html"><span class="en">其二</span><h3>AI 制作</h3><p>说出你的想法，让 AI 帮你生成一件属于自己的青花。</p><span class="go">↗</span></a>
-        <a class="door" href="modules/timeline/immersive/walk/index.html"><span class="en">其三</span><h3>时间长廊</h3><p>沿着朝代一路走过去，看纹样和器型怎样一点点变形。</p><span class="go">↗</span></a>
-        <a class="door" href="modules/library/index.html"><span class="en">其四</span><h3>资料库</h3><p>数百件纹样、器型和匠人的资料，按朝代和类别随手检索。</p><span class="go">↗</span></a>
-      </div>
-      <p class="colophon rv">展厅按"它是什么、为何是蓝、如何变化、画着什么、怎样出炉、去哪里"布置。文物影像取自项目收集的资料，为便于参观，朝代与工艺叙述作了简化；严谨细节，可到资料库查证。</p>
-    </div>
-  </section>
-
-</div>
-
-<div class="moire" id="moire" role="dialog" aria-modal="true" aria-labelledby="moireName" aria-hidden="true">
-  <div class="moire-card">
-    <button class="moire-x" id="moireX" aria-label="关闭">×</button>
-    <div class="moire-fig"><img id="moireImg" src="" alt=""></div>
-    <div class="moire-copy">
-      <p class="moire-tag" id="moireTag">纹样 · 元代</p>
-      <h3 class="moire-name" id="moireName">缠枝牡丹纹</h3>
-      <p class="moire-motto" id="moireMotto">富贵连绵，生生不息</p>
-      <dl>
-        <dt>画的是什么</dt><dd id="moireDraw"></dd>
-        <dt>说的是什么</dt><dd id="moireMean"></dd>
-      </dl>
-    </div>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="icon-mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="14.5" stroke-dasharray="1 2.1"/><path d="M20 9q.4 10.6 11 11-10.6.4-11 11-.4-10.6-11-11 10.6-.4 11-11Z"/><circle cx="20" cy="20" r="2.5"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="icon-out" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+  <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6v14M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2Z"/></symbol>
+  <symbol id="icon-clay" viewBox="0 0 48 48"><path d="M7 15h34c-2 12-8 18-17 18S9 27 7 15Zm2 4h30M18 36h12M12 40h24"/></symbol>
+  <symbol id="icon-cobalt" viewBox="0 0 48 48"><path d="M8 28 16 12l15-4 10 17-7 14-18 1Zm8-16 5 15-5 13m5-13 20-2M31 8l-4 15 7 16M8 28l13-1"/></symbol>
+  <symbol id="icon-glaze" viewBox="0 0 48 48"><path d="M24 7c-4 8-12 15-12 22a12 12 0 0 0 24 0c0-7-8-14-12-22ZM17 29c0 4 2 7 6 8"/><path d="M36 8v10m-5-5h10"/></symbol>
+</svg>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#intro" data-turn="0"><svg><use href="#icon-mark"/></svg><span><b>青花<span class="brand-dot">·</span>一线</b><small>BLUE &amp; WHITE</small></span></a>
+    <nav class="site-nav" aria-label="网站导航">
+      <a href="modules/gallery/index.html">制瓷工序</a>
+      <a href="modules/timeline/immersive/walk/index.html">时间长廊</a>
+      <a href="modules/library/index.html#all">资料库</a>
+      <a class="studio-link" href="modules/ai/index.html">AI 制作 <svg><use href="#icon-out"/></svg></a>
+    </nav>
   </div>
-</div>
+</header>
+<main id="main" tabindex="-1" class="exhibition">
+  <div class="book-mast"><span><svg><use href="#icon-book"/></svg> 青花瓷数字展厅</span><div class="mast-tools"><span class="mast-edition">BLUE &amp; WHITE <i></i> DIGITAL EXHIBITION</span><button class="guide-button" type="button" id="book-guide" aria-controls="xq-panel" aria-expanded="false" hidden>问小青 <svg><use href="#icon-out"/></svg></button></div></div>
+  <div class="book" id="book" aria-label="青花瓷立体书">
+    <div class="book-deck" id="book-deck">
+      <section class="spread spread--intro" id="intro" data-title="初识青花" aria-labelledby="title-intro">
+        <div class="leaf leaf--left" data-topic="intro">
+          <div class="leaf-head"><span>卷首 / 初识青花</span><span>PROLOGUE</span></div>
+          <div class="leaf-body intro-copy">
+            <p class="eyebrow"><span></span> 一笔青蓝，入釉千年</p>
+            <h1 id="title-intro">青花<span class="hero-dot">·</span>一线</h1>
+            <p class="hero-subtitle">白瓷上的蓝，是怎样留下来的？</p>
+            <p class="lead">在白色素坯上用钴料描画，罩一层透明釉，再送进窑里。窑火过后，蓝色留在釉下，手指拂过瓷面，却摸不到一丝笔痕。</p>
+            <div class="actions"><a class="paper-button" href="#materials" data-turn="1">翻开下一页 <svg><use href="#icon-arrow"/></svg></a><a class="ink-link" href="modules/gallery/index.html">看青花如何做成 <svg><use href="#icon-out"/></svg></a></div>
+          </div>
+          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-lotus.webp')" aria-hidden="true"></span><div><small>观察笔记 / 01</small><b>从盘沿看到盘心</b><p>先找围成一圈的枝叶，再看花朵之间露出的白。</p></div><span class="cut-seal" aria-hidden="true">看器</span></aside>
+          <div class="leaf-foot"><span>青花一线 <i></i> 数字展厅</span><span>01</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf" data-topic="intro">
+          <div class="leaf-head"><span>一器见青蓝</span><span>FIG. 01</span></div>
+          <figure class="display display--hero" aria-label="从书页立起的青花盘纸雕，前景为层叠的青蓝水波">
+            <div class="orbit" aria-hidden="true"><b></b><i></i></div>
+            <span class="art-inscription" aria-hidden="true">素<br>胎<br>钴<br>蓝</span>
+            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-mountain.webp')"></div><div class="table-plane" aria-hidden="true"></div>
+            <img class="wave wave--back hinge" src="assets/img/hall/book-waves-back.svg" alt="" width="530" height="150">
+            <div class="side-vessel hinge"><img src="assets/img/hall/book-bottle.webp" alt="缠枝莲胆瓶纸雕" width="260" height="510"></div><div class="hero-plate hinge"><img src="assets/img/hall/rotation-plate.webp" alt="蓝白缠枝花纹青花盘" width="1000" height="1000" fetchpriority="high"></div>
+            <img class="wave wave--front hinge" src="assets/img/hall/book-waves-front.svg" alt="" width="550" height="110">
+            <figcaption><b>缠枝花盘与莲纹胆瓶</b><span>盘心看花，瓶腹看枝，近处看水波</span></figcaption>
+          </figure>
+          <div class="leaf-foot"><span>PORCELAIN · UNDERGLAZE COBALT</span><span>02</span></div>
+        </div>
+      </section>
+      <section class="spread" id="materials" data-title="胎、料、釉" aria-labelledby="title-materials">
+        <div class="leaf leaf--left" data-topic="materials">
+          <div class="leaf-head"><span>第一章 / 胎、料、釉</span><span>CHAPTER I</span></div>
+          <div class="leaf-body">
+            <p class="eyebrow"><span></span> 先认三样东西</p>
+            <h2 id="title-materials">白胎为纸，<br>钴蓝作墨。</h2>
+            <p class="lead">青花瓷的蓝不是烧好后涂上去的。先在素坯上画，再施釉，透明的釉层把蓝色留在瓷面之下。</p>
+            <div class="actions"><a class="paper-button" href="modules/gallery/index.html">进入制瓷工序 <svg><use href="#icon-out"/></svg></a></div>
+          </div>
+          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-wares.webp')" aria-hidden="true"></span><div><small>观察笔记 / 02</small><b>为什么摸不到笔痕？</b><p>手指碰到的是最外层的透明釉，不是画在胎上的钴料。</p></div><span class="cut-seal" aria-hidden="true">辨层</span></aside>
+          <div class="leaf-foot"><span>原料与工艺</span><span>03</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf" data-topic="materials">
+          <div class="leaf-head"><span>青花的三层</span><span>FIG. 02</span></div>
+          <div class="display display--cards">
+            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-wares.webp')"></div><div class="glaze-bands" aria-hidden="true"><i></i><i></i><i></i></div><div class="table-plane" aria-hidden="true"></div>
+            <ol class="material-set">
+              <li><div class="material-card hinge"><span>01</span><svg><use href="#icon-clay"/></svg><b>白胎</b><small>托住笔墨</small></div></li>
+              <li><div class="material-card hinge"><span>02</span><svg><use href="#icon-cobalt"/></svg><b>钴料</b><small>描成青蓝</small></div></li>
+              <li><div class="material-card hinge"><span>03</span><svg><use href="#icon-glaze"/></svg><b>透明釉</b><small>护住纹样</small></div></li>
+            </ol>
+            <p class="display-note">从里到外：瓷胎、青蓝纹样、透明釉层。</p>
+          </div>
+          <div class="leaf-foot"><span>BODY · COBALT · GLAZE</span><span>04</span></div>
+        </div>
+      </section>
+      <section class="spread" id="history" data-title="青蓝来路" aria-labelledby="title-history">
+        <div class="leaf leaf--left" data-topic="history">
+          <div class="leaf-head"><span>第二章 / 青蓝来路</span><span>CHAPTER II</span></div>
+          <div class="leaf-body">
+            <p class="eyebrow"><span></span> 一抹蓝的旅程</p>
+            <h2 id="title-history">同样是蓝，<br>代代不同。</h2>
+            <p class="lead">早期窑口曾试着在釉下用蓝。到元代，景德镇烧出了成熟的青花瓷；入明清之后，色泽、留白和画法也随之改变。</p>
+            <div class="actions"><a class="paper-button" href="modules/timeline/immersive/walk/index.html">走进时间长廊 <svg><use href="#icon-out"/></svg></a></div>
+          </div>
+          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-mountain.webp')" aria-hidden="true"></span><div><small>观察笔记 / 03</small><b>同看一处，才好比较</b><p>只看三件盘的边沿：密与疏、浓与淡，各有什么不同？</p></div><span class="cut-seal" aria-hidden="true">比器</span></aside>
+          <div class="leaf-foot"><span>从早期试烧到明清</span><span>05</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf" data-topic="history">
+          <div class="leaf-head"><span>把三代青花排在一起</span><span>FIG. 03</span></div>
+          <div class="display display--cards">
+            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-mountain.webp')"></div><div class="table-plane" aria-hidden="true"></div>
+            <ol class="era-set">
+              <li><div class="era-plate hinge"><img src="assets/img/hall/05-yuan.webp" alt="元代青花盘，纹样饱满" width="900" height="950"></div><b>元</b><small>纹样层层铺开</small></li>
+              <li><div class="era-plate hinge"><img src="assets/img/hall/02-xuande.webp" alt="明代宣德青花盘，青色深浓" width="900" height="950"></div><b>明</b><small>用蓝有浓有淡</small></li>
+              <li><div class="era-plate hinge"><img src="assets/img/hall/03-qing.webp" alt="清代青花盘，蓝色有层次" width="900" height="950"></div><b>清</b><small>笔墨层次分明</small></li>
+            </ol>
+            <div class="era-rule" aria-hidden="true">元 <i></i> 明 <i></i> 清</div><p class="display-note">看盘心和盘沿：纹样怎么排，器物便有了不同气质。</p>
+          </div>
+          <div class="leaf-foot"><span>YUAN · MING · QING</span><span>06</span></div>
+        </div>
+      </section>
+      <section class="spread" id="motifs" data-title="纹样有意" aria-labelledby="title-motifs">
+        <div class="leaf leaf--left" data-topic="motifs">
+          <div class="leaf-head"><span>第三章 / 纹样有意</span><span>CHAPTER III</span></div>
+          <div class="leaf-body">
+            <p class="eyebrow"><span></span> 瓷上的花不只好看</p>
+            <h2 id="title-motifs">一花一叶，<br>各有心意。</h2>
+            <p class="lead">缠枝顺着器壁一直长，莲池里有鱼，方寸间也能画出远山。有人借纹样说吉祥，也有人借一只瓷盘寄托山水之趣。</p>
+            <div class="actions"><a class="paper-button" href="modules/library/index.html#all">到资料库查纹样 <svg><use href="#icon-out"/></svg></a></div>
+          </div>
+          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-fish.webp')" aria-hidden="true"></span><div><small>观察笔记 / 04</small><b>读纹样，也可以读谐音</b><p>「鱼」与「余」同音。看见水中游鱼，也就读出了祝福。</p></div><span class="cut-seal" aria-hidden="true">解意</span></aside>
+          <div class="leaf-foot"><span>青花的纹样语言</span><span>07</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf" data-topic="motifs">
+          <div class="leaf-head"><span>三种纹样，点击细读</span><span>FIG. 04</span></div>
+          <div class="display display--cards">
+            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-lotus.webp')"></div><div class="table-plane" aria-hidden="true"></div>
+            <ul class="motif-set">
+              <li><button class="motif-card hinge" type="button" data-motif="peony"><img src="assets/img/hall/motifs/motif-1-t.jpg" alt="" width="360" height="360"><b>缠枝牡丹</b><small>富贵绵延</small></button></li>
+              <li><button class="motif-card hinge" type="button" data-motif="lotus"><img src="assets/img/hall/motifs/motif-8-t.jpg" alt="" width="360" height="360"><b>鱼藻纹</b><small>年年有余</small></button></li>
+              <li><button class="motif-card hinge" type="button" data-motif="landscape"><img src="assets/img/hall/motifs/motif-13-t.jpg" alt="" width="360" height="360"><b>山水纹</b><small>咫尺千里</small></button></li>
+            </ul>
+            <p class="display-note">每张纸卡都可以点开，看纹样细部与寓意。</p>
+          </div>
+          <div class="leaf-foot"><span>PEONY · FISH · LANDSCAPE</span><span>08</span></div>
+        </div>
+      </section>
+      <section class="spread spread--kiln" id="kiln" data-title="入火成瓷" aria-labelledby="title-kiln">
+        <div class="leaf leaf--left" data-topic="kiln">
+          <div class="leaf-head"><span>第四章 / 入火成瓷</span><span>CHAPTER IV</span></div>
+          <div class="leaf-body">
+            <p class="eyebrow"><span></span> 最后一关是窑火</p>
+            <h2 id="title-kiln">一团泥，<br>怎样变成瓷？</h2>
+            <p class="lead">揉泥排气，拉坯定形，再画青花、上透明釉。进窑后，火候决定瓷胎能否烧结，也影响青花最终呈现的颜色。</p>
+            <div class="actions"><a class="paper-button" href="modules/gallery/index.html#craft">动手体验制瓷 <svg><use href="#icon-out"/></svg></a></div>
+          </div>
+          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-wares.webp')" aria-hidden="true"></span><div><small>观察笔记 / 05</small><b>开窑后，再看那一笔</b><p>画坯时的料色不等于成品的蓝。成色，要等出窑才知道。</p></div><span class="cut-seal" aria-hidden="true">观火</span></aside>
+          <div class="leaf-foot"><span>从揉泥到开窑</span><span>09</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf" data-topic="kiln">
+          <div class="leaf-head"><span>瓷窑剖面 · 纸雕示意</span><span>FIG. 05</span></div>
+          <figure class="display display--kiln">
+            <div class="orbit" aria-hidden="true"></div><div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-mountain.webp')"></div><div class="table-plane" aria-hidden="true"></div>
+            <div class="kiln-smoke hinge" aria-hidden="true"></div><img class="kiln-art hinge" src="assets/img/hall/book-kiln.svg" alt="纸雕瓷窑，拱形窑口中是暖色窑火，两侧立着匣钵" width="480" height="296">
+            <div class="kiln-pots hinge" aria-hidden="true"><i></i><i></i><i></i></div><figcaption><b>画坯、施釉，最后入窑</b><span>高温把白胎、钴蓝和透明釉烧在一起</span></figcaption>
+          </figure>
+          <div class="leaf-foot"><span>THE KILN · FIRING</span><span>10</span></div>
+        </div>
+      </section>
+      <section class="spread" id="studio" data-title="续写青花" aria-labelledby="title-studio">
+        <div class="leaf leaf--left" data-topic="studio">
+          <div class="leaf-head"><span>第五章 / 续写青花</span><span>CHAPTER V</span></div>
+          <div class="leaf-body">
+            <p class="eyebrow"><span></span> 下一笔，交给你</p>
+            <h2 id="title-studio">你想在瓷上，<br>画些什么？</h2>
+            <p class="lead">青花不只留在旧器物上。选一个器型，想好花纹和留白：把海浪画在盘沿，或把一座山留在瓶身。到 AI 工坊试试你的构想。</p>
+            <div class="actions"><a class="paper-button" href="modules/ai/index.html">去 AI 工坊创作 <svg><use href="#icon-out"/></svg></a><a class="ink-link" href="#intro" data-turn="0">回到卷首 <svg><use href="#icon-arrow"/></svg></a></div>
+          </div>
+          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-wave.webp')" aria-hidden="true"></span><div><small>观察笔记 / 06</small><b>给工坊一个具体想法</b><p>可以从这句开始：「白底玉壶春瓶，瓶肩绕一圈海水纹，腹部留白。」</p></div><span class="cut-seal" aria-hidden="true">试笔</span></aside>
+          <div class="leaf-foot"><span>传统纹样，当代创作</span><span>11</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf" data-topic="studio">
+          <div class="leaf-head"><span>从器型到构图</span><span>FIG. 06</span></div>
+          <figure class="display display--studio">
+            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-wave.webp')"></div><div class="table-plane" aria-hidden="true"></div>
+            <div class="studio-card studio-card--back hinge"><img src="assets/img/hall/motifs/motif-13-t.jpg" alt="" width="360" height="360"></div>
+            <div class="studio-card studio-card--front hinge"><img src="assets/img/hall/motifs/motif-3-t.jpg" alt="" width="360" height="360"></div>
+            <div class="studio-vase hinge"><img src="assets/img/hall/book-bottle.webp" alt="蓝白分层的纸雕青花瓶" width="220" height="310"></div>
+            <figcaption><b>器型 × 纹样 × 留白</b><span>今天，还能用青花讲一个新故事</span></figcaption>
+          </figure>
+          <div class="leaf-foot"><span>YOUR BLUE &amp; WHITE</span><span>12</span></div>
+        </div>
+      </section>
+    </div>
+    <button type="button" class="edge-grip edge-grip--left" aria-label="向前翻一页" hidden></button><button type="button" class="edge-grip edge-grip--right" aria-label="向后翻一页" hidden></button><div class="book-spine" aria-hidden="true"></div>
+    <div class="book-ribbon" aria-hidden="true"></div>
+    <div class="turn-layer" id="turn-layer" aria-hidden="true" inert></div>
+  </div>
+  <nav class="book-nav" aria-label="书页导航">
+    <button class="page-arrow" id="prev-page" type="button"><svg><use href="#icon-arrow"/></svg><span>上一页</span></button>
+    <div class="chapter-jump"><div class="chapter-numbers" aria-label="选择章节">
+      <a href="#intro" data-turn="0" aria-label="卷首：初识青花" title="初识青花"><em>01</em><span>初识</span></a>
+      <a href="#materials" data-turn="1" aria-label="第一章：胎、料、釉" title="胎、料、釉"><em>02</em><span>胎釉</span></a>
+      <a href="#history" data-turn="2" aria-label="第二章：青蓝来路" title="青蓝来路"><em>03</em><span>来路</span></a>
+      <a href="#motifs" data-turn="3" aria-label="第三章：纹样有意" title="纹样有意"><em>04</em><span>纹样</span></a>
+      <a href="#kiln" data-turn="4" aria-label="第四章：入火成瓷" title="入火成瓷"><em>05</em><span>窑火</span></a>
+      <a href="#studio" data-turn="5" aria-label="第五章：续写青花" title="续写青花"><em>06</em><span>创作</span></a>
+    </div><p class="chapter-label" id="chapter-label" aria-live="polite">01 / 06 · 初识青花</p></div>
+    <button class="page-arrow" id="next-page" type="button"><span>下一页</span><svg><use href="#icon-arrow"/></svg></button>
+  </nav>
+  <p class="gesture-hint"><span></span><span class="desktop-hint">拖动左右页边翻书 · 也可使用 ← → 键</span><span class="touch-hint">左右拖动书页，松手翻过 · 轻点编号选章</span><span></span></p>
 </main>
-
-<script>
-(function(){
-  'use strict';
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var body=document.body;
-  var slides=[].slice.call(document.querySelectorAll('.slide'));
-  var rail=[].slice.call(document.querySelectorAll('.rail button'));
-  var topLinks=[].slice.call(document.querySelectorAll('.topbar [data-goto]'));
-  var nextBtn=document.getElementById('nextBtn');
-  var pgCur=document.getElementById('pgCur'),pgFill=document.getElementById('pgFill'),pgName=document.getElementById('pgName');
-  var track=document.getElementById('track');
-  var tempEl=document.getElementById('temp');
-  var moireEl=document.getElementById('moire');
-  function moireOpen(){return !!(moireEl&&moireEl.classList.contains('is-open'))}
-  var names=['序 · 蓝','一 · 它是什么','二 · 为何是蓝','三 · 七百年','四 · 画着什么','五 · 怎样出炉','六 · 继续走'];
-  var SLIDE_MS=720;          // 整页滑动时长，与 CSS transition 一致
-  var cur=0,animating=false,firedKiln=false;
-  // 预标注每个 .rv 在其父容器内的顺序，供交错入场使用
-  slides.forEach(function(s){
-    [].forEach.call(s.querySelectorAll('.rv'),function(el,i){ el.dataset.i=String(i); });
-  });
-  // 激活某屏时点亮它的展品：先清空，再强制回流，再加 shown，保证过渡可靠播放
-  function lightUp(s){
-    var els=s.querySelectorAll('.rv');
-    [].forEach.call(els,function(el){ el.classList.remove('shown'); });
-    void s.offsetWidth;
-    [].forEach.call(els,function(el){ el.classList.add('shown'); });
-  }
-  function pad(n){return n<10?'0'+n:''+n}
-  function clamp(v,a,b){return v<a?a:v>b?b:v}
-  // 竖直滑动定位：把轨道上移 n 个整屏（用单屏像素高度，避免百分比语义出错）
-  function setTrack(n,animate){
-    var h=slides[0].getBoundingClientRect().height || innerHeight;
-    if(!animate) track.style.transition='none';
-    track.style.transform='translate3d(0,-'+(n*h)+'px,0)';
-    if(!animate){ void track.offsetWidth; track.style.transition=''; }
-  }
-
-  function updateUI(n){
-    body.dataset.scene=String(n);
-    rail.forEach(function(b){b.toggleAttribute('aria-current',+b.dataset.goto===n)});
-    topLinks.forEach(function(a){
-      if(+a.dataset.goto===n)a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
-    });
-    slides.forEach(function(s,i){s.setAttribute('aria-hidden',i===n?'false':'true')});
-    pgCur.textContent=pad(n+1); pgName.textContent=names[n];
-    pgFill.style.width=((n+1)/slides.length*100)+'%';
-    nextBtn.textContent=(n===slides.length-1)?'↑':'↓';
-    nextBtn.setAttribute('aria-label',(n===slides.length-1)?'回到开头':'下一页');
-  }
-
-  function fireKiln(){
-    if(firedKiln||!tempEl)return; firedKiln=true;
-    if(reduce){tempEl.innerHTML='1300<small>℃</small>';return}
-    var t0=performance.now(),d=2400;
-    (function step(now){
-      var p=clamp((now-t0)/d,0,1),e=1-Math.pow(1-p,3);
-      tempEl.innerHTML=Math.round(20+1280*e)+'<small>℃</small>';
-      if(p<1)requestAnimationFrame(step);
-    })(performance.now());
-  }
-
-  // 向下翻页：整页竖直滑动，无额外转场特效
-  function go(n){
-    if(animating||n<0||n>=slides.length||n===cur)return;
-    animating=true;
-    var from=cur;
-    slides[from].classList.remove('is-active');
-    slides[n].classList.add('is-active');
-    lightUp(slides[n]);
-    setTrack(n,!reduce);
-    cur=n;
-    updateUI(n);
-    if(n===5) fireKiln();
-    setTimeout(function(){ animating=false; }, reduce?0:SLIDE_MS+40);
-  }
-
-  var wheelLock=0;
-  addEventListener('wheel',function(e){
-    if(moireOpen())return;
-    if(animating){e.preventDefault();return}
-    var now=Date.now(); if(now<wheelLock)return;
-    var d=e.deltaY; if(Math.abs(d)<18)return;
-    wheelLock=now+SLIDE_MS+120; e.preventDefault();
-    go(cur+(d>0?1:-1));
-  },{passive:false});
-
-  var ty=null;
-  addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
-  addEventListener('touchend',function(e){
-    if(moireOpen()||ty===null||animating)return;
-    var dy=ty-e.changedTouches[0].clientY; ty=null;
-    if(Math.abs(dy)>55)go(cur+(dy>0?1:-1));
-  },{passive:true});
-
-  addEventListener('keydown',function(e){
-    if(moireOpen())return;
-    var k=e.key;
-    if(k==='ArrowDown'||k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(cur+1)}
-    else if(k==='ArrowUp'||k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
-    else if(k==='Home'){e.preventDefault();go(0)}
-    else if(k==='End'){e.preventDefault();go(slides.length-1)}
-  });
-
-  nextBtn.addEventListener('click',function(){go(cur===slides.length-1?0:cur+1)});
-  rail.forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.goto)})});
-  topLinks.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();go(+a.dataset.goto)})});
-  [].forEach.call(document.querySelectorAll('a[href^="#s"]:not([data-goto])'),function(a){
-    a.addEventListener('click',function(e){var t=document.querySelector(a.getAttribute('href'));
-      if(t){e.preventDefault();go(+t.dataset.scene)}});
-  });
-
-  var m=location.hash.match(/^#s(\d+)$/);
-  if(m){var init=Math.min(+m[1],slides.length-1);
-    slides[0].classList.remove('is-active');slides[init].classList.add('is-active');
-    cur=init;if(init===5)fireKiln();
-  }
-  setTrack(cur,false);       // 初始定位到当前屏，不做动画
-  lightUp(slides[cur]);
-  updateUI(cur);
-  addEventListener('resize',function(){ setTrack(cur,false); },{passive:true});
-})();
-</script>
-
-<script>
-(function(){
-  'use strict';
-  var moire=document.getElementById('moire');
-  if(!moire)return;
-  var elImg=document.getElementById('moireImg'),elName=document.getElementById('moireName'),
-      elTag=document.getElementById('moireTag'),elMotto=document.getElementById('moireMotto'),
-      elDraw=document.getElementById('moireDraw'),elMean=document.getElementById('moireMean'),
-      elX=document.getElementById('moireX');
-  var data=[
-    {n:'宝相花',t:'纹样 · 唐代',m:'花开见佛，吉祥圆满',img:'assets/img/hall/motifs/motif-15.jpg',
-     d:'宝相花不是真花：以莲花为身、牡丹为瓣，再掺进忍冬与云气，一层层对称地化开。唐人先把它用在金银器和织物上，也早早画进了瓷器。',
-     s:'它是“集众美为一花”的理想之花，寓吉祥圆满，也带着佛前莲花的清净意。'},
-    {n:'缠枝牡丹纹',t:'纹样 · 元代 · 景德镇窑',m:'富贵连绵，生生不息',img:'assets/img/hall/motifs/motif-1.jpg',
-     d:'牡丹被称作“花中之王”。画工把它画成一圈藤蔓：一朵压着一朵，枝蔓勾连、不断头，绕着器腹走满一周，几乎不留空白。',
-     s:'缠枝取“生生不息”，牡丹主“富贵”，合起来就是“富贵万代、子孙绵延”。中国人最常说的那句好话，被画成了一整圈花。'},
-    {n:'云龙纹',t:'纹样 · 元代 · 景德镇窑',m:'云从龙，风调雨顺',img:'assets/img/hall/motifs/motif-2.jpg',
-     d:'元代青花的龙，头小、颈细、身如蛇、爪如鹰，鳞片一笔笔勾出，穿行在朵云之间，尾一摆就扫过半个器腹。',
-     s:'古人说“云从龙”，龙一来就带雨。云龙相伴，是盼风调雨顺、五谷丰登；龙又最尊贵，元青花的大罐大瓶上，多半住着一条龙。'},
-    {n:'人物故事纹',t:'纹样 · 元代 · 景德镇窑',m:'以瓷说史，借画言志',img:'assets/img/hall/motifs/motif-16.jpg',
-     d:'元青花把整段故事搬上器物：萧何月下追韩信、周亚夫细柳营、鬼谷子下山……人物、车马、山石分作几层，像一卷摊开的画。',
-     s:'故事入瓷，说的是忠义、智勇与功名。这类大罐多是定烧之物，主人要的不只是好看，还要一句“我信这个”。'},
-    {n:'海水纹',t:'纹样 · 元代 · 景德镇窑',m:'浪涛不绝，绵延不息',img:'assets/img/hall/motifs/motif-3.jpg',
-     d:'一层浪压一层浪，浪头卷成如意状，浪心点着细密漩涡。它常画在罐、瓶的下腹，给别的纹样当“地”。',
-     s:'浪一重接一重，取“绵延不绝”；元代的海船从泉州、广州一路向西，这圈浪里也藏着那条通到很远的航路。'},
-    {n:'莲瓣纹',t:'纹样 · 元代 · 景德镇窑',m:'清净自在，圆满向善',img:'assets/img/hall/motifs/motif-4.jpg',
-     d:'一片片莲瓣立着排成一圈，托在器肩或足部；瓣里再填火焰、云头、折枝花——空着不好看，就再填一层。',
-     s:'莲出淤泥而不染，寓清净、向善；一圈莲瓣首尾相接，又取“圆满”。它是元青花最老实的边饰，几乎每件大器都有。'},
-    {n:'杂宝纹',t:'纹样 · 元代 · 景德镇窑',m:'八宝随身，吉祥如意',img:'assets/img/hall/motifs/motif-5.jpg',
-     d:'法轮、宝伞、盘长、双鱼……把佛前八件宝器拆开散点，中间穿插珊瑚、铜钱、火焰、犀角，满满铺一层。',
-     s:'每一件都是护身纳福的物件，凑在一起就是“吉祥如意、财源不断”。散而不乱，是元青花最热闹的一种画法。'},
-    {n:'折枝花果纹',t:'纹样 · 明·永宣',m:'折枝取意，四时报喜',img:'assets/img/hall/motifs/motif-6.jpg',
-     d:'不画整株藤蔓，只折一小枝：一枝桃、一枝石榴、一枝荔枝，带花带果，疏疏落落地散在器壁上。',
-     s:'折枝是“取一枝即可”的意思，讲究留白清雅。花果各有话：桃寿、石榴多子、荔枝利市——一枝一枝，说的都是好日子。'},
-    {n:'海水江崖纹',t:'纹样 · 明·永宣',m:'江山永固，四海升平',img:'assets/img/hall/motifs/motif-7.jpg',
-     d:'浪涛之上立起几座山崖，浪卷成“壬”字，崖石用深浅两色分出阴阳。明代龙袍上这么画，官窑瓷器上也这么画。',
-     s:'海水与江崖合起来是“江山永固、四海升平”，是明代最正式的吉祥语，多用在御用器物上。'},
-    {n:'鱼藻纹',t:'纹样 · 明·嘉万',m:'年年有余，如鱼得水',img:'assets/img/hall/motifs/motif-8.jpg',
-     d:'几条鱼穿游在水藻之间，鳜、鲤、鲫各不相同，水草随水势摇摆，满壁都是活气。',
-     s:'“鱼”谐“余”，藻寓生机，合起来是“年年有余、如鱼得水”；鱼又多子，也含子孙繁盛。'},
-    {n:'龙凤纹',t:'纹样 · 明·嘉万',m:'龙凤呈祥',img:'assets/img/hall/motifs/motif-11.jpg',
-     d:'一龙一凤绕着器腹追逐，龙身翻卷、凤羽舒展，中间以缠枝或云气相连，满而不断。',
-     s:'龙凤同现叫“龙凤呈祥”，是最隆重的吉兆；明代把龙凤定为御用纹样，寻常人家难得一见。'},
-    {n:'婴戏纹',t:'纹样 · 明·万历',m:'多子多福',img:'assets/img/hall/motifs/motif-9.jpg',
-     d:'一群小孩在庭院里嬉戏：放风筝、斗草、捉迷藏，十几个小人挤在一只罐上，衣纹一笔不乱。',
-     s:'婴戏是“多子”的直白话。明代人盼人丁兴旺，就把愿望画成了一院子孩子。'},
-    {n:'锦地开光纹',t:'纹样 · 明·嘉万',m:'锦上添花',img:'assets/img/hall/motifs/motif-10.jpg',
-     d:'先铺一层细密的几何“锦地”，再在上面留出圆形、花瓣形的“开光”，光里另画一朵花、一只鸟。',
-     s:'锦地是底、开光是窗，一层套一层，取“锦上添花”；这种满而有序的画法，是明代中后期最流行的装饰。'},
-    {n:'山水纹',t:'纹样 · 清·康熙',m:'咫尺千里，可游可居',img:'assets/img/hall/motifs/motif-13.jpg',
-     d:'远山、中景树石、近处坡岸，用青花的浓淡分出远近；一片瓷面上，能装下整幅山水。',
-     s:'山水是文人的心事：可游可居，退一步即是林泉。康熙青花以“墨分五色”著称，画山水最见手段。'},
-    {n:'博古图纹',t:'纹样 · 清·康熙',m:'博古清供，案头清雅',img:'assets/img/hall/motifs/motif-14.jpg',
-     d:'瓶、炉、书册、如意、盆景，一样样摆开，像文人案头的清供被搬到了瓷器上。',
-     s:'博古是“多识古物”的意思，寓清雅与学养；摆的是器物，说的是主人想让人看见的品味。'},
-    {n:'八宝吉祥纹',t:'纹样 · 清·乾隆',m:'八宝护身，吉祥圆满',img:'assets/img/hall/motifs/motif-12.jpg',
-     d:'轮、螺、伞、盖、花、罐、鱼、长，八件法器排成规矩的一圈，间以缠枝或云纹，密不透风。',
-     s:'八宝是佛前的八件吉物，合起来寓“吉祥圆满、护佑平安”；乾隆朝好繁复，八宝常与缠枝莲同用。'}
-  ];
-  var lastBtn=null;
-  function open(k,btn){
-    var d=data[k]; if(!d)return;
-    elImg.src=d.img; elImg.alt=d.n+' 纹样';
-    elName.textContent=d.n; elTag.textContent=d.t;
-    elMotto.textContent=d.m; elDraw.textContent=d.d; elMean.textContent=d.s;
-    lastBtn=btn||null;
-    moire.classList.add('is-open');
-    moire.setAttribute('aria-hidden','false');
-    document.documentElement.classList.add('moire-on');
-    setTimeout(function(){elX.focus()},60);
-  }
-  function close(){
-    moire.classList.remove('is-open');
-    moire.setAttribute('aria-hidden','true');
-    document.documentElement.classList.remove('moire-on');
-    if(lastBtn)lastBtn.focus();
-  }
-  [].forEach.call(document.querySelectorAll('.ring-item'),function(b){
-    b.addEventListener('click',function(){open(+b.dataset.k,b)});
-  });
-  elX.addEventListener('click',close);
-  moire.addEventListener('click',function(e){ if(e.target===moire)close(); });
-  addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&moire.classList.contains('is-open')){e.preventDefault();close()}
-  });
-})();
-</script>
-<script src="assets/js/assistant.js"></script>
+<dialog class="motif-dialog" id="motif-dialog" aria-labelledby="motif-title">
+  <form method="dialog"><button type="submit" class="dialog-close" aria-label="关闭纹样介绍">×</button></form>
+  <img id="motif-image" alt="" width="480" height="480">
+  <div><p class="eyebrow"><span></span> 瓷上纹样</p><h2 id="motif-title"></h2><p id="motif-description"></p><a class="ink-link" href="modules/library/index.html#all">到资料库看更多 <svg><use href="#icon-out"/></svg></a></div>
+</dialog>
 </body>
 </html>

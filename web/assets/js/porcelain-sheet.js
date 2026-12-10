@@ -54,7 +54,18 @@ window.PorcelainSheet = (view, paper) => {
     }).catch(()=>{}); // Remain on the CSS renderer for any unreadable print.
     return item;
   }
+  // A wheel or background drag can change the camera while a hand holds the
+  // loose leaf still. Reuse the uploaded geometry; don't rebuild its curl.
+  let lastSwing=0;
+  function reproject(){
+    if(!useMesh||!facets||failed)return;
+    gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(uniforms.model,false,model);gl.uniform4fv(uniforms.view,viewport);gl.uniform1f(uniforms.origin,originY);gl.uniform1f(uniforms.swing,lastSwing);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,front.texture);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,back.texture);gl.drawElements(gl.TRIANGLES,facets*6,gl.UNSIGNED_SHORT,0);
+  }
   return {
+    reproject,
     resize(width,height,rigY,origin,eye){dpr=Math.min(window.devicePixelRatio||1,1.5);const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}viewport=[width,height,rigY-origin*height,eye];originY=1-2*origin;},
     camera(transform){model=new DOMMatrixReadOnly(transform).toFloat32Array();},
     warm(scenes,i){if(failed)return;if(i+1<scenes.length){face(scenes,i,true);face(scenes,i+1,false)}if(i>0){face(scenes,i-1,true);face(scenes,i,false)}},
@@ -62,9 +73,7 @@ window.PorcelainSheet = (view, paper) => {
     select(scenes,fi,bi){if(failed||!viewport||!model)return false;const key=fi+'/'+bi;if(key!==pair){pair=key;front=face(scenes,fi,true);back=face(scenes,bi,false);show(false);}if(!useMesh&&front.texture&&back.texture)show(true);return useMesh;},
     paint(data,swing){const n=data.length/24;
       if(n!==facets){facets=n;const order=new Uint16Array(n*6);for(let i=0;i<n;i++){const k=i*4;order.set([k,k+1,k+2,k+2,k+1,k+3],i*6);}gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,order,gl.STATIC_DRAW);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);}
-      gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
-      gl.uniformMatrix4fv(uniforms.model,false,model);gl.uniform4fv(uniforms.view,viewport);gl.uniform1f(uniforms.origin,originY);gl.uniform1f(uniforms.swing,swing);
-      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,front.texture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,back.texture);gl.drawElements(gl.TRIANGLES,n*6,gl.UNSIGNED_SHORT,0);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,data);lastSwing=swing;reproject();
     }
   };
 };

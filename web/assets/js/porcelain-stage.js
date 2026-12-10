@@ -35,14 +35,16 @@ const stage=el('section','paper-theatre');stage.setAttribute('aria-label','可�
 stage.style.setProperty('--folio-h',paper.H+'px');
 const skyFade=el('div','stage-sky-fade',stage);skyFade.setAttribute('aria-hidden','true');let lastSky='',skyAnimation;
 function colorSky(color){if(color===lastSky)return;skyAnimation?.cancel();stage.style.backgroundColor=color;if(lastSky&&!motion.matches){skyFade.style.backgroundColor=lastSky;skyAnimation=skyFade.animate?.([{opacity:1},{opacity:0}],{duration:450,easing:'ease-out'});}lastSky=color;}
-const cap=el('div','stage-caption',stage);const folio=el('small','',cap),heading=el('strong','',cap);const cam=el('div','camera-tools',stage);
-cam.innerHTML='<span>观景视角</span><button type="button" aria-label="从左侧看书">↶</button><button type="button" aria-label="还原视角">正面</button><button type="button" aria-label="从右侧看书">↷</button>';
+const cap=el('div','stage-caption',stage);const folio=el('small','',cap),heading=el('strong','',cap);
 const chapterSummaries=['白瓷上的一笔蓝，为什么摸不到笔痕？','白胎托住笔墨，钴料画出青蓝，透明釉护住纹样。','从元到明清，比较盘沿的留白与笔墨。','鱼、莲与牡丹，让祝愿藏进日常器物。','从素坯到成瓷，最后一关在窑火。','选一只器型，为它画下属于你的青花。'];const sceneNote=pick('p','scene-note',cap,'');
 const actions=el('div','caption-actions',cap);const read=pick('button','read-chapter',actions,'读本页');const shortcut=el('a','chapter-portal',actions);read.type='button';read.setAttribute('aria-expanded','false');read.setAttribute('aria-controls','book');const dismiss=pick('button','dismiss-chapter',book,'收起导读 ×');dismiss.type='button';const showRead=(v,focus=false)=>{document.documentElement.classList.toggle('reading-chapter',v);read.setAttribute('aria-expanded',String(v));book.inert=!v;if(v)dismiss.focus({preventScroll:true});else if(focus)read.focus({preventScroll:true});};read.onclick=()=>showRead(read.getAttribute('aria-expanded')!=='true',true);dismiss.onclick=()=>showRead(false,true);showRead(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('reading-chapter')&&!document.querySelector('dialog[open]'))showRead(false,true);});
-const help=pick('p','stage-help',stage,'向左拖翻下一页 · 向右拖翻上一页');
-const zoomButton=pick('button','stage-zoom',cam,'近看');zoomButton.type='button';zoomButton.setAttribute('aria-label','近看立体纸景');zoomButton.setAttribute('aria-pressed','false');
+const help=pick('p','stage-help',stage,'书页上左右拖动翻页 · 书外拖动调整视角');help.id='folio-gestures';
+pick('span','wheel-hint',help,' · 滚轮缩放');pick('span','reset-hint',help,' · 双击空白复位');
 const fieldNote=el('aside','field-note',stage);pick('small','',fieldNote,'看瓷笔记');const fieldText=el('p','',fieldNote);
-const stageArea=el('div','theatre-viewport',stage);const rig=el('div','theatre-rig',stageArea), world=el('div','theatre-world',rig);
+const stageArea=el('div','theatre-viewport',stage);stageArea.tabIndex=0;stageArea.setAttribute('role','group');
+const keyHelp=pick('span','',stage,'聚焦书本后，左右方向键翻页，Shift 加方向键转动，+ 和 − 缩放，0 恢复默认视角和大小。');keyHelp.hidden=true;keyHelp.id='folio-keys';
+stageArea.setAttribute('aria-describedby','folio-gestures folio-keys');
+const rig=el('div','theatre-rig',stageArea), world=el('div','theatre-world',rig);
 // The flying leaf gets its own compositing plane. No stationary ink can
 // be depth-sorted in front of it while the upright pieces are folded away.
 const curlView=el('div','curl-viewport',stage),curlRig=el('div','curl-rig',curlView),curlWorld=el('div','curl-world',curlRig);curlView.setAttribute('aria-hidden','true');curlView.hidden=true;
@@ -122,16 +124,16 @@ function stackPose(leaves=readLeaves){
 }
 const bookShadow=el('div','binding-shadow',world);
 const coverInfo=el('div','cover-intro',stage);pick('small','',coverInfo,'青花瓷数字展厅　/　卷首');pick('h1','',coverInfo,'一册读青花');pick('span','',coverInfo,'从胎土到窑火，六个纸上故事。');
-pick('small','open-hint',coverInfo,'点击封面，或按住封面向左拖开');
+const coverHint=pick('small','open-hint',coverInfo,'轻点或向左拖开封面 · 书外拖动调整视角');pick('span','wheel-hint',coverHint,' · 滚轮缩放');
 const opener=pick('button','open-volume',stage,'翻开立体书　→');opener.type='button';
 function bindingPose(){const q=1-spreadOpen;const a=tilt+(180-tilt*2)*q;world.style.setProperty('--left-angle',a+'deg');world.style.setProperty('--right-angle',-tilt+'deg');paperGrowth=smooth((spreadOpen-.54)/.46);world.style.setProperty('--paper-spring',Math.max(.003,paperGrowth).toFixed(4));stackPose();bookShadow.style.transform=`translate3d(${225*q}px,12px,-32px) scaleX(${1-q*.5})`;pose();}
-function coverState(state){coverMode=state;document.documentElement.dataset.binding=state;opener.inert=state!=='closed';const blocked=state!=='open';document.querySelector('.book-nav').inert=blocked;roots.inert=blocked;cam.inert=blocked;cap.inert=blocked;}
+function coverState(state){coverMode=state;document.documentElement.dataset.binding=state;opener.inert=state!=='closed';const blocked=state!=='open';document.querySelector('.book-nav').inert=blocked;roots.inert=blocked;cap.inert=blocked;}
 let bindT=spreadOpen;
 function paintBinding(t){bindT=clamp01(t);const u=bindT*(1.20-.20*bindT);spreadOpen=u*u*u*(10-15*u+6*u*u);bindingPose();const rise=smooth((bindT-.63)/.37);unfold(0,rise);unfold(1,smooth((bindT-.60)/.40));}
 function animateBinding(open){cancelAnimationFrame(coverFrame);cancelAnimationFrame(opening);const start=performance.now(),from=bindT,to=open?1:0,duration=motion.matches?0:Math.abs(to-from)*(open?1430:1060);const keyboardOpen=document.activeElement===opener;coverState(open?'opening':'closing');const tick=now=>{const p=duration?clamp01((now-start)/duration):1;paintBinding(from+(to-from)*p);if(p<1){coverFrame=requestAnimationFrame(tick);return}coverFrame=0;coverState(open?'open':'closed');if(!open){window.inkReader?.show(0);opener.focus({preventScroll:true})}else if(keyboardOpen)read.focus({preventScroll:true});};tick(start);}
 function openVolume(fromHistory=false){if(coverMode==='open'||coverMode==='opening')return;if(!fromHistory&&!location.hash)history.pushState(null,'','#intro');animateBinding(true);}
-function closeVolume(fromHistory=false){if(!fromHistory&&location.hash)history.pushState(null,'',location.href.split('#')[0]);if(coverMode==='closed'||coverMode==='closing')return;clearGesture();window.inkReader?.stop();showRead(false);setOrbit(false);zoomUI(1);aim(0,homePitch(),1,true);animateBinding(false);}
-opener.onclick=()=>openVolume();stageArea.addEventListener('click',e=>{if(coverMode==='closed'&&e.target.closest('.page-bank,.floor-panel'))openVolume()});
+function closeVolume(fromHistory=false){if(!fromHistory&&location.hash)history.pushState(null,'',location.href.split('#')[0]);if(coverMode==='closed'||coverMode==='closing')return;clearGesture();window.inkReader?.stop();showRead(false);resetView();animateBinding(false);}
+opener.onclick=()=>openVolume();
 const homeButton=navRail.querySelector('.return-cover');homeButton.hidden=false;homeButton.addEventListener('click',()=>closeVolume());
 const curl=paper.curl(turning,mesh);
 const bundles=[[],[]],panelCache=[new Map(),new Map()];
@@ -140,7 +142,7 @@ function makePanel(k,i){if(pair[k]===i)return;pair[k]=i;const cached=panelCache[
  if(k===0&&i===0)p.classList.add('on-pastedown');else paper.skin(p,k,s,i);
  if(k){const l=pick('a','floor-portal',p,s.go+' ↗');l.href=s.href;l.setAttribute('aria-label','从立体书进入：'+s.go);}
 for(const item of s.items)if((item[1]<0?0:1)===k)piece(p,item,k,bundles[k]);panelCache[k].set(i,{panel:p,bundle:bundles[k]});}
-function caption(i){if(titleIndex===i)return;titleIndex=i;const s=scenes[i];colorSky(s.color);folio.textContent=`青花瓷数字展厅   /   ${String(i+1).padStart(2,'0')} — 06`;heading.textContent=s.name;sceneNote.textContent=chapterSummaries[i];shortcut.textContent=s.go+' ↗';shortcut.href=s.href;fieldText.textContent=document.querySelectorAll('.reader-note p')[i].textContent;stageArea.setAttribute('aria-label',s.note+' '+help.textContent);}
+function caption(i){if(titleIndex===i)return;titleIndex=i;const s=scenes[i];colorSky(s.color);folio.textContent=`青花瓷数字展厅   /   ${String(i+1).padStart(2,'0')} — 06`;heading.textContent=s.name;sceneNote.textContent=chapterSummaries[i];shortcut.textContent=s.go+' ↗';shortcut.href=s.href;fieldText.textContent=document.querySelectorAll('.reader-note p')[i].textContent;stageArea.setAttribute('aria-label','青花立体书：'+s.note);}
 function unfold(p,a){const base=bundles[p];if(base.lastAmount===a)return;base.lastAmount=a;for(const f of base){const t=smooth((a-f.delay)/(1-f.delay));f.el.style.setProperty('--rise',((pocket()?87:77)*t).toFixed(2)+'deg');const alpha=smooth((t-.035)/.34);f.el.style.opacity=alpha.toFixed(3);f.shadow.style.opacity=(.28*alpha).toFixed(3);f.el.parentElement.style.visibility=alpha<.002?'hidden':'visible';}}
 // Project the flying sheet's span onto the two printed banks. A lifted sheet
 // has a wide penumbra; at contact its shadow draws back against the paper.
@@ -171,39 +173,126 @@ function draw(from,to,p){cancelAnimationFrame(opening);progress=p;roots.inert=tr
 
 // Pointer events only update targets. One paint per animation frame, even on
 // high-rate mice; the same time constant feels consistent on 60/120 Hz screens.
-pocketQuery.addEventListener('change',()=>{zoomUI(1);aim(0,homePitch(),1,true);size()});
+const minZoom=.80,maxZoom=1.35;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 let aimYaw=yaw,aimPitch=pitch,aimZoom=zoom,camFrame=0,camTime=0,returning=false;
-function aim(y,p,z=aimZoom,home=false){aimYaw=Math.max(-30,Math.min(30,y));aimPitch=Math.max(30,Math.min(63,p));aimZoom=z;returning=home;if(!camFrame){camTime=performance.now();camFrame=requestAnimationFrame(cameraTick)}}
-function cameraTick(now){camFrame=0;const dt=Math.min(64,Math.max(1,now-camTime));camTime=now;const k=motion.matches?1:1-Math.exp(-dt/(returning?86:32));yaw+=(aimYaw-yaw)*k;pitch+=(aimPitch-pitch)*k;zoom+=(aimZoom-zoom)*k;const moving=Math.abs(yaw-aimYaw)>.025||Math.abs(pitch-aimPitch)>.025||Math.abs(zoom-aimZoom)>.001;if(!moving){yaw=aimYaw;pitch=aimPitch;zoom=aimZoom;}pose();if(moving)camFrame=requestAnimationFrame(cameraTick);}
-function zoomUI(z){zoomButton.textContent=z===1?'近看':'全景';zoomButton.setAttribute('aria-pressed',String(z!==1))}
-zoomButton.onclick=()=>{const z=aimZoom===1?1.26:1;zoomUI(z);aim(aimYaw,aimPitch,z)};
-cam.querySelectorAll('button:not(.stage-zoom)').forEach((b,i)=>b.addEventListener('click',()=>{if(i===1){zoomUI(1);aim(0,homePitch(),1,true);}else aim(aimYaw+(i===2?13:-13),homePitch())}));
-// Horizontal dragging has one meaning over the entire stage. Looking around is
-// an explicit mode, never inferred from which quarter of the book was pressed.
-const orbitButton=pick('button','orbit-mode',cam,'拖动观景');orbitButton.type='button';cam.prepend(orbitButton);let orbit=false;
-function setOrbit(on){orbit=on;orbitButton.setAttribute('aria-pressed',String(on));orbitButton.textContent=on?'切回翻页':'拖动观景';stage.dataset.gesture=on?'orbit':'turn';help.textContent=on?'观景模式 · 拖动看纸景，松手回正':'向左拖翻下一页 · 向右拖翻上一页';stageArea.setAttribute('aria-label',scenes[active].note+' '+help.textContent);}
-orbitButton.onclick=()=>{setOrbit(!orbit);if(!orbit)aim(0,homePitch(),aimZoom,true)};setOrbit(false);
+function aim(y,p,z=aimZoom,home=false){
+ const ny=clamp(y,-30,30),np=clamp(p,30,63),nz=clamp(z,minZoom,maxZoom);
+ if(ny===aimYaw&&np===aimPitch&&nz===aimZoom)return;
+ aimYaw=ny;aimPitch=np;aimZoom=nz;returning=home;
+ if(!camFrame){camTime=performance.now();camFrame=requestAnimationFrame(cameraTick);}
+}
+function cameraTick(now){
+ camFrame=0;const dt=clamp(now-camTime,1,64);camTime=now;
+ const k=motion.matches?1:1-Math.exp(-dt/(returning?86:32));
+ yaw+=(aimYaw-yaw)*k;pitch+=(aimPitch-pitch)*k;zoom+=(aimZoom-zoom)*k;
+ const moving=Math.abs(yaw-aimYaw)>.025||Math.abs(pitch-aimPitch)>.025||Math.abs(zoom-aimZoom)>.001;
+ if(!moving){yaw=aimYaw;pitch=aimPitch;zoom=aimZoom;}
+ pose();if(!curlView.hidden)mesh?.reproject();if(moving)camFrame=requestAnimationFrame(cameraTick);
+}
+function resetView(){aim(0,homePitch(),1,true);}
+pocketQuery.addEventListener('change',()=>{resetView();size();});
+// Only the exhibition receives the wheel. Leave browser pinch/Ctrl+wheel,
+// horizontal scrolling and the separate reading panel to their native owners.
+stageArea.addEventListener('wheel',e=>{
+ if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||document.documentElement.classList.contains('reading-chapter'))return;
+ e.preventDefault();const unit=e.deltaMode===1?16:e.deltaMode===2?stageArea.clientHeight:1;
+ aim(aimYaw,aimPitch,aimZoom*Math.exp(-clamp(e.deltaY*unit,-180,180)*.0015));
+},{passive:false});
+stageArea.addEventListener('keydown',e=>{
+ if(e.target!==stageArea||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||drag)return;
+ if(e.key==='0')resetView();
+ else if(e.key==='+'||e.key==='=')aim(aimYaw,aimPitch,aimZoom*1.10);
+ else if(e.key==='-')aim(aimYaw,aimPitch,aimZoom/1.10);
+ else if(e.shiftKey&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+  aim(aimYaw+(e.key==='ArrowLeft'?-6:e.key==='ArrowRight'?6:0),aimPitch+(e.key==='ArrowUp'?5:e.key==='ArrowDown'?-5:0));
+ }else return;
+ e.preventDefault();
+});
 window.inkStage={ready,draw,get binding(){return coverMode},openVolume,closeVolume,clearGesture};document.documentElement.classList.add('scene-edition');
 let ignoreDragClick=false,pageFrame=0;
-stageArea.addEventListener('click',e=>{if(e.detail&&ignoreDragClick){ignoreDragClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
-function clearGesture(){const d=drag;drag=null;cancelAnimationFrame(pageFrame);pageFrame=0;if(d&&stageArea.hasPointerCapture(d.id))stageArea.releasePointerCapture(d.id);return d;}
-function paintDrag(){pageFrame=0;const d=drag;if(!d?.moved)return;if(d.unseal){if(!motion.matches)paintBinding(d.p);return}if(d.kind==='turn')window.inkReader?.drag(d.held?.to??(active+d.dir),d.p);else if(d.kind==='cover')paintBinding(1-d.p);}
-function track(d,dx,dy){if(d.unseal){d.distance=Math.max(0,-dx);d.p=Math.pow(clamp01(d.distance/d.span),.78);if(!pageFrame)pageFrame=requestAnimationFrame(paintDrag);return}if(orbit){aim(d.yaw+dx*.10,d.pitch-dy*.10);return}if(d.held){d.dir=d.held.dir;d.kind='turn';d.p=clamp01(d.held.p-dx*d.dir/d.span);if(!pageFrame)pageFrame=requestAnimationFrame(paintDrag);return}const dir=dx<0?1:-1;
- if(!d.dir||(Math.abs(dx)>7&&dir!==d.dir)){if(d.kind==='cover'){paintBinding(1);coverState('open')}else if(d.kind==='turn')window.inkReader?.stop();d.dir=dir;const to=active+dir;d.kind=to<0?'cover':to>=scenes.length?'limit':'turn';if(d.kind==='cover')coverState('scrubbing');if(d.kind==='turn')foldBias=d.grip;}
- d.p=clamp01(Math.max(0,-dx*d.dir)/d.span);if(!pageFrame)pageFrame=requestAnimationFrame(paintDrag);}
-stageArea.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;ignoreDragClick=false;const unseal=coverMode==='closed'&&!!e.target.closest('.page-bank,.floor-panel');if((coverMode!=='open'&&!unseal)||e.target.closest('button')||drag)return;
- // Measure against the projected paper, not the window: a centre-edge grip
- // bends almost cylindrically; top and bottom corners lead on opposite diagonals.
- const sheet=(e.target.closest('.floor-panel')||panels[e.clientX<stageArea.getBoundingClientRect().left+stageArea.clientWidth*.5?0:1]).getBoundingClientRect();
- const grip=Math.max(-1,Math.min(1,2*(e.clientY-sheet.top)/Math.max(1,sheet.height)-1));
- const width=stageArea.clientWidth;drag={unseal,id:e.pointerId,x:e.clientX,y:e.clientY,grip,yaw,pitch,span:Math.max(110,Math.min(width*.43,610)),dir:0,kind:null,moved:false,p:0,lastX:e.clientX,lastT:performance.now(),vx:0};if(!unseal&&!e.target.closest('a'))stageArea.setPointerCapture(e.pointerId);});
-window.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;if(!e.buttons&&e.pointerType==='mouse'){endDrag(e,true);return}const dx=e.clientX-d.x,dy=e.clientY-d.y,now=performance.now();if(!d.moved){if(orbit?Math.hypot(dx,dy)<4:Math.abs(dx)<5||Math.abs(dx)<Math.abs(dy)*.75)return;if(d.unseal&&dx>=-5)return;d.moved=true;if(d.unseal)coverState('unsealing');else if(!orbit)d.held=window.inkReader?.catchTurn();stageArea.setPointerCapture(e.pointerId);}track(d,dx,dy);const dt=now-d.lastT;if(dt>=2){d.vx=.6*(e.clientX-d.lastX)/dt+.4*d.vx;d.lastX=e.clientX;d.lastT=now;}},true);
-function endDrag(e,cancel=false){const d=drag;if(!d||(e.pointerId!=null&&d.id!==e.pointerId))return;if(d.moved&&!cancel&&!orbit)track(d,e.clientX-d.x,e.clientY-d.y);if(d.moved&&!orbit)paintDrag();clearGesture();if(!d.moved)return;ignoreDragClick=true;if(d.unseal){if(!cancel&&d.distance>Math.min(72,d.span*.26))openVolume();else animateBinding(false);return}if(orbit){aim(0,homePitch(),aimZoom,true);return}const speed=performance.now()-d.lastT<110?-d.dir*d.vx:0,len=d.p*d.span;const projected=d.p+Math.max(-.23,Math.min(.23,speed*125/d.span));
- // A gentle nudge can be put back; a deliberate flick carries the page over.
+// The browser picks the transformed paper facets or binding itself. The world,
+// cast shadow and upright artwork are not a rectangular hit box for the book.
+const paperAt=target=>target.closest('.floor-panel,.page-bank');
+stageArea.addEventListener('click',e=>{
+ if(e.detail&&ignoreDragClick){e.preventDefault();e.stopImmediatePropagation();return;}
+ if(coverMode==='closed'&&paperAt(e.target))openVolume();
+},true);
+stageArea.addEventListener('dblclick',e=>{if(!ignoreDragClick&&!paperAt(e.target)){e.preventDefault();resetView();}});
+function clearGesture(){
+ const d=drag;drag=null;delete stageArea.dataset.drag;cancelAnimationFrame(pageFrame);pageFrame=0;
+ if(d&&stageArea.hasPointerCapture(d.id))stageArea.releasePointerCapture(d.id);
+ return d;
+}
+function paintDrag(){pageFrame=0;const d=drag;if(!d?.moved)return;
+ if(d.mode==='unseal'){if(!motion.matches)paintBinding(d.p);}
+ else if(d.kind==='turn')window.inkReader?.drag(d.held?.to??(active+d.dir),d.p);
+ else if(d.kind==='cover'&&!motion.matches)paintBinding(1-d.p);
+}
+function track(d,dx,dy){
+ if(d.mode==='orbit'){
+  // Incremental deltas let a hand reverse immediately, even at a rotation limit.
+  aim(aimYaw+(dx-d.dx)*.14,aimPitch-(dy-d.dy)*.12);d.dx=dx;d.dy=dy;return;
+ }
+ if(d.mode==='unseal'){d.distance=Math.max(0,-dx);d.p=Math.pow(clamp01(d.distance/d.span),.78);}
+ else if(d.held){d.dir=d.held.dir;d.kind='turn';d.p=clamp01(d.held.p-dx*d.dir/d.span);}
+ else{
+  const dir=dx<0?1:-1;
+  if(!d.dir||(Math.abs(dx)>7&&dir!==d.dir)){
+   if(d.kind==='cover'){paintBinding(1);coverState('open');}else if(d.kind==='turn')window.inkReader?.stop();
+   d.dir=dir;const to=active+dir;d.kind=to<0?'cover':to>=scenes.length?'limit':'turn';
+   if(d.kind==='cover')coverState('scrubbing');else if(d.kind==='turn')foldBias=d.grip;
+  }
+  d.p=clamp01(Math.max(0,-dx*d.dir)/d.span);
+ }
+ if(!pageFrame)pageFrame=requestAnimationFrame(paintDrag);
+}
+stageArea.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||drag||!['closed','open'].includes(coverMode)||e.target.closest('button'))return;
+ ignoreDragClick=false;const surface=paperAt(e.target);
+ const mode=!surface?'orbit':coverMode==='closed'?'unseal':'page';
+ // offsetY is in the hit face's local, unprojected coordinates, including at a
+ // slanted viewing angle. The chapter link sits near the bottom of that face.
+ const localY=e.offsetY+(e.target.closest('.floor-portal')?.offsetTop||0);
+ const g=clamp(2*localY/paper.H-1,-1,1),grip=Math.sign(g)*Math.max(0,(Math.abs(g)-.12)/.88);
+ drag={id:e.pointerId,mode,x:e.clientX,y:e.clientY,dx:0,dy:0,slop:e.pointerType==='touch'?8:5,
+  grip,span:clamp(stageArea.clientWidth*.43,110,610),
+  dir:0,kind:null,moved:false,noTap:false,p:0,lastX:e.clientX,lastT:performance.now(),vx:0};
+ // Delay capture so a genuine tap still goes to the cover or original link.
+});
+window.addEventListener('pointermove',e=>{
+ const d=drag;if(!d||e.pointerId!==d.id)return;
+ if(!e.buttons&&e.pointerType==='mouse'){endDrag(e,true);return;}
+ const dx=e.clientX-d.x,dy=e.clientY-d.y,now=performance.now();
+ if(!d.moved){
+  if(Math.hypot(dx,dy)<d.slop)return;
+  d.noTap=true;
+  if(d.mode!=='orbit'&&(Math.abs(dx)<d.slop||Math.abs(dx)<Math.abs(dy)*.75||(d.mode==='unseal'&&dx>=0)))return;
+  d.moved=true;stageArea.dataset.drag=d.mode==='orbit'?'orbit':'page';
+  if(d.mode==='unseal')coverState('unsealing');else if(d.mode==='page')d.held=window.inkReader?.catchTurn();
+  stageArea.setPointerCapture(e.pointerId);
+ }
+ track(d,dx,dy);const dt=now-d.lastT;
+ if(dt>=2){d.vx=.6*(e.clientX-d.lastX)/dt+.4*d.vx;d.lastX=e.clientX;d.lastT=now;}
+},true);
+function endDrag(e,cancel=false){
+ const d=drag;if(!d||(e.pointerId!=null&&d.id!==e.pointerId))return;
+ if(d.moved&&!cancel)track(d,e.clientX-d.x,e.clientY-d.y);
+ cancelAnimationFrame(pageFrame);if(d.moved&&d.mode!=='orbit')paintDrag();
+ ignoreDragClick=d.noTap||cancel;clearGesture();
+ if(!d.moved||d.mode==='orbit')return; // keep the released view, including on the cover
+ if(d.mode==='unseal'){if(!cancel&&d.distance>Math.min(72,d.span*.26))openVolume();else animateBinding(false);return;}
+ const speed=performance.now()-d.lastT<110?-d.dir*d.vx:0,len=d.p*d.span;
+ const projected=d.p+clamp(speed*125/d.span,-.23,.23);
  const commit=!cancel&&(d.kind==='cover'?len>=Math.min(76,d.span*.26)||len>22&&speed>.28:
-   d.p>.035&&(projected>=.40||len>28&&speed>.70));
- if(d.kind==='turn')window.inkReader?.release(commit,speed/d.span);else if(d.kind==='cover'){if(commit)closeVolume();else animateBinding(true);}}
-window.addEventListener('pointerup',e=>endDrag(e),true);window.addEventListener('pointercancel',e=>endDrag(e,true),true);stageArea.addEventListener('lostpointercapture',e=>{if(e.target===stageArea)endDrag(e,true)});window.addEventListener('blur',()=>endDrag({},true));document.addEventListener('visibilitychange',()=>{if(document.hidden)endDrag({},true)});stageArea.addEventListener('dragstart',e=>e.preventDefault());
+  d.p>.035&&(projected>=.40||len>28&&speed>.70));
+ if(d.kind==='turn')window.inkReader?.release(commit,speed/d.span);
+ else if(d.kind==='cover'){if(commit)closeVolume();else animateBinding(true);}
+}
+window.addEventListener('pointerup',e=>endDrag(e),true);window.addEventListener('pointercancel',e=>endDrag(e,true),true);
+stageArea.addEventListener('lostpointercapture',e=>{if(e.target===stageArea)endDrag(e,true);});
+window.addEventListener('blur',()=>endDrag({},true));document.addEventListener('visibilitychange',()=>{if(document.hidden)endDrag({},true);});
+stageArea.addEventListener('dragstart',e=>e.preventDefault());
 
 const keys=el('div','motif-keys',document.querySelector('#motifs .leaf-body'));for(const b of document.querySelectorAll('#motifs .motif-set button')){const txt=b.querySelector('b').textContent;b.textContent=txt;b.className='';keys.append(b);}
 document.querySelectorAll('#book-deck > .spread .leaf--left').forEach((leaf,i)=>{const box=el('section','printed-notes',leaf),n=paper.notes[i];pick('small','',box,'本页印记');for(const j of [0,3]){pick('b','',box,n[j]);pick('p','',box,n[j+1]+n[j+2]);}});

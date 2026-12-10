@@ -200,9 +200,9 @@
   book.addEventListener('pointerdown',e=>{
     if(window.inkStage||!e.isPrimary||e.button!==0||busy||dialog.open)return;
     const grip=e.target.closest('.edge-grip');
-    if(!grip&&e.target.closest('a,button,input'))return;
-    const rect=book.getBoundingClientRect(),px=e.clientX-rect.left, py=e.clientY-rect.top;
-    if(!grip && e.pointerType==='mouse' && px>rect.width*.09 && px<rect.width*.91)return;
+    if(!grip&&e.target.closest('button,input,textarea,select'))return;
+    suppressUntil=0;
+    const rect=book.getBoundingClientRect(),py=e.clientY-rect.top;
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,corner:py<rect.height*.46?-1:1};
   });
   book.addEventListener('pointermove',e=>{
@@ -229,7 +229,10 @@
   addEventListener('pointerup',e=>release(e,false)); addEventListener('pointercancel',e=>release(e,true));
   compact.addEventListener('change',()=>{if(motion){pointer=null;finish(false);}});
   reduced.addEventListener('change',()=>{if(motion){pointer=null;finish(true);}});
-  book.addEventListener('dragstart',e=>{if(e.target.matches('img'))e.preventDefault();});
+  book.addEventListener('click',e=>{
+    if(!window.inkStage&&e.detail&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  book.addEventListener('dragstart',e=>{if(e.target.closest('img,a')&&(!window.inkStage||pointer))e.preventDefault();});
 
   function stopStageTurn(){pending=null;pointer=null;if(motion)finish(false);}
   function showStageChapter(i){stopStageTurn();index=i;render(i,false);refreshGrips();window.inkStage.ready(i);}

@@ -8,7 +8,6 @@
   const prev = document.getElementById('prev-page');
   const next = document.getElementById('next-page');
   const label = document.getElementById('chapter-label');
-  const dialog = document.getElementById('motif-dialog');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 760px)');
   const duration = 720;
@@ -19,27 +18,6 @@
   const number = value => String(value).padStart(2, '0');
   const hashIndex = () => spreads.findIndex(spread => `#${spread.id}` === location.hash);
   const valid = value => Number.isInteger(value) && value >= 0 && value < spreads.length;
-
-  const motifs = {
-    peony: {name:'缠枝牡丹纹', image:1, description:'牡丹花沿着卷曲的枝蔓一朵接一朵排开。牡丹寓富贵，延绵不断的枝叶寓生生不息。'},
-    lotus: {name:'鱼藻纹', image:8, description:'鱼在莲叶与水草之间游动。画家借「鱼」与「余」的谐音，把年年有余的心愿画进水里。'},
-    landscape: {name:'山水纹', image:13, description:'用浓青画近处的树石，用淡青画远山。一只手能托住的瓷器，也能容下远近几层的山水。'}
-  };
-  let motifTrigger;
-  dialog.addEventListener('close', () => { if (motifTrigger?.isConnected) motifTrigger.focus({preventScroll:true}); });
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  book.addEventListener('click', event => {
-    const button = event.target.closest('[data-motif]');
-    if (!button || !motifs[button.dataset.motif] || dialog.open) return;
-    motifTrigger = button;
-    const motif = motifs[button.dataset.motif];
-    const image = document.getElementById('motif-image');
-    image.src = `assets/img/hall/motifs/motif-${motif.image}.jpg`;
-    image.alt = motif.name + '细节';
-    document.getElementById('motif-title').textContent = motif.name;
-    document.getElementById('motif-description').textContent = motif.description;
-    dialog.showModal();
-  });
 
   function render(to, animateArt) {
     spreads.forEach((spread, item) => {
@@ -159,7 +137,8 @@
     cancelAnimationFrame(frame);
     const start=m.p, distance=Math.abs(end-start), startTime=performance.now();
     const speed=Math.abs(velocity)*1000;
-    const ms=distance<.002||reduced.matches?0:wasDragging?Math.max(165,865*Math.pow(distance,.70)/(1+Math.min(2,speed)*.12)):1260;
+    const mounted=m.stage&&(m.from===0||m.to===0);
+    const ms=distance<.002||reduced.matches?0:wasDragging?Math.max(165,(mounted?940:865)*Math.pow(distance,.70)/(1+Math.min(2,speed)*.12)):(mounted?1450:1260);
     if(!ms){finish(end===1);return;}
     // Match the hand's release speed, then arrive at the stack with zero speed.
     const slope=wasDragging?limit(velocity*ms/(end-start),-.30,2.6):0;
@@ -192,13 +171,16 @@
     if (to !== -1 || !location.hash) turn(Math.max(0, to), {fromHistory:true});
   });
   addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.repeat || dialog.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.('input,textarea,select,[contenteditable],#xq-assistant')) return;
+    if (event.defaultPrevented || event.repeat || document.querySelector('dialog[open]') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.('input,textarea,select,[contenteditable],#xq-assistant')) return;
+    if(window.inkStage?.binding==='closed' && event.key==='ArrowRight'){
+      event.preventDefault();window.inkStage.openVolume();return;
+    }
     const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
     if (direction && valid(index + direction)) { event.preventDefault(); turn(index + direction); }
   });
   grips.forEach((button,i)=>button.addEventListener('click',()=>{if(performance.now()>suppressUntil)turn(index+(i?1:-1));}));
   book.addEventListener('pointerdown',e=>{
-    if(window.inkStage||!e.isPrimary||e.button!==0||busy||dialog.open)return;
+    if(window.inkStage||!e.isPrimary||e.button!==0||busy||document.querySelector('dialog[open]'))return;
     const grip=e.target.closest('.edge-grip');
     if(!grip&&e.target.closest('button,input,textarea,select'))return;
     suppressUntil=0;

@@ -1,0 +1,292 @@
+/* Only the screen-space annotations. The stage sizes the book from the outer
+   edge of .stage-caption: leave its left, width and horizontal transform alone. */
+.scene-edition .cover-intro .margin-preface {
+  position:absolute; inset:calc(100% + clamp(12px,2vh,24px)) auto auto 0;
+  width:clamp(190px,21vw,335px); margin:0; border-top:1px solid #778d895c; padding-top:10px;
+  color:#2c4a54; font:clamp(14px,1.05vw,17px)/1.8 var(--serif); text-wrap:pretty;
+  pointer-events:none;
+}
+.scene-edition .field-note.margin-trio {
+  display:flex; flex-direction:column; height:clamp(210px,28vh,335px); min-height:0;
+}
+.scene-edition .margin-trio > :is(strong,p),
+.scene-edition .margin-trio .margin-note-hint,
+.scene-edition .margin-trio .margin-note-toggle {display:none}
+.scene-edition .margin-notes-head {
+  display:flex; flex:0 0 auto; align-items:baseline; justify-content:space-between; gap:8px;
+  padding:0 0 8px; border-bottom:1px solid #7589838f;
+}
+.scene-edition .margin-notes-head small::after {content:none}
+.scene-edition .margin-count,.scene-edition .margin-note-hint {
+  color:#566b6b; font:12px/1.5 var(--serif); letter-spacing:.09em; white-space:nowrap;
+}
+.scene-edition .margin-entries {
+  flex:1 1 0; min-height:0; list-style:none; counter-reset:entry; margin:0; padding:0;
+  display:flex; flex-direction:column; justify-content:space-between; gap:10px;
+}
+.scene-edition .margin-entries > li {
+  flex:none; counter-increment:entry; padding:clamp(9px,1.25vh,15px) 0 0;
+}
+.scene-edition .margin-entries > li + li {border-top:1px solid #75898355}
+.scene-edition .margin-entries .margin-note-title {
+  display:flex; align-items:baseline; gap:.48em; margin:0 0 .3em; color:var(--note-ink);
+  font:600 clamp(17px,1.24vw,23px)/1.4 var(--serif); letter-spacing:.015em; text-wrap:balance;
+}
+.scene-edition .margin-note-title::before {
+  content:counter(entry,decimal-leading-zero); flex:none; color:var(--seal);
+  font:italic 13px/1 var(--roman); font-variant-numeric:tabular-nums; letter-spacing:.035em;
+}
+.scene-edition .margin-entries p {
+  font:clamp(14px,1.02vw,17px)/1.72 var(--serif); margin:0; color:var(--body-ink); letter-spacing:.015em; text-wrap:pretty;
+}
+/* Short viewports retain three entries, in the same margin. Expansion scrolls
+   only this list; it never opens a panel over the book or sends it a gesture. */
+.scene-edition .margin-trio[data-compact] .margin-entries {
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; pointer-events:auto; scrollbar-width:thin; scrollbar-color:#879e99 transparent; gap:0;
+}
+.scene-edition .margin-trio[data-compact] .margin-note-hint {display:inline}
+.scene-edition .margin-trio[data-compact] :is(.margin-count,.margin-note-label),
+.scene-edition .margin-trio[data-compact] li:not([data-expanded]) > p {display:none}
+.scene-edition .margin-trio[data-compact] li {padding:0}
+.scene-edition .margin-trio[data-compact] h3 {margin:0; align-items:center}
+.scene-edition .margin-trio[data-compact] .margin-note-toggle {
+  display:flex; align-items:center; justify-content:space-between; flex:1; gap:.3em; min-width:0;
+  padding:6px 2px 6px 0; border:0; background:none; color:inherit; text-align:left; font:inherit; cursor:pointer; -webkit-tap-highlight-color:#8b604327;
+}
+.scene-edition .margin-note-toggle::after {
+  content:''; width:7px; height:7px; flex:none; margin-inline:4px;
+  border:solid #6e8584; border-width:0 1px 1px 0; transform:rotate(45deg) translateY(-2px);
+}
+.scene-edition .margin-note-toggle[aria-expanded=true]::after {transform:rotate(225deg)}
+.scene-edition .margin-note-toggle:focus-visible {outline:2px solid #916048; outline-offset:-2px}
+.scene-edition .margin-trio[data-compact] li[data-expanded] p {padding:0 2px 7px 1.5em}
+@media (min-width:1024px), (min-width:620px) and (min-aspect-ratio:1/1) {
+  .scene-edition .paper-theatre {--guide-top:clamp(calc(var(--topbar) + 23px),18.5vh,210px)}
+  .scene-edition .stage-caption,.scene-edition .field-note.margin-trio {
+    top:var(--guide-top);
+  }
+  .scene-edition .stage-caption {padding-inline-start:clamp(6px,1.05vw,20px)}
+  /* Widen only the heading, never the rail the 3-D camera measures. The
+     individually unbroken phrases can now share the same line. */
+  .scene-edition .stage-caption > strong {inline-size:clamp(8.8em,21.4vw,28rem)}
+  .scene-edition .stage-caption strong {font-size:clamp(22px,2.2vw,41px); line-height:1.33; margin:14px 0}
+  .scene-edition .stage-caption:has(> .caption-actions) {
+    display:flex; flex-direction:column; align-items:flex-start;
+    min-block-size:calc(70vh - var(--guide-top));
+  }
+  .scene-edition .stage-caption:has(> .caption-actions) .margin-copy {margin-bottom:clamp(9px,1.5vh,17px)}
+  .scene-edition .stage-caption > .caption-actions {
+    flex-direction:column; align-items:stretch; inline-size:min(100%,195px); min-block-size:calc(2 * var(--entry-height) + 4px); gap:4px; margin:auto 0 0;
+  }
+  .scene-edition .field-note.margin-trio {
+    bottom:calc(clamp(44px,5.7vh,70px) + 64px + clamp(55px,8vh,90px)); height:auto; max-height:610px;
+  }
+}
+/* A shallow desk still needs room for both entries below the longest guide. */
+@media (min-width:620px) and (max-width:1149px) and (orientation:landscape) and (min-height:621px) and (max-height:700px) {
+  .scene-edition .paper-theatre {--guide-top:calc(var(--topbar) + 15px)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:620px) {
+  .scene-edition .stage-caption,.scene-edition .field-note.margin-trio {top:calc(var(--topbar) + 15px)}
+  .scene-edition .field-note.margin-trio {bottom:66px}
+  .scene-edition .stage-caption strong {font-size:clamp(18px,2.35vw,25px); margin:8px 0}
+  .scene-edition .margin-entries .margin-note-title {font-size:16px}
+  .scene-edition .margin-entries p {font-size:13px; line-height:1.5}
+  .scene-edition .margin-entries {gap:5px}.scene-edition .margin-entries > li {padding-top:6px}
+  .scene-edition .cover-intro .margin-preface {width:clamp(150px,23vw,310px); top:calc(100% + 10px); font-size:13px; line-height:1.65}
+}
+@media (min-width:761px) and (max-width:1023px) and (orientation:portrait) {
+  .scene-edition .cover-intro .margin-preface {width:min(65vw,470px)}
+}
+@media (max-width:760px) and (orientation:portrait), (max-width:619px) and (orientation:landscape) {
+  .scene-edition .field-note.margin-trio {
+    top:62%; bottom:calc(6.4% + 103px); height:auto; max-height:none;
+  }
+  .scene-edition .margin-notes-head {padding-bottom:3px}
+  .scene-edition .margin-entries {gap:2px}
+  .scene-edition .margin-entries > li {padding-top:4px}
+  .scene-edition .margin-entries .margin-note-title {font-size:16px; line-height:1.35; margin:0 0 1px}
+  .scene-edition .margin-entries p {font-size:14px; line-height:1.52}
+  .scene-edition .margin-count,.scene-edition .margin-note-hint {font-size:11px}
+  .scene-edition .margin-trio .margin-note-title::before {font-size:11px}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  /* Retain the original cover intro's in-flow metrics. On a phone the new
+     preface occupies the existing text lane instead of crowding the jacket. */
+  .scene-edition .cover-intro > span,.scene-edition .cover-intro > .open-hint {opacity:0}
+  .scene-edition .cover-intro .margin-preface {
+    inset:auto auto auto 0; width:calc(100vw - 2 * var(--gutter)); max-width:36em;
+    border:0; padding:0; font:14px/1.62 var(--serif);
+  }
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:740px) {
+  .scene-edition .field-note.margin-trio {top:57.5%; bottom:calc(6.4% + 94px)}
+  .scene-edition .margin-entries .margin-note-title {font-size:15px}
+  .scene-edition .margin-trio[data-compact] .margin-note-toggle {padding-block:4px}
+}
+/* Below-stage colophon is reserved for a phone held sideways. It is a sibling
+   of main, so even here the book, camera and page navigator have identical bounds. */
+.margin-shelf,.margin-shelf-jump {display:none}
+@media (max-width:619px) and (orientation:landscape) {
+  .scene-edition[data-binding=open] .margin-shelf {
+    display:block; padding:20px var(--gutter); border-top:1px solid #74848070;
+    --note-ink:#193d52; --body-ink:#344f58; --seal:#8c4937; background:#e1e7dd;
+  }
+  .scene-edition[data-binding=open] .margin-shelf-jump,.scene-edition .margin-shelf-back {
+    display:inline-block; padding:4px 0; color:#254a58; font:600 13px/1.6 var(--serif);
+    border:0; border-bottom:1px solid #749095; background:none; cursor:pointer;
+  }
+  .scene-edition .margin-shelf-jump {position:absolute; top:calc(var(--topbar) + 3px); right:var(--gutter); z-index:2}
+  .scene-edition .margin-shelf .stage-caption,.scene-edition .margin-shelf .field-note.margin-trio {
+    position:static; width:auto; max-width:42em; height:auto; padding:0; margin:0 0 18px;
+  }
+  .scene-edition .margin-shelf .margin-entries {flex:none; gap:8px}
+  .scene-edition .margin-shelf .margin-entries .margin-note-title {font-size:17px}
+  .scene-edition .cover-intro .margin-preface {width:min(25vw,150px)}
+}
+
+@media (max-width:1279px) {
+  .scene-edition .caption-actions {--entry-height:36px;--entry-type:14px;--entry-mark:22px;--entry-gap:7px}
+}
+
+/* Desk furniture, outside the book: one figure legend and one navigation rail.
+   The complete figure credit stays in the reader, under 资料与图注. */
+.scene-edition .caption-actions[inert] {visibility:hidden; pointer-events:none}
+.scene-edition .paper-theatre {--legend-base:calc(clamp(44px,5.7vh,70px) + 64px)}
+.scene-edition .plate-credit {align-items:center}
+.scene-edition .plate-legend {display:flex; align-items:baseline; gap:12px; min-width:0; padding-inline-end:10.5rem}
+.scene-edition .plate-legend .plate-label {display:inline-flex; align-items:baseline; gap:.5em; white-space:nowrap}
+.plate-label i {font:italic 1.15em/1 var(--roman); font-variant-numeric:tabular-nums; letter-spacing:.03em}
+.scene-edition .plate-legend .plate-copy {border-inline-start:1px solid #72868077; padding-inline-start:12px; color:#34515e; font:500 clamp(14px,1.05vw,17px)/1.55 var(--serif)}
+.scene-edition .plate-tools {position:absolute; z-index:3; right:var(--gutter); bottom:var(--legend-base); display:flex; align-items:center; gap:14px; pointer-events:none}
+.scene-edition:not([data-binding=open]) .plate-tools {display:none}
+.scene-edition[data-binding=open] .stage-help {display:none}
+.plate-tools .folio-help,.plate-tools .guide-button {pointer-events:auto}
+.scene-edition .plate-tools .book-mast {position:static; padding:0; margin:0; z-index:auto}
+.scene-edition .plate-tools:has(.guide-button:not([hidden])) .book-mast {border-inline-start:1px solid #75898377; padding-inline-start:14px}
+.folio-help {position:relative; color:#284b5a; font:600 13px/1.45 var(--serif)}
+.folio-help > summary {display:inline-flex; align-items:center; gap:.65em; min-height:32px; cursor:pointer; list-style:none}
+.folio-help > summary::-webkit-details-marker {display:none}
+.folio-help > summary::after {content:''; width:6px; height:6px; border:solid currentColor; border-width:0 1px 1px 0; transform:translateY(-2px) rotate(45deg)}
+.folio-help[open] > summary::after {transform:translateY(2px) rotate(225deg)}
+.folio-help > summary:hover {color:#884631}
+.folio-help > summary:focus-visible {outline:2px solid #80583e; outline-offset:2px}
+.folio-help .gesture-list {position:absolute; right:0; bottom:calc(100% + 6px); width:max-content; max-width:calc(100vw - 2 * var(--gutter)); margin:0; padding:7px 15px; border:1px solid #9da89b; border-radius:2px; background:#f9f5ea; box-shadow:0 3px 12px #304b501c; font:14px/1.6 var(--serif)}
+.gesture-list > div {display:grid; grid-template-columns:2em 1fr; gap:12px; padding:6px 0}
+.gesture-list > div + div {border-top:1px solid #a2b0a442}
+.gesture-list dt {color:#874e3a; font-weight:600}.gesture-list dd {margin:0}
+@media (hover:none) and (pointer:coarse) {.gesture-list .mouse-gesture {display:none}}
+@media (min-width:761px) and (min-height:621px), (min-width:620px) and (orientation:landscape) and (min-height:621px) {
+  .scene-edition .plate-credit {min-height:41px}
+  /* The figure number now lives on its legend. Keep the original rail depth
+     for the page-turn camera, and its live label for screen readers. */
+  .scene-edition .book-nav {min-block-size:56.4px}
+  .scene-edition .book-nav .chapter-label {position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+}
+@media (min-width:761px) and (max-width:1023px) and (orientation:portrait) {
+  .scene-edition .plate-credit .caption-actions {position:absolute; left:0; bottom:calc(100% + 16px); inline-size:165px; flex-direction:column; align-items:stretch; gap:6px; margin:0}
+}
+/* Phones keep a left-aligned action row; short landscape phones take the
+   guide (including its actions) with them to the existing reading shelf. */
+.scene-edition .margin-shelf .caption-actions {display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,145px); justify-content:start; gap:8px; margin:10px 0 0}
+@media (max-height:620px) and (orientation:landscape), (max-width:760px) and (orientation:portrait) {
+  .scene-edition .plate-legend {display:none}
+  .scene-edition .plate-credit {min-height:0}
+  .scene-edition :is(.plate-credit,.margin-shelf) .caption-actions .chapter-portal::before {inset:22% auto 22% -4px; height:auto; width:1px}
+  .scene-edition .plate-credit .caption-actions {--entry-height:32px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; margin:0; inline-size:min(100%,294px)}
+  .scene-edition .plate-credit .caption-actions:not(:has(.chapter-portal:not([hidden]))) {inline-size:144px}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  .scene-edition .plate-tools {inset:auto var(--gutter) max(4px,env(safe-area-inset-bottom)) var(--gutter); justify-content:space-between}
+  .scene-edition .plate-tools:has(.guide-button:not([hidden])) .book-mast {border:0; padding:0}
+  .folio-help .gesture-list {left:0; right:auto}
+}
+@media (max-height:620px) and (orientation:landscape) {
+  .scene-edition .plate-tools {bottom:48px}
+  .scene-edition .plate-credit .caption-actions {inline-size:268px}
+  .scene-edition .field-note.margin-trio {bottom:86px}
+}
+@media (max-width:619px) and (orientation:landscape) {
+  .scene-edition .plate-tools {inset:calc(var(--topbar) + 2px) auto auto var(--gutter)}
+  .folio-help .gesture-list {inset:calc(100% + 4px) auto auto 0}
+}
+
+/* A navigation rail, not a second bank of call-to-action buttons. Keep the
+   original generous hit boxes; only the small directional discs carry ink. */
+.scene-edition .book-nav .page-arrow {background:none; border:0; padding:0; gap:8px; color:#2b4e5d}
+.scene-edition .book-nav #prev-page {justify-content:flex-start}.scene-edition .book-nav #next-page {justify-content:flex-end}
+.scene-edition .book-nav .page-arrow svg {box-sizing:border-box; width:29px; height:29px; padding:6px; border-radius:50%; background-color:rgb(249 246 232 / .69); color:#33586c}
+.scene-edition .book-nav .page-arrow:not(:disabled):is(:hover,:focus-visible) {background:none; color:#24495c}
+.scene-edition .book-nav .page-arrow:not(:disabled):is(:hover,:focus-visible) svg {background-color:#31586b; color:#fffaf0}
+@media (max-width:760px) {.scene-edition .book-nav .page-arrow {justify-content:center}.scene-edition .book-nav .page-arrow svg {width:26px; height:26px}}
+
+/* A foreword and chapter index flank the cover without affecting its camera. */
+.cover-toc,.cover-toc-jump,.toc-back {display:none}
+.scene-edition {--desk-edge:clamp(20px,6.6vw,70px);--desk-ink:#254957;--desk-text:#344f56;--desk-dim:#405e62;--desk-rule:#56747755;--desk-red:#844b39}
+.scene-edition .cover-intro {left:var(--desk-edge)}
+.scene-edition[data-binding=closed] .cover-toc {
+  display:block; color:var(--desk-ink); padding:24px var(--desk-edge) 30px;
+  background-color:#e7e4d7; text-align:left; font-family:var(--serif);
+}
+.toc-head {display:flex; align-items:baseline; justify-content:space-between; gap:8px; border-bottom:1px solid var(--desk-rule); padding-bottom:8px}
+.toc-head h2 {margin:0; white-space:nowrap; font:600 clamp(21px,1.5vw,27px)/1.4 var(--serif); letter-spacing:.12em; color:var(--desk-ink)}
+.toc-head span {font:11px/1.4 var(--serif); letter-spacing:.11em; color:var(--desk-red); white-space:nowrap}
+.toc-invite {margin:9px 0 3px; font:clamp(12px,.87vw,15px)/1.7 var(--serif); color:var(--desk-dim)}
+.toc-list {list-style:none; margin:3px 0 0; padding:0}
+.toc-list li+li {border-top:1px solid var(--desk-rule)}
+.toc-list a {display:grid; grid-template-columns:1.5em minmax(0,1fr); column-gap:.55em; row-gap:2px; align-items:baseline; padding:4px 2px; min-height:44px; color:var(--desk-ink); text-decoration:none; pointer-events:auto}
+.toc-number {grid-column:1; grid-row:1; font:italic 14px/1.2 var(--roman); font-variant-numeric:tabular-nums; color:var(--desk-red)}
+.toc-name {grid-column:2; font:600 clamp(15px,1.08vw,19px)/1.32 var(--serif); letter-spacing:.025em}
+.toc-note {grid-column:2; color:var(--desk-text); font:clamp(12px,.9vw,14px)/1.45 var(--serif); text-wrap:pretty}
+.toc-list a:is(:hover,:focus-visible) .toc-name {color:var(--desk-red); text-decoration:underline; text-underline-offset:.22em}
+.cover-toc a:focus-visible,.cover-toc button:focus-visible,.cover-toc-jump:focus-visible {outline:2px solid var(--desk-red); outline-offset:3px}
+.scene-edition[data-binding=closed] .cover-toc-jump,.scene-edition .toc-back {
+  display:inline-block; padding:6px 0; border:0; border-bottom:1px solid var(--desk-rule);
+  color:var(--desk-ink); background:none; font:600 13px/1.5 var(--serif); cursor:pointer;
+}
+.scene-edition .cover-toc-jump {position:absolute; z-index:2; right:var(--desk-edge); top:calc(var(--topbar) + clamp(10px,2.6vh,29px))}
+.scene-edition .toc-back {margin-top:6px}
+@media (max-width:760px) and (orientation:portrait) {
+  .scene-edition .cover-intro .margin-preface {width:calc(100vw - 2 * var(--desk-edge))}
+  .scene-edition .cover-toc-jump {top:calc(var(--topbar) + 6vh - 6px)}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:690px) {
+  .scene-edition .cover-toc-jump {top:calc(var(--topbar) + 2px)}
+}
+@media (max-width:619px) and (orientation:landscape) {
+  .scene-edition .cover-intro {left:var(--gutter)}
+  .scene-edition .cover-toc-jump {top:calc(var(--topbar) + 4px)}
+}
+@media (min-width:760px) and (min-aspect-ratio:6/5) and (min-height:340px) {
+  .scene-edition {
+    --desk-col:clamp(162px,18vw,318px);
+    --desk-inset:max(var(--gutter),calc(50vw - 31.5vh - clamp(24px,3.3vw,78px) - var(--desk-col)));
+    --desk-top:max(calc(var(--topbar) + 25px),29vh);
+  }
+  .scene-edition[data-binding] .cover-intro {display:flex; flex-direction:column; align-items:flex-start; width:var(--desk-col); left:var(--desk-inset); top:var(--desk-top); color:var(--desk-ink)}
+  .scene-edition .cover-intro > small:first-child {display:flex; align-items:center; gap:9px; font:600 12px/1.5 var(--serif); letter-spacing:.14em; color:var(--desk-red)}
+  .scene-edition .cover-intro > small:first-child::before {content:''; width:19px; border-top:2px solid currentColor}
+  .scene-edition .cover-intro h1 {font-size:clamp(30px,2.9vw,53px); letter-spacing:.07em; margin:12px 0 9px}
+  .scene-edition .cover-intro > span {display:block; order:1; font:clamp(14px,1.1vw,19px)/1.65 var(--serif); color:var(--desk-ink)}
+  .scene-edition .cover-intro .margin-preface {position:static; order:2; width:100%; margin:16px 0 0; border-color:var(--desk-rule); padding-top:13px; color:var(--desk-text); font:clamp(14px,1.06vw,18px)/1.88 var(--serif)}
+  .scene-edition .cover-intro .open-hint {order:3; margin:14px 0 0; color:var(--desk-dim); font:12px/1.6 var(--serif); letter-spacing:.03em}
+  .scene-edition[data-binding=closed] .cover-toc {
+    --toc-top:max(calc(var(--topbar) + 16px),17vh);
+    position:absolute; display:flex; flex-direction:column; top:var(--toc-top); right:var(--desk-inset); width:var(--desk-col);
+    max-height:calc(100dvh - var(--toc-top) - clamp(14px,4vh,44px)); z-index:2; padding:0; background:none; pointer-events:none;
+  }
+  .cover-toc :is(.toc-head,.toc-invite) {flex:none}
+  .cover-toc .toc-list {min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#83918a transparent; pointer-events:auto; touch-action:pan-y}
+  .toc-list a:focus-visible {outline-offset:-2px}
+  .scene-edition[data-binding=closed] .cover-toc-jump,.scene-edition .toc-back {display:none}
+}
+@media (min-width:760px) and (min-aspect-ratio:6/5) and (min-height:340px) and (max-height:560px) {
+  .scene-edition {--desk-col:clamp(181px,24vw,270px);--desk-top:max(calc(var(--topbar) + 14px),17vh)}
+  .scene-edition .cover-intro h1 {font-size:28px; margin:6px 0}
+  .scene-edition .cover-intro .margin-preface {font-size:13px; line-height:1.65; margin-top:8px; padding-top:8px}
+  .toc-invite {display:none}
+  .toc-list a {padding-block:4px; min-height:42px}.toc-name {font-size:15px}.toc-note {font-size:12px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .scene-edition[data-binding=closed] .cover-toc {animation:folio-chrome-in .26s ease-out both}
+}

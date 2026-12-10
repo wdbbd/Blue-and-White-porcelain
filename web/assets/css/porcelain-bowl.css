@@ -1,0 +1,16 @@
+/* All parts are cut from one print. The stationary CSS model and the flying
+   WebGL mesh use the same atlas, facet light, cut lines and book-space pose. */
+.landmark-pop{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d;pointer-events:none}
+.landmark-pop[hidden],.landmark-pop [hidden]{display:none}
+.cnl-facet,.cnl-bed,.cnl-strip,.cnl-roof-petal,.cnl-roof-return{position:absolute;display:block;left:0;top:0;width:64px;height:128px;transform-origin:0 0;pointer-events:none;backface-visibility:visible;background-color:#dedbd3;background-image:linear-gradient(rgb(53 50 53 / var(--facet-ink)),rgb(53 50 53 / var(--facet-ink))),var(--bowl-stock);background-size:100% 100%,512px 256px;background-position:0 0,var(--swatch-x) var(--swatch-y);background-repeat:no-repeat}
+/* Split the contact print over the bare board and the curved facing leaf. */
+.cover-pastedown:before,.floor-panel.cnl-leaf .surface-band:before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(ellipse var(--cnl-footprint,89px) 77px at var(--site-x) 301px,#52494387 14%,transparent 97%),radial-gradient(ellipse 145px 94px at calc(var(--site-x) + 24px) 285px,#68635d4f 18%,#77736c30 56%,transparent 99%);background-size:450px 600px;background-position:inherit;background-repeat:no-repeat;opacity:var(--cnl-shadow,0)}
+.cover-pastedown:before{--site-x:450px}.cnl-leaf.right{--site-x:0px}
+.display--changnan{display:grid;place-items:center}.display--changnan>img{width:98%;height:calc(100% - 29px);position:absolute;inset:0 1% 29px;object-fit:contain}
+
+/* No loose leaf or projected turn shadows during the bound-cover depth pass. */
+.curl-viewport.bowl-pass .curl-rig{display:none}
+/* A moving lid can be caught and turned back; the desk remains an orbit target at rest. */
+.scene-edition:is([data-binding="opening"],[data-binding="closing"]) .page-bank{pointer-events:auto}
+
+.cnl-proof-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.cnl-proof-canvas[hidden]{display:none}

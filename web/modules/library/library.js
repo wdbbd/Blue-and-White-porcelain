@@ -34,6 +34,15 @@
        数据在手就渲染并常驻，用户不必先搜一次才能筛选。 */
     filters();
     document.getElementById('filters').hidden = false;
+    // Book entry: land in the pattern subset of the real archive, without changing its default view.
+    if (new URLSearchParams(window.location.search).get('view') === 'patterns') {
+      f.type = '纹样';
+      document.querySelector('.lib-head h1').textContent = '纹样库';
+      document.querySelector('.lib-head .lead').textContent = '想画一池水，先找鱼藻纹；想沿杯壁画一圈花，试试缠枝莲纹。下面已为你选出纹样，可继续按朝代筛选。';
+      document.title = '纹样参考 · 青花有章';
+      run(true);
+      return;
+    }
     // 清单可能晚于 DOMContentLoaded 到达，这里统一渲染一次（默认第一页）
     renderAll();
   }

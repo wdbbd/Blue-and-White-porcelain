@@ -4,17 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0f2546">
-  <meta name="description" content="青花·一线：翻开立体书，从白胎、钴蓝和窑火读懂青花瓷，走进制瓷工序、时间长廊、资料库与 AI 工坊。">
-  <title>青花·一线｜青花瓷数字展厅</title>
+  <meta name="description" content="翻开《青花有章》，从景德镇昌南里大碗出发，在八个跨页间认纹、读意、用纹，最后画一只自己的碗。">
+  <title>青花有章｜纹样立体书</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23132d53'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='%23eee9d8'/%3E%3Cpath d='M24 12q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12' fill='%23eee9d8'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/porcelain-book.css?v=2">
-  <link rel="stylesheet" href="assets/css/porcelain-stage.css?v=folio14">
+  <link rel="stylesheet" href="assets/css/porcelain-stage.css?v=entry27">
+  <link rel="stylesheet" href="assets/css/porcelain-bowl.css?v=folio21">
+  <link rel="stylesheet" href="assets/css/porcelain-editorial.css?v=margin-type30">
   <link rel="stylesheet" href="assets/css/assistant.css">
   <script defer src="assets/js/assistant.js?v=20261118"></script>
-  <script defer src="assets/js/porcelain-paper.js?v=folio13"></script>
-  <script defer src="assets/js/porcelain-sheet.js?v=folio14"></script>
-  <script defer src="assets/js/porcelain-stage.js?v=folio14"></script>
-  <script defer src="assets/js/porcelain-book.js?v=folio14"></script>
+  <script defer src="assets/js/porcelain-bowl.js?v=folio22"></script>
+  <script defer src="assets/js/porcelain-paper.js?v=entry27"></script>
+  <script defer src="assets/js/porcelain-proof.js?v=folio21"></script>
+  <script defer src="assets/js/porcelain-sheet.js?v=entry27"></script>
+  <script defer src="assets/js/porcelain-study.js?v=margin24"></script>
+  <script defer src="assets/js/porcelain-stage.js?v=margin-type30"></script>
+  <script defer src="assets/js/porcelain-book.js?v=folio23"></script>
+  <link rel="stylesheet" href="assets/css/porcelain-margins.css?v=contents32">
+  <script defer src="assets/js/porcelain-margins.js?v=contents33"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -23,174 +30,138 @@
   <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
   <symbol id="icon-out" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
   <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6v14M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2Z"/></symbol>
+  <symbol id="icon-gate" viewBox="0 0 24 24"><path d="M3 20h18M5.5 20v-8.5a6.5 6.5 0 0 1 13 0V20M8.5 20v-8.5a3.5 3.5 0 0 1 7 0V20"/></symbol>
   <symbol id="icon-clay" viewBox="0 0 48 48"><path d="M7 15h34c-2 12-8 18-17 18S9 27 7 15Zm2 4h30M18 36h12M12 40h24"/></symbol>
   <symbol id="icon-cobalt" viewBox="0 0 48 48"><path d="M8 28 16 12l15-4 10 17-7 14-18 1Zm8-16 5 15-5 13m5-13 20-2M31 8l-4 15 7 16M8 28l13-1"/></symbol>
   <symbol id="icon-glaze" viewBox="0 0 48 48"><path d="M24 7c-4 8-12 15-12 22a12 12 0 0 0 24 0c0-7-8-14-12-22ZM17 29c0 4 2 7 6 8"/><path d="M36 8v10m-5-5h10"/></symbol>
 </svg>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="#intro" data-turn="0"><svg><use href="#icon-mark"/></svg><span><b>青花<span class="brand-dot">·</span>一线</b><small>BLUE &amp; WHITE</small></span></a>
+    <a class="brand" href="#intro" data-turn="0"><svg><use href="#icon-mark"/></svg><span><b>青花有章</b><small>BLUE &amp; WHITE</small></span></a>
     <nav class="site-nav" aria-label="网站导航">
       <a href="modules/gallery/index.html">制瓷工序</a>
       <a href="modules/timeline/immersive/walk/index.html">时间长廊</a>
-      <a href="modules/library/index.html#all">资料库</a>
-      <a class="studio-link" href="modules/ai/index.html">AI 制作 <svg><use href="#icon-out"/></svg></a>
+      <a href="modules/library/index.html?view=patterns#filters">纹样库</a>
+      <a class="studio-link" href="modules/ai/index.html">创作工坊 <svg><use href="#icon-out"/></svg></a>
     </nav>
   </div>
 </header>
 <main id="main" tabindex="-1" class="exhibition">
-  <div class="book-mast"><span><svg><use href="#icon-book"/></svg> 青花瓷数字展厅</span><div class="mast-tools"><span class="mast-edition">BLUE &amp; WHITE <i></i> DIGITAL EXHIBITION</span><button class="guide-button" type="button" id="book-guide" aria-controls="xq-panel" aria-expanded="false" hidden>问小青 <svg><use href="#icon-out"/></svg></button></div></div>
-  <div class="book" id="book" aria-label="青花瓷立体书">
+  <div class="book-mast"><span><svg><use href="#icon-book"/></svg> 青花纹样立体书</span><div class="mast-tools"><span class="mast-edition">BLUE &amp; WHITE <i></i> DIGITAL EXHIBITION</span><button class="guide-button" type="button" id="book-guide" aria-controls="xq-panel" aria-expanded="false" hidden>问小青 <svg><use href="#icon-out"/></svg></button></div></div>
+  <div class="book" id="book" aria-label="青花有章：八个跨页的纹样立体书">
     <div class="book-deck" id="book-deck">
-      <section class="spread spread--intro" id="intro" data-title="初识青花" aria-labelledby="title-intro">
-        <div class="leaf leaf--left" data-topic="intro">
-          <div class="leaf-head"><span>卷首 / 初识青花</span><span>PROLOGUE</span></div>
-          <div class="leaf-body intro-copy">
-            <p class="eyebrow"><span></span> 一笔青蓝，入釉千年</p>
-            <h1 id="title-intro">青花<span class="hero-dot">·</span>一线</h1>
-            <p class="hero-subtitle">白瓷上的蓝，是怎样留下来的？</p>
-            <p class="lead">在白色素坯上用钴料描画，罩一层透明釉，再送进窑里。窑火过后，蓝色留在釉下，手指拂过瓷面，却摸不到一丝笔痕。</p>
-            <div class="actions"><a class="paper-button" href="#materials" data-turn="1">翻开下一页 <svg><use href="#icon-arrow"/></svg></a><a class="ink-link" href="modules/gallery/index.html">看青花如何做成 <svg><use href="#icon-out"/></svg></a></div>
-          </div>
-          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-lotus.webp')" aria-hidden="true"></span><div><small>观察笔记 / 01</small><b>从盘沿看到盘心</b><p>先找围成一圈的枝叶，再看花朵之间露出的白。</p></div><span class="cut-seal" aria-hidden="true">看器</span></aside>
-          <div class="leaf-foot"><span>青花一线 <i></i> 数字展厅</span><span>01</span></div>
+      <section class="spread" id="intro" data-toc-note="昌南里大碗曾展出一只青花瓷兔。" data-title="瓷都一碗" data-short="瓷都" data-role="卷首" data-en="CHANGNANLI" data-color="#bfcec7" data-floor="mountain" data-mark="昌南里" data-prompt="昌南里大碗里的青花" data-status="" data-pieces="[]" aria-labelledby="title-intro">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>01 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">卷首</p><h2 id="title-intro">瓷都一碗</h2>
+            <p class="folio-question"><span>昌南里大碗</span><span>里的青花</span></p><h3 class="verse-heading">从楼外走到楼里</h3><p class="lead left-copy">景德镇昌南里这座“大碗”，外形取自宋代影青斗笠碗。走到碗里，青花有了另一副模样：三层曾展出一只瓷米菲兔，缠枝莲就画在它身上。</p>
+            <h3 class="verse-heading">碗里的一枝莲</h3><p class="lead right-copy">2026 年采访时，记者在这座“大碗”三层的展区见到了青花瓷米菲兔。看它身上的花朵，再找连接花朵的细枝：这就是缠枝莲。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>看纸模上张开的碗口。走进这样一只“大碗”，又能看见什么样的青花？</p></aside><details class="folio-sources"><summary>资料与图注</summary><p>纸模展示的是昌南里大碗的建筑外形。青花瓷米菲兔是馆内曾展出的作品，不在这张模型图中。</p><p><a href="https://jdz.gov.cn/zjcd/mljdz/sj/t932836.shtml" target="_blank" rel="noopener noreferrer">景德镇市人民政府：《昌南里文化景区》</a></p>
+              <p>报道原文：<a href="https://paper.people.com.cn/rmrbhwb/html/2018-10/09/content_1884748.htm" target="_blank" rel="noopener noreferrer">《人民日报海外版》：世界最大“碗”建成在“瓷都”</a>（2018 年 10 月 9 日）。</p>
+              <p>馆内展品记录：<a href="https://www.jdz.gov.cn/zwzx/wbtgz/t1117040.shtml" target="_blank" rel="noopener noreferrer">《“白色金子”见证“千年瓷都”对话世界》</a>（2026 年 8 月，有三层展区的采访）；<a href="https://www.xinhuanet.com/20260509/2f0b0b3c077248a688e3b27ac510ce1b/c.html" target="_blank" rel="noopener noreferrer">新华社：三层展厅与陶瓷米菲兔（2026 年 5 月）</a>。这里介绍的是报道当时的展品，不代表常设陈列。</p></details>
+          </div><div class="leaf-foot"><span>CHANGNANLI</span><span>01</span></div>
         </div>
-        <div class="leaf leaf--right visual-leaf" data-topic="intro">
-          <div class="leaf-head"><span>一器见青蓝</span><span>FIG. 01</span></div>
-          <figure class="display display--hero" aria-label="从书页立起的青花盘纸雕，前景为层叠的青蓝水波">
-            <div class="orbit" aria-hidden="true"><b></b><i></i></div>
-            <span class="art-inscription" aria-hidden="true">素<br>胎<br>钴<br>蓝</span>
-            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-mountain.webp')"></div><div class="table-plane" aria-hidden="true"></div>
-            <img class="wave wave--back hinge" src="assets/img/hall/book-waves-back.svg" alt="" width="530" height="150">
-            <div class="side-vessel hinge"><img src="assets/img/hall/book-bottle.webp" alt="缠枝莲胆瓶纸雕" width="260" height="510"></div><div class="hero-plate hinge"><img src="assets/img/hall/rotation-plate.webp" alt="蓝白缠枝花纹青花盘" width="1000" height="1000" fetchpriority="high"></div>
-            <img class="wave wave--front hinge" src="assets/img/hall/book-waves-front.svg" alt="" width="550" height="110">
-            <figcaption><b>缠枝花盘与莲纹胆瓶</b><span>盘心看花，瓶腹看枝，近处看水波</span></figcaption>
-          </figure>
-          <div class="leaf-foot"><span>PORCELAIN · UNDERGLAZE COBALT</span><span>02</span></div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 01</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img src="assets/img/hall/changnan-study.svg" width="454" height="324" loading="lazy" alt="昌南里大碗纸模型的轴测图"></div><figcaption><b>景德镇昌南里文化艺术中心</b><span>纸模展示的是昌南里大碗的建筑外形。青花瓷米菲兔是馆内曾展出的作品，不在这张模型图中。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>斗笠碗的轮廓</b><span>敞口，斜壁，向下收足。</span><span>放大这道侧影，就成了城市地标。</span></div><div class="ink-block"><b>昌南里“大碗”</b><span>景德镇　/　建筑纸模型</span><span>从碗的侧影，认出一栋楼。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>02</span></div>
         </div>
       </section>
-      <section class="spread" id="materials" data-title="胎、料、釉" aria-labelledby="title-materials">
-        <div class="leaf leaf--left" data-topic="materials">
-          <div class="leaf-head"><span>第一章 / 胎、料、釉</span><span>CHAPTER I</span></div>
-          <div class="leaf-body">
-            <p class="eyebrow"><span></span> 先认三样东西</p>
-            <h2 id="title-materials">白胎为纸，<br>钴蓝作墨。</h2>
-            <p class="lead">青花瓷的蓝不是烧好后涂上去的。先在素坯上画，再施釉，透明的釉层把蓝色留在瓷面之下。</p>
-            <div class="actions"><a class="paper-button" href="modules/gallery/index.html">进入制瓷工序 <svg><use href="#icon-out"/></svg></a></div>
-          </div>
-          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-wares.webp')" aria-hidden="true"></span><div><small>观察笔记 / 02</small><b>为什么摸不到笔痕？</b><p>手指碰到的是最外层的透明釉，不是画在胎上的钴料。</p></div><span class="cut-seal" aria-hidden="true">辨层</span></aside>
-          <div class="leaf-foot"><span>原料与工艺</span><span>03</span></div>
+      <section class="spread" id="centenary" data-toc-note="把旧址窗格画上建军百年纪念盘。" data-title="山河入瓷" data-short="特展" data-role="建军百年特展" data-en="COMMEMORATIVE PLATE" data-color="#cfbfb6" data-floor="wares" data-mark="山河" data-prompt="一扇窗，怎样围住一只盘？" data-status="特展筹备中" data-pieces="[[&quot;former-hotel&quot;,-136,-46,251,178,-6],[&quot;anniversary-dish&quot;,134,4,195,195,5]]" aria-labelledby="title-centenary">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>02 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">建军百年特展</p><h2 id="title-centenary">山河入瓷</h2>
+            <p class="folio-question"><span>一扇窗，</span><span>怎样围住</span><span>一只盘？</span></p><h3 class="verse-heading">从窗格找到盘沿</h3><p class="lead left-copy">先在楼的正面挑一扇窗，再去盘沿找相似的方格。绕着盘边看，它重复了几次？</p>
+            <h3 class="verse-heading">旧址是真的，瓷盘是新画的</h3><p class="lead right-copy">江西大旅社曾是南昌起义总指挥部。书里这只盘是本站为建军百年画的设计稿，不是当年的器物。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>从楼的立面取一扇窗，让它沿盘边重复。</p></aside><p class="entry-status">建军百年主题展筹备中。可先看旧址与纪念盘的策展构想。</p><details class="folio-sources"><summary>资料与图注</summary><p>建筑取意于南昌起义总指挥部旧址；盘与边纹为本站当代设计，不是历史藏品。</p><p><a href="https://wgxj.nc.gov.cn/wgxlj/zwdt/202408/4282390a13224473b2d9991ab8625751.shtml" target="_blank" rel="noopener noreferrer">南昌市文旅局：江西大旅社旧址</a>；<a href="https://www.mod.gov.cn/gfbw/jmsd/16476893.html" target="_blank" rel="noopener noreferrer">国防部：建军百年纪念日</a></p></details><div class="actions"><a class="ink-link spread-portal" href="modules/exhibitions/centenary.html">建军百年特展 <span aria-hidden="true">↗</span></a></div>
+          </div><div class="leaf-foot"><span>COMMEMORATIVE PLATE</span><span>03</span></div>
         </div>
-        <div class="leaf leaf--right visual-leaf" data-topic="materials">
-          <div class="leaf-head"><span>青花的三层</span><span>FIG. 02</span></div>
-          <div class="display display--cards">
-            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-wares.webp')"></div><div class="glaze-bands" aria-hidden="true"><i></i><i></i><i></i></div><div class="table-plane" aria-hidden="true"></div>
-            <ol class="material-set">
-              <li><div class="material-card hinge"><span>01</span><svg><use href="#icon-clay"/></svg><b>白胎</b><small>托住笔墨</small></div></li>
-              <li><div class="material-card hinge"><span>02</span><svg><use href="#icon-cobalt"/></svg><b>钴料</b><small>描成青蓝</small></div></li>
-              <li><div class="material-card hinge"><span>03</span><svg><use href="#icon-glaze"/></svg><b>透明釉</b><small>护住纹样</small></div></li>
-            </ol>
-            <p class="display-note">从里到外：瓷胎、青蓝纹样、透明釉层。</p>
-          </div>
-          <div class="leaf-foot"><span>BODY · COBALT · GLAZE</span><span>04</span></div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 02</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img src="assets/img/hall/folio/former-hotel.svg" loading="lazy" alt="" width="251" height="178"><img src="assets/img/hall/folio/anniversary-dish.svg" loading="lazy" alt="" width="195" height="195"></div><figcaption><b>旧址轮廓与纪念盘设计稿</b><span>建筑取意于南昌起义总指挥部旧址；盘与边纹为本站当代设计，不是历史藏品。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>盘心，留一栋楼</b><span>从江西大旅社的正面取轮廓。</span><span>旧址，是这张图的历史起点。</span></div><div class="ink-block"><b>盘沿，排一圈窗</b><span>取一格窗，沿着圆边排开。</span><span>纪念盘是今天的设计设想。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>04</span></div>
         </div>
       </section>
-      <section class="spread" id="history" data-title="青蓝来路" aria-labelledby="title-history">
-        <div class="leaf leaf--left" data-topic="history">
-          <div class="leaf-head"><span>第二章 / 青蓝来路</span><span>CHAPTER II</span></div>
-          <div class="leaf-body">
-            <p class="eyebrow"><span></span> 一抹蓝的旅程</p>
-            <h2 id="title-history">同样是蓝，<br>代代不同。</h2>
-            <p class="lead">早期窑口曾试着在釉下用蓝。到元代，景德镇烧出了成熟的青花瓷；入明清之后，色泽、留白和画法也随之改变。</p>
-            <div class="actions"><a class="paper-button" href="modules/timeline/immersive/walk/index.html">走进时间长廊 <svg><use href="#icon-out"/></svg></a></div>
-          </div>
-          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-mountain.webp')" aria-hidden="true"></span><div><small>观察笔记 / 03</small><b>同看一处，才好比较</b><p>只看三件盘的边沿：密与疏、浓与淡，各有什么不同？</p></div><span class="cut-seal" aria-hidden="true">比器</span></aside>
-          <div class="leaf-foot"><span>从早期试烧到明清</span><span>05</span></div>
+      <section class="spread" id="decoding" data-toc-note="沿着花枝，认出碗上的缠枝莲。" data-title="七个字，读懂一只碗" data-short="认纹" data-role="纹样课一　认纹" data-en="READING A MOTIF" data-color="#b6cbd0" data-floor="lotus" data-mark="认纹" data-prompt="一枝莲，怎样绕成一圈？" data-status="" data-pieces="[[&quot;lotus-bowl&quot;,-155,30,328,194,-4],[&quot;lotus-ribbon&quot;,155,52,304,106,3]]" aria-labelledby="title-decoding">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>03 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">纹样课一　认纹</p><h2 id="title-decoding">七个字，读懂一只碗</h2>
+            <p class="folio-question"><span>一枝莲，</span><span>怎样绕成</span><span>一圈？</span></p><h3 class="verse-heading">先看花，再看枝</h3><p class="lead left-copy">先从碗的外壁找一朵花。再看旁边的纹带，沿着细枝走：它把哪两朵莲连了起来？</p>
+            <h3 class="verse-heading">“青花”是哪朵花？</h3><p class="lead right-copy">莲才是花名。“青花”说的是怎样画：先用钴料在瓷胎上落笔，再罩透明釉。烧成后，那一笔蓝在釉下面。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>从一朵莲出发，沿枝蔓找到下一朵。</p></aside><details class="folio-sources"><summary>资料与图注</summary><p>碗图与纹带分别取自本站器物、纹样素材。纹带演示花枝的连接，不是这只碗外壁的原样展开。 故宫藏明永乐青花缠枝莲纹碗可作器名对读，图中碗并非该藏品照片。</p><p><a href="https://www.dpm.org.cn/collection/ceramic/227625.html" target="_blank" rel="noopener noreferrer">故宫博物院：《青花缠枝莲纹碗》</a>；<a href="https://www.dpm.org.cn/lemmas/239391.html" target="_blank" rel="noopener noreferrer">故宫博物院：青花</a></p></details>
+          </div><div class="leaf-foot"><span>READING A MOTIF</span><span>05</span></div>
         </div>
-        <div class="leaf leaf--right visual-leaf" data-topic="history">
-          <div class="leaf-head"><span>把三代青花排在一起</span><span>FIG. 03</span></div>
-          <div class="display display--cards">
-            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-mountain.webp')"></div><div class="table-plane" aria-hidden="true"></div>
-            <ol class="era-set">
-              <li><div class="era-plate hinge"><img src="assets/img/hall/05-yuan.webp" alt="元代青花盘，纹样饱满" width="900" height="950"></div><b>元</b><small>纹样层层铺开</small></li>
-              <li><div class="era-plate hinge"><img src="assets/img/hall/02-xuande.webp" alt="明代宣德青花盘，青色深浓" width="900" height="950"></div><b>明</b><small>用蓝有浓有淡</small></li>
-              <li><div class="era-plate hinge"><img src="assets/img/hall/03-qing.webp" alt="清代青花盘，蓝色有层次" width="900" height="950"></div><b>清</b><small>笔墨层次分明</small></li>
-            </ol>
-            <div class="era-rule" aria-hidden="true">元 <i></i> 明 <i></i> 清</div><p class="display-note">看盘心和盘沿：纹样怎么排，器物便有了不同气质。</p>
-          </div>
-          <div class="leaf-foot"><span>YUAN · MING · QING</span><span>06</span></div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 03</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img data-piece="lotus-bowl" src="assets/img/hall/folio/bowl-study.webp" loading="lazy" alt="碗外壁上，蓝色花枝从一朵花旁绕开" width="800" height="472"><img data-piece="lotus-ribbon" data-paper-study="concertina" src="assets/img/hall/folio/lotus-study-band.webp" loading="lazy" alt="独立纹样小样：两朵莲之间有细枝与叶片相连" width="1080" height="332"></div><figcaption><b>碗外壁与缠枝莲纹带</b><span>碗图与纹带分别取自本站器物、纹样素材。纹带演示花枝的连接，不是这只碗外壁的原样展开。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>青花缠枝莲纹碗</b><span>器物参考图　/　看外壁</span><span>“莲”说的是花，“缠枝”说的是它怎样连。</span></div><div class="ink-block"><b>一条莲枝纹带</b><span>另幅纹样的构图示意</span><span>不是原碗纹饰的展开图。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>06</span></div>
         </div>
       </section>
-      <section class="spread" id="motifs" data-title="纹样有意" aria-labelledby="title-motifs">
-        <div class="leaf leaf--left" data-topic="motifs">
-          <div class="leaf-head"><span>第三章 / 纹样有意</span><span>CHAPTER III</span></div>
-          <div class="leaf-body">
-            <p class="eyebrow"><span></span> 瓷上的花不只好看</p>
-            <h2 id="title-motifs">一花一叶，<br>各有心意。</h2>
-            <p class="lead">缠枝顺着器壁一直长，莲池里有鱼，方寸间也能画出远山。有人借纹样说吉祥，也有人借一只瓷盘寄托山水之趣。</p>
-            <div class="actions"><a class="paper-button" href="modules/library/index.html#all">到资料库查纹样 <svg><use href="#icon-out"/></svg></a></div>
-          </div>
-          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-fish.webp')" aria-hidden="true"></span><div><small>观察笔记 / 04</small><b>读纹样，也可以读谐音</b><p>「鱼」与「余」同音。看见水中游鱼，也就读出了祝福。</p></div><span class="cut-seal" aria-hidden="true">解意</span></aside>
-          <div class="leaf-foot"><span>青花的纹样语言</span><span>07</span></div>
+      <section class="spread" id="history" data-toc-note="在元罐和明瓶上，找蓝龙与白龙。" data-title="同样画龙，两种青花" data-short="观龙" data-role="历代馆导览" data-en="BLUE / WHITE" data-color="#b2c0cf" data-floor="wave" data-mark="观龙" data-prompt="哪条龙不是用蓝色画出来的？" data-status="展馆筹备中" data-pieces="[[&quot;cloud-dragon-jar&quot;,-126,-8,212,193,-5],[&quot;sea-dragon-flask&quot;,126,-12,205,195,6]]" aria-labelledby="title-history">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>04 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">历代馆导览</p><h2 id="title-history">同样画龙，两种青花</h2>
+            <p class="folio-question"><span>哪条龙</span><span>不是用蓝色</span><span>画出来的？</span></p><h3 class="verse-heading">比一比两条龙</h3><p class="lead left-copy">先沿着罐上的龙背走一遍，再到扁瓶上走一遍。两次指尖停住的地方，是同一种颜色吗？</p>
+            <h3 class="verse-heading">白龙也有鳞</h3><p class="lead right-copy">这只宣德款扁瓶把海水画蓝，衬出白色的龙身。龙身并非一片光白：鳞片是细细刻出来的。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>先找龙身，再看指尖停在蓝处还是白处。</p></aside><p class="entry-status">历代青花 3D 博物馆大厅筹备中，目前可先参观时间长廊。</p><details class="folio-sources"><summary>资料与图注</summary><p>两件藏品作画法比较。图为教学示意，可在下方馆藏资料中核对原器。</p><p><a href="https://www.chnmuseum.cn/zp/zpml/csp/202203/t20220309_254243.shtml" target="_blank" rel="noopener noreferrer">中国国家博物馆：《青花云龙纹罐》</a>；<a href="https://www.gdmuseum.org.cn/cn/col49/148915" target="_blank" rel="noopener noreferrer">广东省博物馆：海水白龙纹扁瓶</a></p></details><div class="actions"><a class="ink-link spread-portal" href="modules/timeline/immersive/walk/index.html" data-entry-label="参观时间长廊">参观现有时间长廊 <span aria-hidden="true">↗</span></a></div>
+          </div><div class="leaf-foot"><span>BLUE / WHITE</span><span>07</span></div>
         </div>
-        <div class="leaf leaf--right visual-leaf" data-topic="motifs">
-          <div class="leaf-head"><span>三种纹样，点击细读</span><span>FIG. 04</span></div>
-          <div class="display display--cards">
-            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-lotus.webp')"></div><div class="table-plane" aria-hidden="true"></div>
-            <ul class="motif-set">
-              <li><button class="motif-card hinge" type="button" data-motif="peony"><img src="assets/img/hall/motifs/motif-1-t.jpg" alt="" width="360" height="360"><b>缠枝牡丹</b><small>富贵绵延</small></button></li>
-              <li><button class="motif-card hinge" type="button" data-motif="lotus"><img src="assets/img/hall/motifs/motif-8-t.jpg" alt="" width="360" height="360"><b>鱼藻纹</b><small>年年有余</small></button></li>
-              <li><button class="motif-card hinge" type="button" data-motif="landscape"><img src="assets/img/hall/motifs/motif-13-t.jpg" alt="" width="360" height="360"><b>山水纹</b><small>咫尺千里</small></button></li>
-            </ul>
-            <p class="display-note">每张纸卡都可以点开，看纹样细部与寓意。</p>
-          </div>
-          <div class="leaf-foot"><span>PEONY · FISH · LANDSCAPE</span><span>08</span></div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 04</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img src="assets/img/hall/folio/cloud-dragon-jar.svg" loading="lazy" alt="" width="212" height="193"><img src="assets/img/hall/folio/sea-dragon-flask.svg" loading="lazy" alt="" width="205" height="195"></div><figcaption><b>元代云龙纹罐与明宣德款海水白龙纹扁瓶</b><span>两件藏品作画法比较。图为教学示意，可在下方馆藏资料中核对原器。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>元代　云龙纹罐</b><span>腹部的龙，由蓝色笔画勾出。</span><span>顺着龙身看，目光绕罐而行。</span></div><div class="ink-block"><b>明宣德　海水白龙</b><span>海水画蓝，龙身留白。</span><span>两种画法，不是两个朝代的定式。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>08</span></div>
         </div>
       </section>
-      <section class="spread spread--kiln" id="kiln" data-title="入火成瓷" aria-labelledby="title-kiln">
-        <div class="leaf leaf--left" data-topic="kiln">
-          <div class="leaf-head"><span>第四章 / 入火成瓷</span><span>CHAPTER IV</span></div>
-          <div class="leaf-body">
-            <p class="eyebrow"><span></span> 最后一关是窑火</p>
-            <h2 id="title-kiln">一团泥，<br>怎样变成瓷？</h2>
-            <p class="lead">揉泥排气，拉坯定形，再画青花、上透明釉。进窑后，火候决定瓷胎能否烧结，也影响青花最终呈现的颜色。</p>
-            <div class="actions"><a class="paper-button" href="modules/gallery/index.html#craft">动手体验制瓷 <svg><use href="#icon-out"/></svg></a></div>
-          </div>
-          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-wares.webp')" aria-hidden="true"></span><div><small>观察笔记 / 05</small><b>开窑后，再看那一笔</b><p>画坯时的料色不等于成品的蓝。成色，要等出窑才知道。</p></div><span class="cut-seal" aria-hidden="true">观火</span></aside>
-          <div class="leaf-foot"><span>从揉泥到开窑</span><span>09</span></div>
+      <section class="spread" id="blessings" data-toc-note="佛手、桃和石榴，各寄一种祝愿。" data-title="三种果实，一句祝福" data-short="读意" data-role="纹样课二　读意" data-en="THREE FRUITS" data-color="#d4c9b0" data-floor="lotus" data-mark="三多" data-prompt="哪颗果子像一只张开的手？" data-status="" data-pieces="[[&quot;citron&quot;,-167,-3,133,151,-8],[&quot;peach&quot;,-20,-41,135,156,0],[&quot;pomegranate&quot;,143,4,127,151,8]]" aria-labelledby="title-blessings">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>05 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">纹样课二　读意</p><h2 id="title-blessings">三种果实，一句祝福</h2>
+            <p class="folio-question"><span>哪颗果子</span><span>像一只</span><span>张开的手？</span></p><h3 class="verse-heading">先别看名字</h3><p class="lead left-copy">找一只像手的，再找一只头顶小冠的。剩下那颗尖尖的果子，你认得吗？</p>
+            <h3 class="verse-heading">三样果实，一句祝福</h3><p class="lead right-copy">佛手取“福”意，桃祝长寿，石榴多籽，旧时借它祝多子。把这三种心愿画在一起，就叫“三多”。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>如果把祝福画给朋友，你会挑哪一种果实？</p></aside><details class="folio-sources"><summary>资料与图注</summary><p>参照清代青花三多花果纹尊。三个果形为辨认示意，传统寓意不等于今天唯一的愿望。</p><p><a href="https://digitalarchive.npm.gov.tw/Collection/Detail/28244?dep=U" target="_blank" rel="noopener noreferrer">台北故宫博物院：《青花三多花果紋尊》</a></p></details>
+          </div><div class="leaf-foot"><span>THREE FRUITS</span><span>09</span></div>
         </div>
-        <div class="leaf leaf--right visual-leaf" data-topic="kiln">
-          <div class="leaf-head"><span>瓷窑剖面 · 纸雕示意</span><span>FIG. 05</span></div>
-          <figure class="display display--kiln">
-            <div class="orbit" aria-hidden="true"></div><div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-mountain.webp')"></div><div class="table-plane" aria-hidden="true"></div>
-            <div class="kiln-smoke hinge" aria-hidden="true"></div><img class="kiln-art hinge" src="assets/img/hall/book-kiln.svg" alt="纸雕瓷窑，拱形窑口中是暖色窑火，两侧立着匣钵" width="480" height="296">
-            <div class="kiln-pots hinge" aria-hidden="true"><i></i><i></i><i></i></div><figcaption><b>画坯、施釉，最后入窑</b><span>高温把白胎、钴蓝和透明釉烧在一起</span></figcaption>
-          </figure>
-          <div class="leaf-foot"><span>THE KILN · FIRING</span><span>10</span></div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 05</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img src="assets/img/hall/folio/citron.svg" loading="lazy" alt="" width="133" height="151"><img src="assets/img/hall/folio/peach.svg" loading="lazy" alt="" width="135" height="156"><img src="assets/img/hall/folio/pomegranate.svg" loading="lazy" alt="" width="127" height="151"></div><figcaption><b>佛手、寿桃、石榴</b><span>参照清代青花三多花果纹尊。三个果形为辨认示意，传统寓意不等于今天唯一的愿望。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>先认出果实</b><span>佛手像张开的手，桃有尖顶。</span><span>带小冠、果内多籽的是石榴。</span></div><div class="ink-block"><b>三多，一句祝福</b><span>佛手寓福，寿桃寓寿。</span><span>石榴多籽，寄托传统的多子之愿。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>10</span></div>
         </div>
       </section>
-      <section class="spread" id="studio" data-title="续写青花" aria-labelledby="title-studio">
-        <div class="leaf leaf--left" data-topic="studio">
-          <div class="leaf-head"><span>第五章 / 续写青花</span><span>CHAPTER V</span></div>
-          <div class="leaf-body">
-            <p class="eyebrow"><span></span> 下一笔，交给你</p>
-            <h2 id="title-studio">你想在瓷上，<br>画些什么？</h2>
-            <p class="lead">青花不只留在旧器物上。选一个器型，想好花纹和留白：把海浪画在盘沿，或把一座山留在瓶身。到 AI 工坊试试你的构想。</p>
-            <div class="actions"><a class="paper-button" href="modules/ai/index.html">去 AI 工坊创作 <svg><use href="#icon-out"/></svg></a><a class="ink-link" href="#intro" data-turn="0">回到卷首 <svg><use href="#icon-arrow"/></svg></a></div>
-          </div>
-          <aside class="reader-note"><span class="note-art" style="background-image:url('assets/img/hall/book-ink-wave.webp')" aria-hidden="true"></span><div><small>观察笔记 / 06</small><b>给工坊一个具体想法</b><p>可以从这句开始：「白底玉壶春瓶，瓶肩绕一圈海水纹，腹部留白。」</p></div><span class="cut-seal" aria-hidden="true">试笔</span></aside>
-          <div class="leaf-foot"><span>传统纹样，当代创作</span><span>11</span></div>
+      <section class="spread" id="motifs" data-toc-note="到纹样库，挑一款鱼藻纹或缠枝莲。" data-title="带着一个念头找纹样" data-short="找纹" data-role="纹样库导览" data-en="PATTERN INDEX" data-color="#aec7bd" data-floor="fish" data-mark="择纹" data-prompt="没画水，鱼怎么游？" data-status="" data-pieces="[[&quot;fish-and-weeds&quot;,-135,-6,230,145,-5],[&quot;lotus-ribbon&quot;,144,9,216,87,6]]" aria-labelledby="title-motifs">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>06 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">纹样库导览</p><h2 id="title-motifs">带着一个念头找纹样</h2>
+            <p class="folio-question"><span>没画水，</span><span>鱼怎么游？</span></p><h3 class="verse-heading">看看鱼嘴前面</h3><p class="lead left-copy">找出鱼嘴朝向的那片白，试着用手挡住它。再松开手，鱼是不是忽然有了游动的地方？</p>
+            <h3 class="verse-heading">一圈花边，从接头看起</h3><p class="lead right-copy">挑杯沿的纹样，不妨先看枝梢。把两段并排，前一段的枝梢接上后一段的枝头，花边才绕得成一圈。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>鱼头前要留多少水？枝尾又该怎样接上？</p></aside><details class="folio-sources"><summary>资料与图注</summary><p>两类纹样都能在本站资料库找到。这里练习留白与衔接，图样是观察参考。</p><p><a href="https://www.chnmuseum.cn/zp/zpml/201812/t20181218_23776.shtml" target="_blank" rel="noopener noreferrer">中国国家博物馆：《青花荷塘鱼藻纹罐》</a></p></details><div class="actions"><a class="ink-link spread-portal" href="modules/library/index.html?view=patterns#filters">进入纹样库 <span aria-hidden="true">↗</span></a></div>
+          </div><div class="leaf-foot"><span>PATTERN INDEX</span><span>11</span></div>
         </div>
-        <div class="leaf leaf--right visual-leaf" data-topic="studio">
-          <div class="leaf-head"><span>从器型到构图</span><span>FIG. 06</span></div>
-          <figure class="display display--studio">
-            <div class="ink-land" aria-hidden="true" style="background-image:url('assets/img/hall/book-ink-wave.webp')"></div><div class="table-plane" aria-hidden="true"></div>
-            <div class="studio-card studio-card--back hinge"><img src="assets/img/hall/motifs/motif-13-t.jpg" alt="" width="360" height="360"></div>
-            <div class="studio-card studio-card--front hinge"><img src="assets/img/hall/motifs/motif-3-t.jpg" alt="" width="360" height="360"></div>
-            <div class="studio-vase hinge"><img src="assets/img/hall/book-bottle.webp" alt="蓝白分层的纸雕青花瓶" width="220" height="310"></div>
-            <figcaption><b>器型 × 纹样 × 留白</b><span>今天，还能用青花讲一个新故事</span></figcaption>
-          </figure>
-          <div class="leaf-foot"><span>YOUR BLUE &amp; WHITE</span><span>12</span></div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 06</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img src="assets/img/hall/folio/fish-and-weeds.svg" loading="lazy" alt="" width="230" height="145"><img src="assets/img/hall/folio/lotus-ribbon.svg" loading="lazy" alt="" width="216" height="87"></div><figcaption><b>鱼藻纹与缠枝莲纹</b><span>两类纹样都能在本站资料库找到。这里练习留白与衔接，图样是观察参考。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>鱼藻纹的留白</b><span>水草指向哪边？鱼往哪里游？</span><span>鱼头前的白，也可以是水。</span></div><div class="ink-block"><b>缠枝莲的衔接</b><span>把相同的一段花枝并排。</span><span>枝尾接上枝头，花边才能绕一圈。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>12</span></div>
+        </div>
+      </section>
+      <section class="spread" id="composition" data-toc-note="盘心盛得下一枝莲，杯壁要转着看。" data-title="同一枝莲，换一件器物" data-short="用纹" data-role="纹样课三　用纹" data-en="FORM &amp; PATTERN" data-color="#c7c9bb" data-floor="lotus" data-mark="章法" data-prompt="同一枝莲，在杯上还看得全吗？" data-status="" data-pieces="[[&quot;lotus-dish&quot;,-142,18,229,226,-4],[&quot;lotus-cup&quot;,132,40,239,153,5]]" aria-labelledby="title-composition">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>07 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">纹样课三　用纹</p><h2 id="title-composition">同一枝莲，换一件器物</h2>
+            <p class="folio-question"><span>同一枝莲，</span><span>在杯上还</span><span>看得全吗？</span></p><h3 class="verse-heading">从盘心看到杯壁</h3><p class="lead left-copy">在盘上顺着一片叶子找到花心，再看杯壁。哪根枝梢还没走完，就转到你看不见的一面了？</p>
+            <h3 class="verse-heading">为什么叫“压手杯”？</h3><p class="lead right-copy">这种杯子的口沿微微外撇，托起时贴在虎口；杯壁往下渐厚，手里能觉出分量。“压手”说的是手感，不是花纹。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>花可以不换，把枝梢横着拉长试试。</p></aside><details class="folio-sources"><summary>资料与图注</summary><p>盘为本站构图示意，杯为项目压手杯参考图；两图用于比较看花的角度，不是一套古瓷。</p><p><a href="https://www.dpm.org.cn/collection/ceramic/226717.html" target="_blank" rel="noopener noreferrer">故宫博物院：《青花压手杯（花心）》</a></p></details>
+          </div><div class="leaf-foot"><span>FORM &amp; PATTERN</span><span>13</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 07</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img src="assets/img/hall/folio/lotus-dish.svg" loading="lazy" alt="" width="201" height="200"><img data-piece="lotus-cup" src="assets/img/hall/folio/cup-study.webp" loading="lazy" alt="向外微撇的杯沿，下方是绕杯壁的莲枝" width="800" height="512"></div><figcaption><b>一枝莲的两种构图</b><span>盘为本站构图示意，杯为项目压手杯参考图；两图用于比较看花的角度，不是一套古瓷。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>把花放在盘心</b><span>花叶向周围展开。</span><span>低头一看，就是完整的一枝。</span></div><div class="ink-block"><b>把枝绕在杯壁</b><span>横向延伸，再让首尾相接。</span><span>慢慢转杯，下一朵莲才露面。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>14</span></div>
+        </div>
+      </section>
+      <section class="spread" id="studio" data-toc-note="进工坊，在白碗上画第一笔青花。" data-title="做一只自己的碗" data-short="工坊" data-role="青花创作工坊" data-en="YOUR BLUE &amp; WHITE" data-color="#e8b9a7" data-floor="fish" data-mark="成器" data-prompt="第一笔，你想落在哪里？" data-status="" data-pieces="[[&quot;unfinished-bowl&quot;,-52,-23,302,190,-4],[&quot;brush&quot;,154,7,127,99,9]]" aria-labelledby="title-studio">
+        <div class="leaf leaf--left">
+          <div class="leaf-head"><span>青花有章</span><span>08 / 08</span></div>
+          <div class="leaf-body"><p class="eyebrow">青花创作工坊</p><h2 id="title-studio">做一只自己的碗</h2>
+            <p class="folio-question"><span>第一笔，</span><span>你想落在</span><span>哪里？</span></p><h3 class="verse-heading">给一只小碗起稿</h3><p class="lead left-copy">看看这只小碗，用指尖在空中落一笔。你想把第一朵花画在碗沿，还是碗底？</p>
+            <h3 class="verse-heading">把一朵花藏到最后</h3><p class="lead right-copy">画在碗沿的花，端起碗就能看见。若把它画在内底，一碗米饭就能把它藏起来，直到吃完最后一口。</p>
+            <aside class="folio-margin-note"><b>再看一眼</b><p>给鱼前方留一片白，也给这只碗起个名字。</p></aside><div class="actions"><a class="ink-link spread-portal" href="modules/ai/index.html" data-entry-label="进入创作工坊">进入青花创作工坊 <span aria-hidden="true">↗</span></a></div>
+          </div><div class="leaf-foot"><span>YOUR BLUE &amp; WHITE</span><span>15</span></div>
+        </div>
+        <div class="leaf leaf--right visual-leaf"><div class="leaf-head"><span>纸上图样</span><span>图 08</span></div>
+          <figure class="folio-figure"><div class="folio-study-images"><img src="assets/img/hall/folio/unfinished-bowl.svg" loading="lazy" alt="" width="302" height="190"><img src="assets/img/hall/folio/brush.svg" loading="lazy" alt="" width="127" height="99"></div><figcaption><b>半碗清波：一件未画满的作品</b><span>这只碗是一种可能，不是标准答案。进工坊后可以换器形，也可以从一朵花开始。</span></figcaption></figure>
+          <div class="ink-pair"><div class="ink-block"><b>从空碗开始</b><span>先定碗形，再决定第一眼看什么。</span><span>一尾鱼，一朵莲，都可以起笔。</span></div><div class="ink-block"><b>给瓷白留位置</b><span>鱼头前不落墨，也能看见一池水。</span><span>画完，给自己的碗起个名字。</span></div></div><div class="leaf-foot"><span>纹样手记</span><span>16</span></div>
         </div>
       </section>
     </div>
@@ -202,21 +173,27 @@
     <button class="page-arrow" id="prev-page" type="button" aria-label="上一页"><svg><use href="#icon-arrow"/></svg><span>上一页</span></button>
     <div class="chapter-jump"><div class="chapter-numbers" aria-label="选择章节">
       <button class="return-cover" type="button" hidden>返回封面</button>
-      <a href="#intro" data-turn="0" aria-label="卷首：初识青花" title="初识青花"><em>01</em><span>初识</span></a>
-      <a href="#materials" data-turn="1" aria-label="第一章：胎、料、釉" title="胎、料、釉"><em>02</em><span>胎釉</span></a>
-      <a href="#history" data-turn="2" aria-label="第二章：青蓝来路" title="青蓝来路"><em>03</em><span>来路</span></a>
-      <a href="#motifs" data-turn="3" aria-label="第三章：纹样有意" title="纹样有意"><em>04</em><span>纹样</span></a>
-      <a href="#kiln" data-turn="4" aria-label="第四章：入火成瓷" title="入火成瓷"><em>05</em><span>窑火</span></a>
-      <a href="#studio" data-turn="5" aria-label="第五章：续写青花" title="续写青花"><em>06</em><span>创作</span></a>
-    </div><p class="chapter-label" id="chapter-label" aria-live="polite">01 / 06 · 初识青花</p></div>
+      <a href="#intro" data-turn="0" aria-label="第1跨页：瓷都一碗" title="瓷都一碗"><em>01</em><span>瓷都</span></a>
+      <a href="#centenary" data-turn="1" aria-label="第2跨页：山河入瓷" title="山河入瓷"><em>02</em><span>特展</span></a>
+      <a href="#decoding" data-turn="2" aria-label="第3跨页：七个字，读懂一只碗" title="七个字，读懂一只碗"><em>03</em><span>认纹</span></a>
+      <a href="#history" data-turn="3" aria-label="第4跨页：同样画龙，两种青花" title="同样画龙，两种青花"><em>04</em><span>观龙</span></a>
+      <a href="#blessings" data-turn="4" aria-label="第5跨页：三种果实，一句祝福" title="三种果实，一句祝福"><em>05</em><span>读意</span></a>
+      <a href="#motifs" data-turn="5" aria-label="第6跨页：带着一个念头找纹样" title="带着一个念头找纹样"><em>06</em><span>找纹</span></a>
+      <a href="#composition" data-turn="6" aria-label="第7跨页：同一枝莲，换一件器物" title="同一枝莲，换一件器物"><em>07</em><span>用纹</span></a>
+      <a href="#studio" data-turn="7" aria-label="第8跨页：做一只自己的碗" title="做一只自己的碗"><em>08</em><span>工坊</span></a>
+    </div><p class="chapter-label" id="chapter-label" aria-live="polite">01 / 08 · 瓷都一碗</p></div>
     <button class="page-arrow" id="next-page" type="button" aria-label="下一页"><span>下一页</span><svg><use href="#icon-arrow"/></svg></button>
   </nav>
   <p class="gesture-hint"><span></span><span class="desktop-hint">在书页上左右拖动翻页 · 也可使用 ← → 键</span><span class="touch-hint">左右拖动书页，松手翻过 · 轻点编号选章</span><span></span></p>
+  <button class="cover-toc-jump" type="button" aria-controls="cover-toc">看目录 ↓</button>
 </main>
-<dialog class="motif-dialog" id="motif-dialog" aria-labelledby="motif-title">
-  <form method="dialog"><button type="submit" class="dialog-close" aria-label="关闭纹样介绍">×</button></form>
-  <img id="motif-image" alt="" width="480" height="480">
-  <div><p class="eyebrow"><span></span> 瓷上纹样</p><h2 id="motif-title"></h2><p id="motif-description"></p><a class="ink-link" href="modules/library/index.html#all">到资料库看更多 <svg><use href="#icon-out"/></svg></a></div>
-</dialog>
+<!-- The contents sit outside the measured stage. The entries use the same
+     chapter IDs and titles as the printed spreads and the reader's hash links. -->
+<nav id="cover-toc" class="cover-toc" aria-labelledby="cover-toc-title">
+  <header class="toc-head"><h2 id="cover-toc-title" tabindex="-1">立体书目录</h2><span>全书八章</span></header>
+  <p class="toc-invite">点章名或简介，直接翻到对应书页。</p>
+  <ol class="toc-list" role="list"></ol>
+  <button class="toc-back" type="button">回看书封 ↑</button>
+</nav>
 </body>
 </html>

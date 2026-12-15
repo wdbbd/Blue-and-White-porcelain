@@ -8,21 +8,24 @@ function height(d){const x=Math.max(0,d)/41;return PEAK*x*Math.exp(1-x)*(1-ease(
 const zAt=steps.map(height);
 // The glued spread has a broad, nearly level landing for the paper building.
 // Only this leaf is pressed at the gutter; ordinary chapters retain their arch.
-const siteRelief=.12;
+const siteRelief=.12,envelopeRelief=.18;
 const escape=s=>s.replace(/[&<>]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[k]));
 function svgURL(svg){return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;}
 const prints=new Map();
-function ink(sc,i,right){const key=[i,+right].join('/');if(prints.has(key))return prints.get(key);
+function ink(sc,i,right,flying=false,raised=false){const closedWindow=Boolean(flying&&right&&sc.louver&&window.PorcelainLouver);const galleryFold=Boolean(flying&&sc.gallery&&window.PorcelainInvitation&&(right&&!window.PorcelainGallerySleeve));const key=[i,+right,+closedWindow,+galleryFold,+raised].join('/');if(prints.has(key))return prints.get(key);
  const n=sc.print,idx=right?3:0,x=right?71:27,folio=String(i+1).padStart(2,'0');
  const text=(x,y,size,str,style='')=>`<text x="${x}" y="${y}" font-size="${size}" ${style}>${escape(str)}</text>`;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><linearGradient id="v" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f5ecd7" stop-opacity="0"/><stop offset=".28" stop-color="#f5ecd7" stop-opacity=".9"/><stop offset="1" stop-color="#f3ead3" stop-opacity=".96"/></linearGradient></defs>${i===0?(window.PorcelainBowl?.plate(right)||''):''}<rect x="0" y="${H-235}" width="450" height="235" fill="url(#v)"/><rect x="12.5" y="12.5" width="425" height="${H-25}" fill="none" stroke="#607582" stroke-opacity=".40"/><g font-family="SimSun, Songti SC, serif" fill="#284a5b">${text(right?68:26,33,10,right?'BLUE & WHITE　/　PATTERN STUDIES':'青 花 有 章　/　纹 样 手 记','letter-spacing="1.6"')}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><linearGradient id="v" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f5ecd7" stop-opacity="0"/><stop offset=".28" stop-color="#f5ecd7" stop-opacity=".9"/><stop offset="1" stop-color="#f3ead3" stop-opacity=".96"/></linearGradient></defs>${i===0?(window.PorcelainBowl?.plate(right)||''):''}${sc.gallery?(window.PorcelainGalleryPrint?.impression(right)||''):''}<rect x="0" y="${H-235}" width="450" height="235" fill="url(#v)"/>${closedWindow?window.PorcelainDragonPrint.plate():''}${galleryFold?window.PorcelainGalleryPrint.plate(right):''}<rect x="12.5" y="12.5" width="425" height="${H-25}" fill="none" stroke="#607582" stroke-opacity=".40"/><g font-family="SimSun, Songti SC, serif" fill="${sc.gallery?'#6a3734':'#284a5b'}">${text(right?68:26,33,10,right?'BLUE & WHITE　/　PATTERN STUDIES':'青 花 有 章　/　纹 样 手 记','letter-spacing="1.6"')}
+ ${sc.gallery&&!right&&window.PorcelainInvitation?window.PorcelainGalleryPrint.dragCue(raised):''}
  <g transform="translate(0 ${H-508})"><path d="M${x} 340h28" stroke="#935e49" stroke-width="2"/>${text(x+36,344,11,right?'细看一笔　/　'+folio:'观物笔记　/　'+folio,'fill="#7f5444" letter-spacing="1.6"')}
  ${text(x,376,24,n[idx],'font-weight="700"')}${text(x,406,16,n[idx+1])}${text(x,429,16,n[idx+2])}
  ${right?text(421,486,10,folio+' / '+String(document.querySelectorAll('#book-deck > .spread').length).padStart(2,'0'),'text-anchor="end" letter-spacing="2"'):text(28,474,11,sc.en,'font-family="Georgia,serif" letter-spacing="1.7"')+'<rect x="330" y="455" width="66" height="24" fill="none" stroke="#ac7761"/>'+text(363,472,13,sc.mark,'text-anchor="middle" fill="#99563f"')}
  </g></g></svg>`;const result=svgURL(svg);prints.set(key,result);return result;}
-function setPrint(node,prefix,sc,i,right){node.style.setProperty('--'+prefix+'ink',ink(sc,i,right));node.style.setProperty('--'+prefix+'art',`url("${new URL('assets/img/hall/book-ink-'+sc.floor+'.webp',document.baseURI).href}")`);}
+function setPrint(node,prefix,sc,i,right){const cue=!prefix&&!right&&sc.gallery&&window.PorcelainInvitation;
+ if(cue){node.classList.add('gallery-cue-paper');node.style.setProperty('--gallery-raised-ink',ink(sc,i,false,false,true));}
+ node.style.setProperty(cue?'--gallery-rest-ink':'--'+prefix+'ink',ink(sc,i,right,Boolean(prefix)));node.style.setProperty('--'+prefix+'art',`url("${new URL('assets/img/hall/book-ink-'+sc.floor+'.webp',document.baseURI).href}")`);}
 function make(tag,cls,base){const n=document.createElement(tag);n.className=cls;base.append(n);return n;}
-function skin(panel,k,sc,i){const rise=i===0&&k?siteRelief:1,root=make('div','bent-paper',panel);root.setAttribute('aria-hidden','true');setPrint(root,'',sc,i,!!k);make('div','ground-proof',root);
+function skin(panel,k,sc,i){const rise=k?(i===0?siteRelief:sc.gallery?envelopeRelief:1):1,root=make('div','bent-paper',panel);root.setAttribute('aria-hidden','true');setPrint(root,'',sc,i,!!k);make('div','ground-proof',root);
  for(let j=0;j<steps.length-1;j++){const d0=steps[j],d1=steps[j+1],h0=zAt[j]*rise,h1=zAt[j+1]*rise,x=k?d0:W-d1,slope=(k?1:-1)*(h1-h0)/(d1-d0);const strip=make('div','surface-band',root);strip.style.width=(d1-d0+(j===steps.length-2?0:1.1))+'px';strip.style.transform=`matrix3d(1,0,${fmt(slope)},0,0,1,0,0,0,0,1,0,${x},0,${fmt(k?h0:h1)},1)`;strip.style.backgroundPosition=`${-x}px 0`;
  const tint=d=>{const slopeColour=rise*(height(d+1)-height(Math.max(0,d-1)))/(d<1?1:2);const v=.23*Math.exp(-d/14)+.052*(k?-1:1)*slopeColour;return v>=0?`rgb(84 64 45 / ${Math.min(.30,v).toFixed(3)})`:`rgb(255 252 224 / ${Math.min(.16,-v).toFixed(3)})`};strip.style.setProperty('--relief',`linear-gradient(90deg,${tint(k?d0:d1)},${tint(k?d1:d0)})`);}
 }
@@ -50,6 +53,7 @@ function profile(bank,right,gauge,count){
 // a second curl. Only the one loose sheet moves; the binding stays pinned.
 function curl(host,mesh=null){
  const rad=Math.PI/180,PI=Math.PI,bands=[];
+ const mounts=new Map();
  let length=0,pair='',lastSlant=NaN,lastMode=null;
  for(let i=1;i<steps.length;i++){
   const dx=steps[i]-steps[i-1],n=Math.ceil(dx/16),w=dx/n,dh=(zAt[i]-zAt[i-1])/n;
@@ -89,8 +93,11 @@ function curl(host,mesh=null){
  const vertices=new Float32Array(bands.length*4*6);
  return (scenes,from,to,t,tilt,grip=0,glueAt=0,frameLeaf=null)=>{
   const fi=Math.min(from,to),bi=Math.max(from,to),key=fi+'-'+bi,fw=to>from;
-  const gpu=!!mesh?.select(scenes,fi,bi,!!glueAt),proof=!gpu&&!!glueAt&&mesh?.proofLeaf();
-   if(!gpu&&key!==pair){setPrint(host,'front-',scenes[fi],fi,true);setPrint(host,'back-',scenes[bi],bi,false);pair=key;}
+  const packet=(scenes[bi].gallery&&window.PorcelainGalleryPacket)||(scenes[fi].gallery&&window.PorcelainGallerySleeve)||null;
+  const carry=!!packet,gpu=!!mesh?.select(scenes,fi,bi,!!glueAt,packet),proof=!gpu&&!!glueAt&&mesh?.proofLeaf();
+  if(!gpu&&key!==pair){setPrint(host,'front-',scenes[fi],fi,true);setPrint(host,'back-',scenes[bi],bi,false);pair=key;}
+  let packetDOM=mounts.get(packet);if(carry&&!gpu&&!packetDOM){packetDOM=packet.flight(host);packetDOM.classList.add('gallery-packet-flight');mounts.set(packet,packetDOM);}
+  for(const [object,n] of mounts)n.hidden=object!==packet||gpu;
   t=sat(t);grip=Math.max(-1,Math.min(1,grip));
   // The mounted leaf has a material front: turning back must retrace the
   // same curl and tab angle, not start a new curl from the opposite bank.
@@ -98,7 +105,7 @@ function curl(host,mesh=null){
   const swing=Math.sin(PI*clock),base=tilt*rad,slant=grip*ease(Math.min(clock,1-clock)/.21);
   // A turn away from the landmark goes from its pressed recto back to an
   // ordinary gutter. Restore exactly the same profile in the reverse direction.
-  const rise=fi===0?siteRelief+(1-siteRelief)*ease(fw?t:1-t):1;
+  const pressed=fi===0?siteRelief:scenes[fi].gallery?envelopeRelief:1,rise=pressed+(1-pressed)*ease(fw?t:1-t);
   if(rise!==lastRelief){
    lastRelief=rise;lastSlant=NaN;length=0;
    for(const b of bands){const dz=b.dh*rise;b.s=length;b.ds=Math.hypot(b.w,dz);b.stretch=b.ds/b.w;b.rest=Math.atan2(dz,b.w);length+=b.ds;}
@@ -128,6 +135,7 @@ function curl(host,mesh=null){
    }
    if(glueAt&&b.a<=glueAt&&glueAt<b.a+b.w){const u=(glueAt-b.a)*b.stretch;
     crease=phase;glue={point:[X-W+U[0]*u,Y-H/2+U[1]*u,Z+U[2]*u],U,V,N};}
+   if(carry){b.u=U;b.v=V;b.o=[X-W,Y-H/2,Z];}
    prev=angle;
    const lit=-.43*N[0]-.28*N[1]+.85*N[2];
    if(gpu||proof||frameLeaf){
@@ -153,9 +161,12 @@ function curl(host,mesh=null){
    peak=Math.max(peak,Z+Math.abs(U[2]*b.off1-V[2]*H/2));
   }
   if(frameLeaf)frameLeaf(vertices);
-  if(gpu)mesh.paint(vertices,swing);else if(proof)mesh.occlude(vertices);
+  let mount=null;
+  if(carry){const sample=(d,y)=>{const skew=1-2*y/H,b=bands.find(f=>d<=f.a+f.w+f.off1*skew/f.stretch)||bands[bands.length-1],u=(d-b.a)*b.stretch,v=y-H/2;return b.o.map((o,j)=>o+u*b.u[j]+v*b.v[j]);};
+    mount=packet.frame(sample,W);if(!gpu){const css=mount.slice();css[12]+=W;css[13]+=H/2;packetDOM.style.transform=`matrix3d(${css.join(',')})`;}}
+  if(gpu)mesh.paint(vertices,swing,mount);else if(proof)mesh.occlude(vertices);
   return {lt,lb,rt,rb,peak,crease,glue};
  };
 }
-window.PorcelainPaper={W,H,steps,height,siteRelief,skin,profile,setPrint,curl,ink};
+window.PorcelainPaper={W,H,steps,height,siteRelief,envelopeRelief,skin,profile,setPrint,curl,ink};
 })();

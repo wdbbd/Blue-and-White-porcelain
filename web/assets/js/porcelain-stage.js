@@ -10,9 +10,10 @@ const el=(tag,cls,base)=>{const n=document.createElement(tag); if(cls)n.classNam
 const deckPages=[...book.querySelectorAll('#book-deck > .spread')];
 const scenes=deckPages.map(page=>{
  const d=page.dataset, text=sel=>page.querySelector(sel).textContent.trim(), portal=page.querySelector('.spread-portal');
+ const sample=page.querySelector('.folio-figure[data-paper-window]')?.dataset;
  const media=new Map([...page.querySelectorAll('.folio-figure img[data-piece]')].map(img=>[img.dataset.piece,
   {key:img.dataset.piece,src:img.getAttribute('src'),alt:img.alt,study:img.dataset.paperStudy}]));
- return {name:d.title,en:d.en,color:d.color,mark:d.mark,floor:d.floor,role:d.role,status:d.status,
+ return {gallery:d.gallery,louver:sample?.paperWindow,pullHint:sample?.pullHint,name:d.title,en:d.en,color:d.color,mark:d.mark,floor:d.floor,role:d.role,status:d.status,
   note:d.prompt,lines:[...page.querySelectorAll('.folio-question span')].map(n=>n.textContent),items:JSON.parse(d.pieces),left:text('.left-copy'),right:text('.right-copy'),
   sideTitle:page.querySelectorAll('.verse-heading')[1].textContent,figureTitle:text('.folio-figure figcaption b'),media,
   print:[...page.querySelectorAll('.ink-block > *')].map(n=>n.textContent.trim()),
@@ -124,7 +125,7 @@ const rig=el('div','theatre-rig',stageArea), world=el('div','theatre-world',rig)
 // The flying leaf gets its own compositing plane. No stationary ink can
 // be depth-sorted in front of it while the upright pieces are folded away.
 const curlView=el('div','curl-viewport',stage),curlRig=el('div','curl-rig',curlView),curlWorld=el('div','curl-world',curlRig);curlView.setAttribute('aria-hidden','true');curlView.hidden=true;
-const mesh=motion.matches||typeof DOMMatrixReadOnly==='undefined'?null:window.PorcelainSheet?.(curlView,paper);
+const mesh=typeof DOMMatrixReadOnly==='undefined'?null:window.PorcelainSheet?.(curlView,paper);
 const pocketQuery=matchMedia('(max-width:760px) and (orientation:portrait)');const pocket=()=>pocketQuery.matches;
 // Each end of the hinge has its own home framing and adjustable camera.
 // A zoom of 1 means that composition at the current viewport size.
@@ -138,6 +139,16 @@ let pair=[-1,-1], titleIndex=-1, foldBias=.78;
 const topRail=document.querySelector('.site-header'),navRail=document.querySelector('.book-nav');
 let lensY=0,lensEye=1860,leafWindow=null,heldLeaf=null;
 let jacketScale=1,jacketShift=0,openScale=1,openShift=0,airScale=1,airShift=0,framing=0;
+// A temporary detail shot of the actual right leaf. Never change the reader's
+// yaw/pitch/zoom: on leaving the letter their exact previous view is restored.
+let detailMix=0, detailTravel=0, detailScale=1, detailY=0;
+function paperFocus(mix, travel=0){
+ if(mix===detailMix&&travel===detailTravel)return;
+ if(!detailMix&&mix&&camFrame){cancelAnimationFrame(camFrame);camFrame=0;aimYaw=readingView.yaw;aimPitch=readingView.pitch;aimZoom=readingView.zoom;}
+ if(detailMix!==mix){stage.toggleAttribute('data-envelope-view',mix>0);stage.toggleAttribute('data-envelope-desk',mix>.93);
+  if(mix)stage.style.setProperty('--detail-relief',Math.max(.025,1-mix).toFixed(4));else stage.style.removeProperty('--detail-relief');}
+ detailMix=mix;detailTravel=travel;pose();
+}
 function pose(){
  const closed=1-spreadOpen,arc=Math.sin(Math.PI*spreadOpen);
  const fit=openScale+(airScale-openScale)*framing,shift=openShift+(airShift-openShift)*framing;
@@ -146,7 +157,12 @@ function pose(){
  const k=(jacketScale*jacketView.zoom*closed+scale*fit*readingView.zoom*spreadOpen)*(1-.24*arc);
  const y=jacketShift*closed+scale*67*arc+shift*spreadOpen;
  const viewPitch=jacketView.pitch*closed+readingView.pitch*spreadOpen-7*arc,viewYaw=jacketView.yaw*closed+readingView.yaw*spreadOpen;
- const xform=`translateY(${y}px) scale3d(${k},${k},${k}) rotateX(${viewPitch}deg) rotateZ(${viewYaw}deg) translateX(${-225*closed}px)`;
+ let xform;
+ if(detailMix&&window.PorcelainGalleryPrint){
+  const env=window.PorcelainGalleryPrint.env, d=detailMix, mix=(a,b)=>a+(b-a)*d, k1=mix(k,detailScale);
+  const cx=env.x+env.w*.62+174*detailTravel,cy=env.y+env.h*.5-paper.H/2;
+  xform=`translateY(${mix(y,detailY)}px) scale3d(${k1},${k1},${k1}) rotateX(${mix(viewPitch,14)}deg) rotateZ(${mix(viewYaw,1.8)}deg) translate3d(${-cx*d}px,${-cy*d}px,0)`;
+ }else xform=`translateY(${y}px) scale3d(${k},${k},${k}) rotateX(${viewPitch}deg) rotateZ(${viewYaw}deg) translateX(${-225*closed}px)`;
  curlWorld.style.transform=world.style.transform=xform;mesh?.camera(xform);bowl?.camera(xform,lensY,lensEye);
 }
 function frameTurn(amount,leaf=null){heldLeaf=leaf;if(framing===amount)return;framing=amount;pose();}
@@ -172,6 +188,7 @@ function frameMounted(data){
 function size(){
  const r=stageArea.getBoundingClientRect();if(!r.width||!r.height)return;
  const portrait=pocket(),half=paper.H/2,rigY=rig.offsetTop,origin=portrait?.47:.32;
+ detailScale=Math.max(.25,Math.min(1.86,(r.width-30)/411,(r.height-104)/240));detailY=r.height*.51-rigY;
  scale=Math.min(r.width/(portrait?1010:1090),r.height/(portrait?615:675));
  jacketScale=Math.min(r.height*.638/paper.H,r.width*.56/paper.W);jacketShift=-46*scale;
  if(portrait){
@@ -400,17 +417,22 @@ opener.onclick=()=>openVolume();
 const homeButton=navRail.querySelector('.return-cover');homeButton.hidden=false;homeButton.addEventListener('click',()=>closeVolume());
 const curl=paper.curl(turning,mesh);
 const bundles=[[],[]],panelCache=[new Map(),new Map()];
-function makePanel(k,i){if(pair[k]===i)return;pair[k]=i;const cached=panelCache[k].get(i);if(cached){panels[k].replaceWith(cached.panel);panels[k]=cached.panel;bundles[k]=cached.bundle;return;}const s=scenes[i];const p=el('div','floor-panel '+(k?'right':'left'));if(panels[k])panels[k].replaceWith(p);else roots.append(p);panels[k]=p;bundles[k]=[];
+function makePanel(k,i){if(pair[k]===i)return;if(bundles[k].insert){bundles[k].insert.detach();bundles[k].lastAmount=undefined;}pair[k]=i;const cached=panelCache[k].get(i);if(cached){panels[k].replaceWith(cached.panel);panels[k]=cached.panel;bundles[k]=cached.bundle;return;}const s=scenes[i];const p=el('div','floor-panel '+(k?'right':'left'));if(panels[k])panels[k].replaceWith(p);else roots.append(p);panels[k]=p;bundles[k]=[];
 // The first left-hand print is glued to the board, not another curved sheet.
  if(k===0&&i===0)p.classList.add('on-pastedown');else paper.skin(p,k,s,i);
  if(k&&i===0){p.classList.add('cnl-leaf');bowlReceiver=p;p.style.setProperty('--cnl-shadow',String(Math.max(0,lastSiteShade)));}
-for(const item of s.items)if((item[1]<0?0:1)===k)piece(p,item,k,bundles[k],s);panelCache[k].set(i,{panel:p,bundle:bundles[k]});}
+if(s.gallery && window.PorcelainInvitation){
+  bundles[k].insert=window.PorcelainInvitation.mount(p,k,paper);
+ }else for(const item of s.items)if((item[1]<0?0:1)===k){
+  if(k&&item[0]===s.louver&&window.PorcelainLouver)bundles[k].louver=window.PorcelainLouver.mount(p,paper);
+  else piece(p,item,k,bundles[k],s);
+ }panelCache[k].set(i,{panel:p,bundle:bundles[k]});}
 function syncStudyKey(open,id){studyKey.hidden=false;studyKey.textContent=open?'收拢纹带 ←':'展开纹带 →';studyKey.setAttribute('aria-expanded',String(open));studyKey.setAttribute('aria-controls',id);}
 studyKey.addEventListener('click',()=>{if(progress===null&&coverMode==='open')scenes[active].control?.toggle();});
 function caption(i){
- if(titleIndex===i)return;titleIndex=i;const s=scenes[i];
+ if(titleIndex===i)return;titleIndex=i;const s=scenes[i];document.documentElement.toggleAttribute('data-gallery-spread',Boolean(s.gallery));
  ordinal.textContent=`第${'一二三四五六七八'[i]}章`;chapterName.textContent=s.role.replace(/　/g,' ');
- heading.replaceChildren(...(s.lines.length?s.lines:[s.note]).map(line=>pick('span','',null,line)));leftCopy.textContent=s.left;plateNo.textContent=two(i+1);credit.textContent=s.figureTitle;tips.open=false;
+ heading.replaceChildren(...(s.lines.length?s.lines:[s.note]).map(line=>pick('span','',null,line)));leftCopy.textContent=(s.louver&&window.PorcelainLouver&&s.pullHint)||s.left;plateNo.textContent=two(i+1);credit.textContent=s.figureTitle;tips.open=false;
  if(s.control)syncStudyKey(s.control.open,s.control.id);else{studyKey.hidden=true;studyKey.removeAttribute('aria-controls');}
  fieldKicker.textContent='页边笔记　/　'+two(i+1);fieldTitle.textContent=s.sideTitle;fieldText.textContent=s.right;
  shortcut.hidden=!s.href;
@@ -418,7 +440,7 @@ function caption(i){
  else{shortcut.removeAttribute('href');entryLabel.textContent='';shortcut.removeAttribute('title');}
  if(coverMode==='open')stageArea.setAttribute('aria-label','青花立体书：'+s.name+'。'+s.note);
 }
-function unfold(p,a){const base=bundles[p];if(base.lastAmount===a)return;base.lastAmount=a;for(const f of base){const t=smooth((a-f.delay)/(1-f.delay));f.el.style.setProperty('--rise',((pocket()?87:77)*t).toFixed(2)+'deg');const alpha=smooth((t-.035)/.34);f.el.style.opacity=alpha.toFixed(3);f.shadow.style.opacity=(.28*alpha).toFixed(3);f.el.parentElement.style.visibility=alpha<.002?'hidden':'visible';}}
+function unfold(p,a){const base=bundles[p];if(base.lastAmount===a)return;base.lastAmount=a;base.louver?.fold(a);base.insert?.fold(a);for(const f of base){const t=smooth((a-f.delay)/(1-f.delay));f.el.style.setProperty('--rise',((pocket()?87:77)*t).toFixed(2)+'deg');const alpha=smooth((t-.035)/.34);f.el.style.opacity=alpha.toFixed(3);f.shadow.style.opacity=(.28*alpha).toFixed(3);f.el.parentElement.style.visibility=alpha<.002?'hidden':'visible';}}
 // Project the flying sheet's span onto the two printed banks. A lifted sheet
 // has a wide penumbra; at contact its shadow draws back against the paper.
 function castShadow({lt,lb,rt,rb,peak},air){
@@ -432,13 +454,19 @@ function castShadow({lt,lb,rt,rb,peak},air){
  }
  shade(shadowSkins[0],-lt,-lb);shade(shadowSkins[1],rt,rb);
 }
-function ready(i,initial=false){actions.inert=false;restDesk(mixTone(coverTone,scenes[i].color,smooth(bindT)),initial);progress=null;active=i;frameTurn(0);mesh?.end();
- if(mesh&&!motion.matches){const warmInk=()=>{if(active===i)mesh.warm(scenes,i)};if(i<=1)warmInk();else if('requestIdleCallback' in window)requestIdleCallback(warmInk,{timeout:400});else setTimeout(warmInk,80);}
- stackPose(i);foldBias=.78;cancelAnimationFrame(opening);curlView.hidden=turning.hidden=true;for(let k=0;k<2;k++){makePanel(k,i);unfold(k,1);}roots.inert=coverMode!=='open';boundBowl(i===0);caption(i);stage.removeAttribute('data-phase');if(coverMode!=='open'){unfold(0,0);unfold(1,0);}if(initial&&coverMode==='open'&&!motion.matches){const start=performance.now();const enter=now=>{if(progress!==null)return;const t=clamp01((now-start)/850);unfold(0,.35+.65*t);unfold(1,.35+.65*t);if(t<1)opening=requestAnimationFrame(enter)};opening=requestAnimationFrame(enter);}}
+function ready(i,initial=false){
+ // Only a committed departure primes a fresh visit. A curled bank may have
+ // already been detached or reattached several times while scrubbing.
+ if(active!==i)panelCache[0].get(active)?.bundle.insert?.endVisit?.();
+ const arriving=initial&&coverMode==='open'&&!motion.matches&&!scenes[i].gallery;
+ actions.inert=false;restDesk(mixTone(coverTone,scenes[i].color,smooth(bindT)),initial);progress=null;active=i;frameTurn(0);mesh?.end();
+ if(mesh){const warmInk=()=>{if(active===i)mesh.warm(scenes,i)};if(i<=1)warmInk();else if('requestIdleCallback' in window)requestIdleCallback(warmInk,{timeout:400});else setTimeout(warmInk,80);}
+ stackPose(i);foldBias=.78;cancelAnimationFrame(opening);curlView.hidden=turning.hidden=true;for(let k=0;k<2;k++){makePanel(k,i);unfold(k,1);}roots.inert=coverMode!=='open';boundBowl(i===0);caption(i);stage.removeAttribute('data-phase');if(coverMode!=='open'){unfold(0,0);unfold(1,0);}if(arriving){const start=performance.now();const enter=now=>{if(progress!==null)return;const t=clamp01((now-start)/850);unfold(0,.35+.65*t);unfold(1,.35+.65*t);if(t<1)opening=requestAnimationFrame(enter)};opening=requestAnimationFrame(enter);}}
 function draw(from,to,p){if(progress===null){actions.inert=true;tips.open=false;}followDesk(scenes[from].color,scenes[to].color,p);cancelAnimationFrame(opening);progress=p;roots.inert=true;const fw=to>from,shared=!!bowl&&(from===0||to===0);
  // Only loose illustrations need their own fold/rise interval. The landmark
  // has no separate pre-fold, post-landing motion, or pause on its own spread.
- const liftAt=shared?(from===0?0:.08):.065,landAt=shared?(to===0?1:.92):.92;
+ const liftAt=scenes[from].gallery ? .25 : shared ? (from===0 ? 0 : .08) : scenes[from].louver ? .21 : .065,
+       landAt=scenes[to].gallery ? .75 : shared ? (to===0 ? 1 : .92) : scenes[to].louver ? .79 : .92;
  const v=clamp01((p-liftAt)/(landAt-liftAt)),t=.74*v+.26*smooth(v);
  // Under the first flying leaf there is still bare cover. Build the first
  // read edge as it lands; in reverse, remove it as that same leaf lifts.
@@ -501,12 +529,12 @@ pocketQuery.addEventListener('change',size);
 // Only the exhibition receives the wheel. Leave browser pinch/Ctrl+wheel,
 // horizontal scrolling and the separate reading panel to their native owners.
 stageArea.addEventListener('wheel',e=>{
- if(!restView()||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||document.documentElement.classList.contains('reading-chapter'))return;
+ if(detailMix||!restView()||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||document.documentElement.classList.contains('reading-chapter'))return;
  e.preventDefault();const unit=e.deltaMode===1?16:e.deltaMode===2?stageArea.clientHeight:1;
  aim(aimYaw,aimPitch,aimZoom*Math.exp(-clamp(e.deltaY*unit,-180,180)*.0015));
 },{passive:false});
 stageArea.addEventListener('keydown',e=>{
- if(!restView()||e.target!==stageArea||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||drag)return;
+ if(detailMix||!restView()||e.target!==stageArea||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||drag)return;
  if(e.key==='0')resetView();
  else if(e.key==='+'||e.key==='=')aim(aimYaw,aimPitch,aimZoom*1.10);
  else if(e.key==='-')aim(aimYaw,aimPitch,aimZoom/1.10);
@@ -515,24 +543,26 @@ stageArea.addEventListener('keydown',e=>{
  }else return;
  e.preventDefault();
 });
-window.inkStage={ready,draw,get binding(){return coverMode},openVolume,closeVolume,clearGesture};document.documentElement.classList.add('scene-edition');
+window.inkStage={ready,draw,get binding(){return coverMode},openVolume,closeVolume,clearGesture,paperFocus};document.documentElement.classList.add('scene-edition');
 let ignoreDragClick=false,pageFrame=0;
 // The browser picks the transformed paper facets or binding itself. The world,
 // cast shadow and upright artwork are not a rectangular hit box for the book.
 const paperAt=target=>target?.closest('.floor-panel,.page-bank');
 stageArea.addEventListener('click',e=>{
+ if(detailMix&&!e.target.closest('.gallery-envelope-key')){e.preventDefault();e.stopImmediatePropagation();window.PorcelainInvitation?.leaveFocus();return;}
  if(e.target.closest('[data-paper-control]'))return;
  if(e.detail&&ignoreDragClick){e.preventDefault();e.stopImmediatePropagation();return;}
  if(coverMode==='closed'&&paperAt(e.target))openVolume();
 },true);
 stageArea.addEventListener('dblclick',e=>{if(restView()&&!ignoreDragClick&&!paperAt(e.target)){e.preventDefault();resetView();}});
-function clearGesture(){
- const d=drag;drag=null;delete stageArea.dataset.drag;cancelAnimationFrame(pageFrame);pageFrame=0;
+function clearGesture(cancelCard=true){
+ const d=drag;drag=null;if(cancelCard&&d?.mode==='gallery')d.gallery.finish(true,d.card);delete stageArea.dataset.drag;cancelAnimationFrame(pageFrame);pageFrame=0;
  if(d&&stageArea.hasPointerCapture(d.id))stageArea.releasePointerCapture(d.id);
  return d;
 }
 function paintDrag(){pageFrame=0;const d=drag;if(!d?.moved)return;
- if(d.mode==='unseal'||d.mode==='hinge'){if(!motion.matches)paintBinding(d.p);}
+ if(d.mode==='gallery')d.gallery.scrub(d.p);
+ else if(d.mode==='unseal'||d.mode==='hinge'){if(!motion.matches)paintBinding(d.p);}
  else if(d.kind==='turn')window.inkReader?.drag(d.held?.to??(active+d.dir),d.p);
  else if(d.kind==='cover'&&!motion.matches)paintBinding(1-d.p);
 }
@@ -541,7 +571,8 @@ function track(d,dx,dy){
   // Incremental deltas let a hand reverse immediately, even at a rotation limit.
   orbitBy((dx-d.dx)*.14,(dy-d.dy)*.12);d.dx=dx;d.dy=dy;return;
  }
- if(d.mode==='hinge'){d.p=clamp01(d.start-dx/d.span);}
+ if(d.mode==='gallery'){d.p=clamp01(d.p-(dy-d.dy)/d.card.span);d.dy=dy;}
+ else if(d.mode==='hinge'){d.p=clamp01(d.start-dx/d.span);}
  else if(d.mode==='unseal'){d.distance=Math.max(0,-dx);d.p=Math.pow(clamp01(d.distance/d.span),.78);}
  else if(d.held){d.dir=d.held.dir;d.kind='turn';d.p=clamp01(d.held.p-dx*d.dir/d.span);}
  else{
@@ -556,14 +587,14 @@ function track(d,dx,dy){
  if(!pageFrame)pageFrame=requestAnimationFrame(paintDrag);
 }
 stageArea.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||drag||e.target.closest('button'))return;
+ if(detailMix||!e.isPrimary||e.button!==0||drag||e.target.closest('button'))return;
  const surface=paperAt(e.target),moving=active===0&&surface&&(coverMode==='opening'||coverMode==='closing')&&!motion.matches;
  if(!restView()&&!moving)return;
  ignoreDragClick=false;const mode=moving?'hinge':!surface?'orbit':coverMode==='closed'?'unseal':'page';
  // The drag starts on the actual paper, in its unprojected local coordinates.
  const localY=e.offsetY;
  const g=clamp(2*localY/paper.H-1,-1,1),grip=Math.sign(g)*Math.max(0,(Math.abs(g)-.12)/.88);
- drag={id:e.pointerId,mode,resumeOpen:coverMode==='opening',x:e.clientX,y:e.clientY,dx:0,dy:0,slop:e.pointerType==='touch'?8:5,
+ drag={id:e.pointerId,mode,gallery:mode==='page'&&e.target.closest('.gallery-box')?bundles[0]?.insert?.gesture:null,resumeOpen:coverMode==='opening',x:e.clientX,y:e.clientY,dx:0,dy:0,slop:e.pointerType==='touch'?8:5,
   grip,span:clamp(stageArea.clientWidth*.43,110,610),
   dir:0,kind:null,moved:false,noTap:false,p:0,lastX:e.clientX,lastT:performance.now(),vx:0};
  // Delay capture so a genuine tap still reaches the cover.
@@ -575,8 +606,10 @@ window.addEventListener('pointermove',e=>{
  if(!d.moved){
   if(Math.hypot(dx,dy)<d.slop)return;
   d.noTap=true;
-  if(d.mode!=='orbit'&&(Math.abs(dx)<d.slop||Math.abs(dx)<Math.abs(dy)*.75||(d.mode==='unseal'&&dx>=0)))return;
-  d.moved=true;stageArea.dataset.drag=d.mode==='orbit'?'orbit':'page';
+  if(d.gallery&&d.mode==='page'){const x=Math.abs(dx),y=Math.abs(dy);if(Math.max(x,y)<Math.min(x,y)*1.16&&Math.max(x,y)<2*d.slop)return;
+   if(y>x){d.card=d.gallery.begin();if(!d.card){clearGesture();return;}d.p=d.card.start;d.mode='gallery';}else d.gallery=null;}
+  if(d.mode!=='orbit'&&d.mode!=='gallery'&&(Math.abs(dx)<d.slop||Math.abs(dx)<Math.abs(dy)*.75||(d.mode==='unseal'&&dx>=0)))return;
+  d.moved=true;stageArea.dataset.drag=d.mode==='gallery'?'gallery':d.mode==='orbit'?'orbit':'page';
   if(d.mode==='hinge'){cancelAnimationFrame(coverFrame);coverFrame=0;d.start=bindT;coverState('scrubbing');}
   else if(d.mode==='unseal')coverState('unsealing');else if(d.mode==='page')d.held=window.inkReader?.catchTurn();
   stageArea.setPointerCapture(e.pointerId);
@@ -588,12 +621,13 @@ function endDrag(e,cancel=false){
  const d=drag;if(!d||(e.pointerId!=null&&d.id!==e.pointerId))return;
  if(d.moved&&!cancel)track(d,e.clientX-d.x,e.clientY-d.y);
  cancelAnimationFrame(pageFrame);if(d.moved&&d.mode!=='orbit')paintDrag();
- ignoreDragClick=d.noTap||cancel;clearGesture();
+ ignoreDragClick=d.noTap||cancel;clearGesture(false);
  // Touch browsers may suppress the synthetic click immediately after an orbit.
  // Handle a stationary cover tap here; consume any later compatibility click.
  if(!ignoreDragClick&&d.mode==='unseal'&&e.pointerType==='touch'&&coverMode==='closed'&&paperAt(document.elementFromPoint(e.clientX,e.clientY))){
   ignoreDragClick=true;openVolume();return;
  }
+ if(d.mode==='gallery'){d.gallery.finish(cancel,d.card);return;}
  if(!d.moved||d.mode==='orbit')return; // keep the released camera angle
  if(d.mode==='hinge'){
   const speed=performance.now()-d.lastT<110?d.vx:0;

@@ -20,8 +20,8 @@ window.PorcelainSheet = (view, paper) => {
     try {
       gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,preserveDrawingBuffer:false});if(!gl)throw Error('no graphics context');
       const vert=shader(gl.VERTEX_SHADER,`attribute vec3 point;attribute vec2 uv;attribute float light;
-        uniform mat4 model;uniform vec4 view;uniform float origin;varying vec2 tex;varying float tint;
-        void main(){vec3 p=(model*vec4(point,1.)).xyz;float w=1.-p.z/view.w;
+        uniform mat4 model;uniform bool mounted;uniform mat4 mount;uniform vec4 view;uniform float origin;varying vec2 tex;varying float tint;
+        void main(){vec4 local=vec4(point,1.);if(mounted)local=mount*local;vec3 p=(model*local).xyz;float w=1.-p.z/view.w;
           gl_Position=vec4(2.*p.x/view.x,origin*w-2.*(view.z+p.y)/view.y,.5*(w-1.),w);tex=uv;tint=light;}`);
       const frag=shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 tex;varying float tint;
         uniform sampler2D recto;uniform sampler2D verso;uniform float swing;uniform bool figure;
@@ -29,7 +29,7 @@ window.PorcelainSheet = (view, paper) => {
           float shade=swing*(.125+(gl_FrontFacing?-.105:.105)*tint);gl_FragColor=vec4(mix(pigment,vec3(.251,.318,.318),shade),1.);}`);
       program=gl.createProgram();gl.attachShader(program,vert);gl.attachShader(program,frag);gl.linkProgram(program);
       if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('sheet program');gl.deleteShader(vert);gl.deleteShader(frag);gl.useProgram(program);
-      uniforms=Object.fromEntries(['model','view','origin','swing','figure'].map(k=>[k,gl.getUniformLocation(program,k)]));
+      uniforms=Object.fromEntries(['model','view','origin','swing','figure','mounted','mount'].map(k=>[k,gl.getUniformLocation(program,k)]));
       positions=gl.createBuffer();indices=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,positions);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);
       for(const [name,count,offset] of [['point',3,0],['uv',2,12],['light',1,20]]){const a=gl.getAttribLocation(program,name);attributes.push([a,count,offset]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,count,gl.FLOAT,false,24,offset);}
       gl.uniform1i(gl.getUniformLocation(program,'recto'),0);gl.uniform1i(gl.getUniformLocation(program,'verso'),1);
@@ -40,10 +40,10 @@ window.PorcelainSheet = (view, paper) => {
   function stockURL(url){
     if(location.protocol!=='file:'||!url.startsWith('assets/img/hall/'))return url;
     // Chromium cannot upload an opaque file:// image into a WebGL texture.
-    // Load only our own five bundled prints, and only for a local-file visit.
+    // Load only our bundled page and photographic prints, and only for a local-file visit.
     if(!localStock)localStock=new Promise(resolve=>{const script=document.createElement('script');
       script.onload=()=>{resolve(window.PorcelainLocalStock||{});delete window.PorcelainLocalStock;script.remove();};
-      script.onerror=()=>{resolve({});script.remove();};script.src='assets/js/porcelain-local-stock.js?v=folio21';document.head.append(script);});
+      script.onerror=()=>{resolve({});script.remove();};script.src='assets/js/porcelain-local-stock.js?v=left-print12';document.head.append(script);});
     return localStock.then(stock=>stock[url.split('/').pop().split('?')[0]]||url);
   }
   async function load(url){const src=await stockURL(url);return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src;});}
@@ -67,6 +67,17 @@ window.PorcelainSheet = (view, paper) => {
     }).catch(()=>{}); // CSS fold stays available if the print is unreadable.
   }
   function bind(buffer,order){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,order);for(const [a,n,o] of attributes)gl.vertexAttribPointer(a,n,gl.FLOAT,false,24,o);}
+  const mounts=new Map();let mounted=null,packetPose=null;
+  function preparePacket(packet){if(!packet||failed||mounts.has(packet))return;const mesh={};mounts.set(packet,mesh);
+    packet.bitmap(load).then(img=>{if(failed||!init())return;const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+      mesh.buffer=gl.createBuffer();mesh.order=gl.createBuffer();bind(mesh.buffer,mesh.order);gl.bufferData(gl.ARRAY_BUFFER,packet.data,gl.STATIC_DRAW);
+      mesh.count=packet.data.length/24*6;const order=new Uint16Array(mesh.count);
+      for(let k=0;k<mesh.count/6;k++){const a=4*k;order.set([a,a+1,a+2,a+2,a+1,a+3],6*k);}gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,order,gl.STATIC_DRAW);bind(positions,indices);mesh.texture=tex;
+    }).catch(()=>{});} // If an asset cannot be uploaded, keep the real CSS fold.
+  function drawPacket(){if(!packetPose||!mounted?.texture)return;bind(mounted.buffer,mounted.order);gl.uniform1i(uniforms.mounted,1);gl.uniformMatrix4fv(uniforms.mount,false,packetPose);
+    gl.uniform1i(uniforms.figure,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mounted.texture);gl.drawElements(gl.TRIANGLES,mounted.count,gl.UNSIGNED_SHORT,0);
+    gl.uniform1i(uniforms.mounted,0);gl.uniform1i(uniforms.figure,0);bind(positions,indices);}
   function drawFigure(){
     if(!figureVisible||!atlas)return;bind(figurePositions,figureIndices);gl.uniform1i(uniforms.figure,1);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.drawElements(gl.TRIANGLES,figureCount*6,gl.UNSIGNED_SHORT,0);
@@ -83,7 +94,7 @@ window.PorcelainSheet = (view, paper) => {
     if(!artwork.has(art))artwork.set(art,load(art));
     // These are the same square landscape and SVG print used on the stationary
     // page. Bake each side once, never rasterise text while the user is dragging.
-    const ink=paper.ink(scene,i,right).slice(5,-2);
+    const ink=paper.ink(scene,i,right,true).slice(5,-2);
     Promise.all([artwork.get(art),load(ink)]).then(([land,print])=>{
       if(failed||!init())return;
       const bitmap=document.createElement('canvas'),density=Math.min(1.5,Math.max(1,dpr));bitmap.width=Math.round(W*density);bitmap.height=Math.round(H*density);
@@ -128,18 +139,18 @@ window.PorcelainSheet = (view, paper) => {
       gl.uniform1i(uniforms.figure,1);gl.colorMask(false,false,false,false);gl.drawElements(gl.TRIANGLES,mask.length/4,gl.UNSIGNED_SHORT,0);
       gl.colorMask(true,true,true,true);gl.uniform1i(uniforms.figure,0);drawFigure();return;}
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,front.texture);
-    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,back.texture);gl.drawElements(gl.TRIANGLES,facets*6,gl.UNSIGNED_SHORT,0);drawFigure();
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,back.texture);gl.drawElements(gl.TRIANGLES,facets*6,gl.UNSIGNED_SHORT,0);drawPacket();drawFigure();
   }
   return {
     reproject,overlay,beginBound,endBound,onStockChange(fn){stockChange=fn;},bowlReady:()=>!!proof?.active||useMesh&&!!atlas,
     proofLeaf:()=>!!proof?.active,occlude:v=>proof?.occlude(v),
     resize(width,height,rigY,origin,eye){dpr=Math.min(window.devicePixelRatio||1,1.5);const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}viewport=[width,height,rigY-origin*height,eye];originY=1-2*origin;proof?.resize(width,height,viewport,originY);},
     camera(transform){model=new DOMMatrixReadOnly(transform).toFloat32Array();proof?.camera(model);},
-    warm(scenes,i){if(i<=1){if(failed)proof?.warm();else prepareAtlas();}if(failed)return;if(i+1<scenes.length){face(scenes,i,true);face(scenes,i+1,false)}if(i>0){face(scenes,i-1,true);face(scenes,i,false)}},
-    end(){endBound();proof?.stop();pair='';figureVisible=false;show(false);},
-    select(scenes,fi,bi,withBowl=false){endBound();if(!viewport||!model)return false;
-      const fallback=()=>{show(false);if(withBowl)proof?.start('leaf');else proof?.stop();return false;};if(failed)return fallback();const key=fi+'/'+bi;if(key!==pair){pair=key;front=face(scenes,fi,true);back=face(scenes,bi,false);show(false);}if(withBowl&&!atlas){prepareAtlas();return fallback();}if(!front.texture||!back.texture)return fallback();proof?.stop();show(true);return true;},
-    paint(data,swing){figureVisible=false;const n=data.length/24;
+    warm(scenes,i){if(i<=2)preparePacket(window.PorcelainGallerySleeve);if(i<=1){preparePacket(window.PorcelainGalleryPacket);if(failed)proof?.warm();else prepareAtlas();}if(failed)return;if(i+1<scenes.length){face(scenes,i,true);face(scenes,i+1,false)}if(i>0){face(scenes,i-1,true);face(scenes,i,false)}},
+    end(){packetPose=null;endBound();proof?.stop();pair='';figureVisible=false;show(false);},
+    select(scenes,fi,bi,withBowl=false,packet=null){endBound();if(!viewport||!model)return false;
+      const fallback=()=>{show(false);if(withBowl)proof?.start('leaf');else proof?.stop();return false;};if(failed)return fallback();const key=fi+'/'+bi;if(key!==pair){pair=key;front=face(scenes,fi,true);back=face(scenes,bi,false);show(false);}mounted=mounts.get(packet);if(packet&&!mounted?.texture){preparePacket(packet);if(withBowl&&!atlas)prepareAtlas();return fallback();}if(withBowl&&!atlas){prepareAtlas();return fallback();}if(!front.texture||!back.texture)return fallback();proof?.stop();show(true);return true;},
+    paint(data,swing,mount=null){packetPose=mount;figureVisible=false;bind(positions,indices);const n=data.length/24;
       if(n!==facets){facets=n;const order=new Uint16Array(n*6);for(let i=0;i<n;i++){const k=i*4;order.set([k,k+1,k+2,k+2,k+1,k+3],i*6);}gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,order,gl.STATIC_DRAW);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);}
       gl.bufferSubData(gl.ARRAY_BUFFER,0,data);lastSwing=swing;reproject();
     }

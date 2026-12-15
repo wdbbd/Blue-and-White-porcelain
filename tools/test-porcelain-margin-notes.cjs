@@ -31,8 +31,16 @@ async function pull(p,dist){const r=await p.locator('.paper-pull').boundingBox()
   assert.equal(await link.locator('.toc-name').innerText(),await spread.getAttribute('data-title'));
   const text=await note.innerText();assert.ok(text.trim());assert.equal(text,await spread.getAttribute('data-toc-note'));
   if(i===3){await link.focus();await p.keyboard.press('Enter');}else{await note.click();}
-  await wait(p,id);assert.equal(new URL(p.url()).hash,'#'+id);const d=await p.evaluate(()=>{const spread=document.querySelector('.spread.shown');return {q:spread.dataset.prompt,label:document.querySelector('.stage-caption strong').textContent,guide:document.querySelector('.margin-copy').textContent,notes:[...document.querySelectorAll('.field-note .margin-entries > li')].map(li=>li.querySelector('p').textContent),href:spread.querySelector('.spread-portal')?.href};});const outside={intro:'昌南里大碗里的青花',centenary:'窗格怎样变成边纹？'};assert.equal(d.label,outside[id]||d.q);assert.equal(d.notes.length,3);assert.equal(new Set(d.notes).size,3);assert.ok(d.guide.length>14&&d.notes.every(note=>note.length>14));
-  if(id==='intro'){assert.match(d.guide,/影青斗笠碗/);assert.match(d.guide,/昌南里/);assert.match(d.guide,/缠枝莲/);assert.match(d.notes[2],/米菲兔/);assert.match(d.notes[0],/人民日报海外版/);assert.equal(await p.locator('#intro .folio-sources a').count(),4);}
+  await wait(p,id);assert.equal(new URL(p.url()).hash,'#'+id);const d=await p.evaluate(()=>{const spread=document.querySelector('.spread.shown');return {q:spread.dataset.prompt,label:document.querySelector('.stage-caption strong').textContent,guide:document.querySelector('.margin-copy').textContent,notes:[...document.querySelectorAll('.field-note .margin-entries > li')].map(li=>li.querySelector('p').textContent),href:spread.querySelector('.spread-portal')?.href};});const outside={centenary:'窗格怎样变成边纹？'};assert.equal(d.label,outside[id]||d.q);assert.equal(d.notes.length,3);assert.equal(new Set(d.notes).size,3);assert.ok(d.guide.length>14&&d.notes.every(note=>note.length>14));
+  if(id==='intro'){
+   assert.equal(d.label,'昌南里大碗');assert.match(text,/昌南里大碗/);assert.match(d.guide,/湖田窑.*斗笠碗/);
+   assert.equal(await p.locator('.chapter-name').textContent(),'瓷都地标');
+   assert.match(d.notes[0],/碗口直径约 80 米.*建筑高约 40 米/);assert.match(d.notes[1],/倒扣.*斗笠/);assert.match(d.notes[2],/日用器.*陶瓷展/);
+   const detail=await spread.textContent();assert.match(detail,/直径约 80 米.*高约 40 米/);assert.match(detail,/三个专业展厅/);
+   const sources=await spread.locator('.folio-sources a').evaluateAll(links=>links.map(a=>new URL(a.href).hostname));
+   assert.deepEqual(sources,['local.cctv.com','www.thepaper.cn']);
+   assert.doesNotMatch([text,detail,...d.notes].join(' '),/米菲|瓷兔|缠枝莲|世界最大/);
+  }
   const slips=p.locator('.stage-caption .caption-actions');assert.equal(await slips.locator('.read-chapter').count(),1);
   assert.equal(await p.locator('.plate-copy').textContent(),await p.locator('.spread.shown figcaption b').textContent());
   assert.equal(await p.locator('.plate-label i').textContent(),String(ids.indexOf(id)+1).padStart(2,'0'));

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="72" viewBox="0 0 136 72">
+  <!-- A curator's ink study: window units step from a straight baseline onto the plate's rim. -->
+  <defs><g id="key" stroke-linejoin="round"><path d="M-9 4V-6h18v9H-2v-5h6" fill="none" stroke="#345c74" stroke-width="2.3"/><path d="M-7 4v-8H7" fill="none" stroke="#8ea7aa" stroke-width=".7"/></g></defs>
+  <g fill="none" stroke-linecap="round">
+    <path d="M10 49Q64 7 127 44M15 56q50-33 107-6" stroke="#aa9176" stroke-width=".9"/>
+    <path d="M11 53Q68 13 126 48" stroke="#bda88d" stroke-width=".7" stroke-dasharray="2.5 3"/>
+    <path d="m13 44 5 12m103-16-5 13M64 16v11m-3-8 8-1" stroke="#b96d55" stroke-width="1"/>
+    <path d="M29 59q22-10 40-12m-43 14 5-1m-2-4 1 6" stroke="#ccb99a" stroke-width="1"/>
+  </g>
+  <use href="#key" transform="translate(32 35) rotate(-23)"/><use href="#key" transform="translate(66 27) rotate(-3)"/><use href="#key" transform="translate(100 32) rotate(19)"/>
+</svg>

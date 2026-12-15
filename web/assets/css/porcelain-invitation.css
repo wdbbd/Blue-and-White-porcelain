@@ -1,0 +1,125 @@
+/* The second spread is a vermilion exception within the blue-and-white book.
+   Layers stay in the leaf's existing 3-D space; only the reader uses the top layer. */
+.gallery-mount,.gallery-hinge,.gallery-pleat,.gallery-sleeve,.gallery-flap,.gallery-note {transform-style:preserve-3d}
+.gallery-mount {position:absolute;transform-origin:0 0;pointer-events:none;font-family:var(--serif,"Songti SC",serif);color:#702f30}
+.gallery-mount * {box-sizing:border-box}
+.gallery-print {position:absolute;inset:0;display:block;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+.gallery-stage-bed,.gallery-stage-shadow {position:absolute;display:block;inset:0;pointer-events:none}
+.gallery-stage-bed {inset:1px 2px 6px;background:transparent}
+.gallery-stage-shadow {inset:8px 5px 14px;background:linear-gradient(160deg,#83614965,transparent 75%);opacity:var(--gs-shade);transform:translateZ(9.1px)}
+.gallery-stock,.gallery-free-edge {position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 0;pointer-events:none}
+.gallery-stock[hidden] {display:none}.gallery-stock-face,.gallery-rim-segment {position:absolute;display:block;top:0;left:0;transform-origin:0 0;pointer-events:none;background-size:100% 100%}
+.gallery-rim-segment {background:linear-gradient(#f2d9ab,#bd9570 67%,#967053)}
+.gallery-hinge,.gallery-pleat {position:absolute;left:0;right:0;transform-origin:0 0;transform:translateZ(var(--edge,0px)) rotateX(var(--fold,0deg))}
+.heel-root {top:0}.heel-return {top:100%}
+/* Do not inherit the glued heel's elevation inside its two nested joints. */
+.heel-return,.gallery-backboard {--edge:0px}
+:is(.gallery-backboard,.gallery-pleat)::before,:is(.gallery-backboard,.gallery-pleat)::after {display:block;position:absolute;pointer-events:none;transform-origin:0 0;background:linear-gradient(#e6d0a8,#a58667)}
+
+:is(.gallery-backboard,.gallery-pleat)::before,:is(.gallery-backboard,.gallery-pleat)::after {content:'';top:0;bottom:0;width:var(--card-gauge);transform:translateZ(var(--half-gauge)) rotateY(90deg)}
+:is(.gallery-backboard,.gallery-pleat)::before {left:0}:is(.gallery-backboard,.gallery-pleat)::after {left:100%}
+.gallery-box {--card-gauge:1.3px;--half-gauge:calc(var(--card-gauge) / 2)}
+.gallery-box[data-pose=open] {--cue-tuck:var(--heel-stock)}
+.gallery-outer,.gallery-inner,.gallery-flap-front,.gallery-flap-lining {backface-visibility:hidden}
+.gallery-outer {transform:translateZ(var(--half-gauge))}
+.gallery-inner {transform:rotateX(180deg) translateZ(var(--half-gauge))}
+/* Only the print is occluded in a fully latched packet. Its folded rails,
+   connecting spine and irregular paper edges remain physical and visible. */
+.gallery-box[data-pose=shut] .gallery-cut {visibility:hidden}
+.gallery-cut {transform:rotateX(180deg) translateZ(.5px)}
+.gallery-hotel {position:absolute;left:50%;bottom:1px;display:block;width:auto;height:98%;transform:translateX(-50%);pointer-events:none}
+.gallery-cut-rail {position:absolute;top:0;height:27px;width:12px;background:repeating-linear-gradient(0deg,transparent 0 6px,#aa815f55 7px,transparent 8px),#cfb28d;clip-path:polygon(0 0,100% 0,100% 68%,65% 100%,0 90%);transform:translateZ(-.25px);pointer-events:none}.gallery-cut-rail.left {left:7px}.gallery-cut-rail.right {right:7px}
+.gallery-tie {display:block;position:absolute;left:0;top:0;width:8px;transform-origin:0 0;pointer-events:none;background:linear-gradient(90deg,#ba9471,#ead5af 28%,#ddc6a0 75%,#ba9274);border-block:1px solid #a57a5f}
+.gallery-tie.fold-1 {background:linear-gradient(90deg,#b19172,#d5b48a 32%,#c19b76)}
+/* These two cached prints bend with every band of the leaf; no floating hit area. */
+.gallery-cue-paper {--ink:var(--gallery-rest-ink)}
+.floor-panel[data-gallery-raised] > .gallery-cue-paper {--ink:var(--gallery-raised-ink)}
+.gallery-guide,.gallery-detail-guide {display:none}
+html[data-gallery-spread][data-binding=open]:not(.reading-chapter):not(:has(.paper-theatre[data-phase],.paper-theatre[data-envelope-view])) :is(.stage-caption,.site-header) .gallery-guide {display:flex}
+.gallery-guide {flex-wrap:wrap;gap:.3em 1.2em;margin:.7em 0 0;padding-inline-start:.65em;border-inline-start:2px solid #b08567;color:#754338;font:500 clamp(12px,.94vw,15px)/1.55 var(--serif,serif);letter-spacing:.05em;text-align:start;pointer-events:none}
+.gallery-guide span {white-space:nowrap}
+.site-header .gallery-guide {margin:0;align-items:baseline;border-color:#b49980}
+@media (max-width:1099px){.site-header .gallery-guide {flex-direction:column;gap:0}}
+.paper-theatre[data-envelope-desk]:has(.gallery-env[data-state=open]) .gallery-detail-guide {display:block;position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;margin:0;padding:.4em 1em;border-bottom:1px solid #bd9a75;color:#733d32;background:#f8efddee;font:500 14px/1.5 var(--serif,serif);z-index:3;pointer-events:none}
+.gallery-box:focus-visible {outline:2px dashed #8f4337;outline-offset:4px}
+.scene-edition[data-binding=open] .paper-theatre:not([data-phase]):not([data-envelope-view]) .gallery-box :is(.gallery-hinge,.gallery-pleat,.gallery-stage-bed) {pointer-events:auto;cursor:ns-resize;touch-action:none}
+.gallery-box,.gallery-box * {touch-action:none}
+.gallery-sleeve {position:absolute;inset:0;transform:rotateZ(var(--sleeve-tilt));transform-origin:50% 50%}
+.gallery-env-base {box-shadow:1px 2px 4px #61432f54,0 1px 1px #62412e56}
+.gallery-env-wall {position:absolute;display:block;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.gallery-env-wall.wall-hinge {left:297px;top:1px;height:180px}
+.gallery-flap {position:absolute;right:1px;top:1px;width:69px;height:180px;transform-origin:100% 50%}
+.gallery-flap-front {transform:translateZ(.24px)}
+.gallery-flap-lining {transform:rotateY(180deg) translateZ(.24px)}
+.gallery-note {position:absolute;width:258px;height:155px;transform:translate3d(var(--note-x,0px),0,var(--letter-bed));pointer-events:none}
+.gallery-env[data-state=reading] .gallery-note {visibility:hidden}
+.gallery-envelope-key {position:absolute;inset:0 calc(-1 * var(--key-extra)) 0 0;transform:translateZ(10px);background:transparent;color:inherit;border:0;padding:0;appearance:none;cursor:pointer;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.gallery-env[data-state=open] .gallery-envelope-key {cursor:grab}
+.gallery-env[data-held] .gallery-envelope-key {cursor:grabbing}
+.gallery-pull-probe {position:absolute;top:50%;width:0;height:0;pointer-events:none}
+.gallery-mount button:focus-visible {outline:2px dashed #923c32;outline-offset:3px}
+.gallery-mount button:disabled {pointer-events:none}
+.paper-theatre[data-envelope-view] :is(.field-note,.stage-caption,.plate-credit,.stage-help) {visibility:hidden;pointer-events:none}
+/* As the lens approaches, the opened page rests flat under the sleeve. Use
+   one continuous printed face for the settled close-up; an extending slip
+   cannot sink through the gutter plane or expose individual compositor tiles. */
+.paper-theatre[data-envelope-view] .bent-paper {transform:scaleZ(var(--detail-relief,1))}
+.paper-theatre[data-envelope-desk] :is(.theatre-world,.theatre-pages,.floor-panel.right) {transform-style:flat}
+.paper-theatre[data-envelope-desk] .bent-paper {transform:none;transform-style:flat;background:var(--ink),#f2e6cc;background-size:100% 100%;box-shadow:0 1px 0 #bfaa8a,1px 3px 4px #6e503a38}
+.paper-theatre[data-envelope-desk] :is(.ground-proof,.surface-band) {display:none}
+.paper-theatre[data-envelope-desk] :is(.bound-case,.table-receiver) {visibility:hidden}
+.paper-theatre[data-envelope-desk] .theatre-world {will-change:auto}
+html:has(.paper-theatre[data-envelope-view]) :is(.site-header,.book-nav,.plate-tools) {visibility:hidden;pointer-events:none}
+html[data-gallery-spread][data-binding=open] :is(.stage-caption > strong,.chapter-name,.margin-note-title,.field-note .margin-note-toggle,.chapter-portal,.read-chapter,.chapter-numbers [aria-current="page"]) {color:#6e3031}
+html[data-gallery-spread][data-binding=open] :is(.stage-caption .margin-copy,.field-note .margin-entries p) {color:#533f3a}
+html[data-gallery-spread][data-binding=open] :is(.stage-caption .chapter-ordinal,.margin-notes-head,.margin-note-label,.field-note .margin-note-title::before) {color:#864638}
+#centenary {--ink:#733435;--seal:#9f473b}
+#centenary .invitation-fallback:not([hidden]) {padding:4px 0;border:0;background:none;color:#732e30;font:inherit;text-decoration:underline;text-underline-offset:.24em;cursor:pointer}
+
+/* A full-window reading desk with a centered, independently scrollable letter.
+   The footer remains reachable at 320px wide or on a short landscape screen. */
+html:has(#gallery-invitation[open]) {overflow:hidden}
+#gallery-invitation {position:fixed;inset:0;box-sizing:border-box;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:clamp(10px,4vh,40px) clamp(12px,4vw,42px);border:0;background:transparent;color:#442f2a;font-family:"Songti SC","STSong",SimSun,serif;overscroll-behavior:contain}
+#gallery-invitation:not([open]) {display:none}
+#gallery-invitation[open] {display:grid;place-items:center}
+#gallery-invitation::backdrop {background:rgb(47 32 31 / 70%)}
+.invitation-sheet {position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(100%,582px);max-height:100%;min-height:0;padding:clamp(18px,4.2vh,40px) clamp(19px,4vw,49px) clamp(16px,3.4vh,32px);border:1px solid #bba182;outline:1px solid #ae8c6d;outline-offset:-7px;background:repeating-linear-gradient(107deg,#8f685308 0 1px,transparent 1px 5px),linear-gradient(117deg,#f8efda,#f6ebd4 48%,#f3e6cd 50%,#f8eed7 52%,#eee0c4);box-shadow:0 2px 0 #bcaa8c,0 5px 0 -2px #cbb89a,0 18px 64px #25191585}
+.invitation-letterhead {display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;padding:0 0 12px;border-bottom:2px solid #924639;color:#7a4337;font:600 12px/1.4 var(--serif,serif);letter-spacing:.1em}
+.invitation-letterhead i {margin-inline:4px;color:#b27b66;font-style:normal}
+.invitation-letterhead span:last-child {font-size:11px;color:#83695a;white-space:nowrap}
+.invitation-scroll {overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b69a82 transparent;padding:0 2px 0 0}
+.invitation-kicker {display:flex;align-items:center;gap:10px;margin:clamp(16px,3.6vh,32px) 0 5px;color:#8b493a;font-size:clamp(11px,1.5vw,13px);font-weight:600;letter-spacing:.13em}
+.invitation-kicker i {width:22px;border-top:1px solid #af8a70}
+#invitation-title,.invitation-imprint h2 {margin:0;color:#782d30;font:700 clamp(29px,4.8vw,46px)/1.3 var(--serif,serif);letter-spacing:.08em;outline:none}
+.invitation-rule {display:flex;align-items:center;gap:6px;margin:9px 0 13px;color:#ae6752}
+.invitation-rule i {display:block;width:28px;border-top:1px solid #b49178}.invitation-rule i:last-child {width:74px}.invitation-rule b {font-size:9px;font-weight:400}
+.invitation-prose {font-size:clamp(15px,1.6vw,17px);line-height:1.85;letter-spacing:.025em}.invitation-prose p {margin:0 0 .72em}.invitation-prose .invitation-salute {color:#6a332d;font-weight:700;margin-bottom:.35em}
+/* The drawings are ink on the letter, not three cards. Reserve their space
+   before decoding so the two animated creases match the settled letter. */
+.invitation-vignette {margin:12px 0 8px;color:#66483b}
+.invitation-vignette figcaption {display:flex;align-items:center;gap:8px;color:#854e40;font:600 11px/1.4 var(--serif,SimSun,serif);letter-spacing:.13em}
+.invitation-vignette figcaption i {width:24px;border-top:1px solid #b49a7b}
+.invitation-sketches {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;list-style:none;margin:5px 0 0;padding:0}
+.invitation-sketches li {position:relative;display:grid;justify-items:center;gap:2px;min-width:0}
+.invitation-sketches img {display:block;width:83%;height:clamp(53px,7.3vh,71px);object-fit:contain}
+.invitation-sketches span {font:500 11px/1.5 var(--serif,SimSun,serif);letter-spacing:.14em}
+.invitation-sketches li:not(:last-child)::after {content:'›';position:absolute;left:100%;top:38%;transform:translateX(-50%);color:#aa735e;font:16px/1 Georgia,serif}
+.invitation-sign {display:flex;align-items:center;justify-content:flex-end;gap:13px;margin:14px 1px 10px;text-align:right;color:#64483b;font-size:.9em;line-height:1.65}.invitation-sign b {font-weight:600;color:#743c32}.invitation-sign i {border:2px solid #9a5945;outline:1px solid #aa6b52;outline-offset:-4px;padding:4px;color:#8d4838;font:700 14px/1.13 var(--serif,serif);font-style:normal;letter-spacing:.10em;transform:rotate(-5deg)}
+.invitation-foot {display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin-top:clamp(5px,1.6vh,16px);padding:12px 0 0;border-top:1px solid #bea98e}
+.invitation-close,.invitation-entry {touch-action:manipulation;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font:600 15px/1.35 var(--serif,serif);letter-spacing:.07em;cursor:pointer;text-decoration:none}
+.invitation-close {color:#70473e;background:transparent;border:0;border-bottom:1px solid #b9957d;padding:3px 2px}.invitation-entry {gap:12px;padding:9px 17px;border:1px solid #713333;border-radius:2px;background:#853c38;color:#fff2dc;box-shadow:inset 0 0 0 2px #ad7056}.invitation-entry:hover {background:#70302e}.invitation-foot :focus-visible {outline:2px solid #722e29;outline-offset:3px}
+@media (max-width:460px){.invitation-letterhead {padding-bottom:9px}.invitation-rule {margin:7px 0 11px}.invitation-prose {line-height:1.75}.invitation-entry {padding-inline:10px}.invitation-foot {padding-top:7px}.invitation-sheet {outline-offset:-5px}}
+@media (max-height:480px){#gallery-invitation {padding-block:6px}.invitation-sheet {padding-block:13px}.invitation-letterhead {padding-bottom:5px}.invitation-foot {padding-top:4px;margin-top:4px}.invitation-kicker {margin-top:9px}}
+
+/* The moving packet is visual only. The real dialog is one accessible article,
+   with the two actual fold lines left in its stock after it opens. */
+.invitation-sheet {background-image:linear-gradient(180deg,transparent 32.85%,#92704f21 33.18%,#fff7e8a6 33.37%,transparent 33.75%,transparent 66.1%,#96765521 66.45%,#fffae8a6 66.7%,transparent 67.08%),repeating-linear-gradient(107deg,#8f685308 0 1px,transparent 1px 5px),linear-gradient(117deg,#f8efda,#f6ebd4 48%,#f2e4ca 50%,#f8eed7 52%,#eee0c4)}
+.invitation-flight {position:fixed;z-index:1;transform-origin:center;perspective:1150px;pointer-events:none}
+.flight-middle,.flight-wing {position:absolute;left:0;right:0;height:33.36%;box-sizing:border-box;font-style:normal}
+.flight-middle {top:33.32%}.flight-wing {transform-style:preserve-3d}
+.flight-wing.upper {top:0;transform-origin:50% 100%}.flight-wing.lower {bottom:0;transform-origin:50% 0}
+.flight-face,.flight-back {position:absolute;inset:0;box-sizing:border-box;backface-visibility:hidden}
+.flight-face {overflow:hidden;background:#f2e5cc;border-block-end:1px solid #b9a38480}
+.invitation-imprint {position:absolute;left:0;max-height:none;box-shadow:none;pointer-events:none}
+.flight-back {transform:rotateX(180deg);display:grid;place-items:center;border:1px solid #af9675;outline:1px solid #c8b28f;outline-offset:-6px;background:repeating-linear-gradient(107deg,#8f685318 0 1px,transparent 1px 5px),linear-gradient(115deg,#ead8b7,#f5e8ce 67%,#d7bd97);color:#804637;font:600 clamp(13px,2.2vw,22px)/1.4 var(--serif,SimSun,serif);letter-spacing:.13em}
+@media(pointer:coarse){.gallery-env[data-state=sealed] .gallery-envelope-key::before {content:"";position:absolute;inset:-18px -3px -20px}}

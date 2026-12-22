@@ -1,0 +1,74 @@
+/* Keep the additions out of the paper mesh. Both performers are hidden when
+   the moving leaf or the cover owns the stage. */
+.paper-swallow { position:absolute;top:0;left:0;width:0;height:0;z-index:3;pointer-events:none }
+.paper-swallow[hidden],.paper-theatre[data-phase] .paper-swallow,html:not([data-binding=open]) .paper-swallow {display:none}
+.paper-swallow .bird-body {position:absolute;width:clamp(39px,4.2vw,65px);aspect-ratio:78/58;transform:translate(-29%,-83%);transform-origin:29% 83%}
+.paper-swallow svg {width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 .9px .1px #ffebbd) drop-shadow(0 2px 1px #25140240);transform-origin:29% 83%}
+.paper-swallow.reverse svg {scale:-1 1}
+.near-quill {transform-origin:24px 34px;transform:rotate(43deg) scale(.77,.58)}
+.far-quill {transform-origin:29px 32px;transform:rotate(111deg) scale(.72,.72)}
+.paper-swallow.airborne .near-quill {animation:wing-beat .245s ease-in-out infinite alternate}
+.paper-swallow.airborne .far-quill {animation:wing-beat-far .245s ease-in-out infinite alternate}
+.paper-swallow:not(.airborne) .bird-body {animation:perch .68s ease-out both}
+.paper-theatre[data-chapter=intro]:not([data-river]) #qing[data-at=intro]{visibility:hidden}
+#qing.riding .qing-bubble:after{content:"";position:absolute;bottom:0;right:-5px;width:6px;height:9px;clip-path:polygon(0 0,100% 100%,0 100%);background:#fffcef}
+@keyframes wing-beat {0%{transform:rotate(-15deg)}100%{transform:rotate(66deg) scale(1,.86)}}
+@keyframes wing-beat-far {0%{transform:rotate(37deg)}100%{transform:rotate(118deg) scale(.77)}}
+@keyframes perch {0%{rotate:6deg;scale:1.08 .77}33%{rotate:-7deg;scale:.98 1.05}65%{rotate:2.5deg;scale:1 .96}100%{rotate:0deg;scale:1}}
+/* The guide rides the deck. Let the book, not a second information panel,
+   carry the short line of dialogue. A click still opens the existing chat. */
+#qing.riding {width:clamp(42px,3.65vw,62px);aspect-ratio:.79;transition:opacity .15s;touch-action:none;transform-origin:50% 100%}
+#qing.riding .qing-puppet {filter:drop-shadow(1px 2px 1px #361e1461)}
+#qing.riding .qing-shadow {height:10%;width:63%;left:19%}
+#qing.riding .qing-puppet img.has-lamp {width:116%;max-width:none;filter:drop-shadow(0 1px 0 #ffe6aa) drop-shadow(2px 0 5px #fcc67f95)}
+#qing.riding .qing-bubble {width:max-content;max-width:211px;left:auto;right:105%;top:24%;padding:6px 10px;background:#fffcf0fb;box-shadow:0 2px 5px #261e1642;font:600 clamp(12px,.91vw,16px)/1.5 var(--serif);border-radius:10px 10px 2px 10px;opacity:0;translate:5px 0;transition:opacity .23s,translate .26s;white-space:nowrap}
+#qing.riding .qing-bubble b{display:none}
+#qing.riding:is(.speak-now,:hover,:focus-visible) .qing-bubble{opacity:1;translate:0 0}
+#qing.riding:is(:hover,:focus-visible) .qing-bubble b{display:block}
+#qing.riding.boarding .qing-puppet {animation:boarding .7s cubic-bezier(.23,.7,.23,1) both}
+#qing.riding.landed .qing-puppet {animation:landed .72s ease-out both}
+#qing.riding.boarding .qing-bubble {animation:dialogue 1.85s backwards}
+#qing.riding.landed .qing-bubble {transition-delay:.32s}
+@keyframes boarding{0%{scale:.8 .5;opacity:0}20%{opacity:1}45%{scale:.98 1.05;rotate:-7deg;translate:0 -8px}72%{scale:1.04 .93;rotate:2deg}100%{scale:1;rotate:0deg;translate:0 0}}
+@keyframes landed{0%{scale:1}18%{scale:1.07 .9}48%{scale:1;translate:0 -10px;rotate:7deg}78%{translate:0 0;rotate:-2deg;scale:1.05 .92}100%{scale:1;rotate:0deg}}
+@keyframes dialogue {0%,65%{opacity:0;translate:6px 1px}100%{opacity:1;translate:0 0}}
+.pilot-feet,.mast-rest,.spire-rest{pointer-events:none}
+.silk-wake,.skiff-lantern{pointer-events:none;opacity:0}
+[data-river] .skiff-lantern {opacity:1;transform-origin:10% 90%;transition:opacity .2s}
+[data-river] .night .skiff-lantern{filter:brightness(1.4) drop-shadow(0 0 8px #ffd06a)}
+[data-river] .silk-wake {transition:opacity .68s;opacity:0}
+[data-river] .silk-wake.moving {opacity:.9;transition:opacity .13s}
+[data-river] .fin-junk:has([data-leg=crossing]) .skiff-lantern {rotate:-8deg}
+[data-river] .fin-junk:has([data-leg=end]) .skiff-lantern {animation:lantern-tip 1.14s ease-out both}
+@keyframes lantern-tip {0%{rotate:-9deg}26%{rotate:5deg}53%{rotate:-2.4deg}79%{rotate:1deg}100%{rotate:0deg}}
+[data-river] .foam{animation:slow-water 4.6s ease-in-out alternate infinite}
+[data-river] .stage-intro .foam {animation-direction:alternate-reverse;animation-duration:3.85s}
+@keyframes slow-water{from{translate:-5px 0 0}to{translate:5px .7px 2px}}
+[data-river] .fin-junk .canvas-sail {transition:filter .65s;animation:fill-sail 4.3s ease-in-out infinite alternate}
+[data-river] .fin-junk .canvas-sail+.canvas-sail {animation-duration:3.8s;animation-direction:alternate-reverse}
+@keyframes fill-sail {0%,10%{rotate:y -4deg}90%,100%{rotate:y 5deg}}
+[data-river] .canvas-sail {transform-origin:100% 0}
+[data-river] .canvas-sail+.canvas-sail {transform-origin:0 0}
+[data-river] .fin-junk:has([data-leg=end]) .canvas-sail {animation:sails-ease 1.24s ease-out both}
+@keyframes sails-ease {0%{rotate:y 3deg}30%{rotate:y 18deg}60%{rotate:y 5deg}100%{rotate:y 9deg}}
+/* A moving pool is delayed relative to its light source. The transitions also
+   run in reverse if the reader immediately tows the boat back. */
+[data-river] .spread-bed :is(.autumn-moon,.daylight){transition:translate 1.2s cubic-bezier(.24,.55,.35,1),opacity .71s;translate:0 65px}
+[data-river] .spread-bed .daylight,[data-river] .spread-bed.night .autumn-moon{translate:0 0}
+[data-river] .spread-bed.night .daylight{translate:0 60px}
+[data-river] .longzhu .window-glow {clip-path:inset(100% 0 0 0);transition:clip-path .67s ease,opacity .53s}
+[data-river] .night .longzhu .window-glow {clip-path:inset(0);transition:clip-path .88s .11s ease,opacity .32s}
+[data-river] .night .village-kiln .window-glow {transition-delay:.48s}
+[data-river] .night .lamp-reflection {transition-delay:.39s}
+[data-river] .night .water-glint {animation:river-glint 1.1s cubic-bezier(.2,.72,.3,1) both,tide-lights 2.4s 1.1s ease-in-out infinite alternate}
+@keyframes river-glint {0%,37%{opacity:0;scale:.75 .55}100%{opacity:.88;scale:1}}
+[data-river] .night .eave-lamps {transition:filter .47s}
+@media(max-width:759px) and (orientation:portrait){
+ .paper-swallow .bird-body{width:29px}
+ #qing.riding{width:clamp(29px,7.5vw,42px)}
+ #qing.riding:before{content:"";position:absolute;inset:-4px 0 -4px -9px}
+ #qing.riding .qing-bubble{position:absolute;top:var(--river-hint-top,-53px);left:calc(50% + var(--river-hint-x,0px));right:auto;transform:translateX(-50%);border-radius:8px;font-size:13px;padding:6px 13px}
+ #qing.riding .qing-bubble:after{display:none}
+ #qing.riding:is(:hover,:focus-visible) .qing-bubble b{display:none}
+}
+@media(prefers-reduced-motion:reduce){.paper-swallow *,.paper-swallow,#qing.riding *,[data-river] *{animation:none!important;transition:none!important}}

@@ -7,16 +7,19 @@ const motion=matchMedia('(prefers-reduced-motion:reduce)'), H='assets/img/hall/'
 const el=(tag,cls,base)=>{const n=document.createElement(tag); if(cls)n.className=cls;if(base)base.append(n);return n;};
 // One editorial source: the readable HTML spread also supplies its 3-D page,
 // moving print, keyboard label and catalogue entry. No second chapter list.
+const previousChapters={history:'hall',decoding:'process',blessings:'motifs',composition:'studio'};
+const oldChapter=previousChapters[location.hash.slice(1)];
+if(typeof oldChapter==='string')history.replaceState(null,'','#'+oldChapter);
 const deckPages=[...book.querySelectorAll('#book-deck > .spread')];
 const scenes=deckPages.map(page=>{
  const d=page.dataset, text=sel=>page.querySelector(sel).textContent.trim(), portal=page.querySelector('.spread-portal');
  const sample=page.querySelector('.folio-figure[data-paper-window]')?.dataset;
  const media=new Map([...page.querySelectorAll('.folio-figure img[data-piece]')].map(img=>[img.dataset.piece,
   {key:img.dataset.piece,src:img.getAttribute('src'),alt:img.alt,study:img.dataset.paperStudy}]));
- return {gallery:d.gallery,louver:sample?.paperWindow,pullHint:sample?.pullHint,name:d.title,en:d.en,color:d.color,mark:d.mark,floor:d.floor,role:d.role,status:d.status,
-  note:d.prompt,lines:[...page.querySelectorAll('.folio-question span')].map(n=>n.textContent),items:JSON.parse(d.pieces),left:text('.left-copy'),right:text('.right-copy'),
-  sideTitle:page.querySelectorAll('.verse-heading')[1].textContent,figureTitle:text('.folio-figure figcaption b'),media,
-  print:[...page.querySelectorAll('.ink-block > *')].map(n=>n.textContent.trim()),
+ return {id:page.id,notes:[...page.querySelectorAll(".folio-terms li")].map(li=>[li.querySelector("b").textContent,li.querySelector("p").textContent]),gallery:d.gallery,louver:sample?.paperWindow,pullHint:sample?.pullHint,name:d.title,en:d.en,color:d.color,mark:d.mark,floor:d.floor,role:d.role,status:d.status,
+  note:d.prompt,lines:[...page.querySelectorAll('.folio-question span')].map(n=>n.textContent),items:JSON.parse(d.pieces),left:text('.left-copy'),right:text('figcaption span'),
+  sideTitle:d.title,figureTitle:text('.folio-figure figcaption b'),media,
+  summary:d.tocNote,
   go:portal?.dataset.entryLabel||portal?.firstChild.textContent.trim(),href:portal?.getAttribute('href')};
 });
 const two=n=>String(n).padStart(2,'0');
@@ -24,7 +27,7 @@ const stage=el('section','paper-theatre');stage.setAttribute('aria-label','可�
 stage.style.setProperty('--folio-h',paper.H+'px');
 // The desk is two flat washes below the original light and paper fibres. Only
 // the top wash's opacity changes as the hand moves; the book is never tinted.
-const coverTone='#a9bdb4', wash=el('div','stage-sky-fade',stage);wash.setAttribute('aria-hidden','true');
+const coverTone='#d9d2c1', wash=el('div','stage-sky-fade',stage);wash.setAttribute('aria-hidden','true');
 let ground='',tint='',weight=0,washTrack=null,restFrame=0;
 function mixTone(a,b,t){
  if(t<=0||a===b)return a;if(t>=1)return b;
@@ -57,6 +60,8 @@ function followDesk(a,b,progress){
  }
  const {seen,at}=washTrack;
  if(p===at)washes(seen,seen,0);
+ else if(p===1)washes(b,b,0);
+ else if(p===0)washes(a,a,0);
  else if(p<at)washes(seen,a,(at-p)/at);
  else washes(seen,b,(p-at)/(1-at));
 }
@@ -81,7 +86,7 @@ function marginAction(tag,cls,symbol,label){
  const control=el(tag,cls,actions);control.append(mark(symbol,'entry-icon'));
  return {control,text:pick('span','entry-label',control,label)};
 }
-const {control:read}=marginAction('button','read-chapter','book','阅读本页图注');
+const {control:read}=marginAction('button','read-chapter','book','展开阅读全文');
 read.type='button';read.setAttribute('aria-expanded','false');read.setAttribute('aria-controls','book');
 const {control:shortcut,text:entryLabel}=marginAction('a','chapter-portal','out','');shortcut.hidden=true;
 const dismiss=pick('button','dismiss-chapter',book,'收起图注 ×');dismiss.type='button';
@@ -91,7 +96,7 @@ function showRead(open,restore=false){
   const page=book.querySelector('.spread.shown');let sources=page?.querySelector('.folio-sources');
   // The original workshop plate has a figure caption but no citation list.
   // Surface that same caption in the flat reader, not on the printed model.
-  if(page&&!sources){sources=el('details','folio-sources');pick('summary','',sources,'本页图注');pick('p','',sources,page.querySelector('figcaption span').textContent);page.querySelector('.folio-margin-note').after(sources);}
+  if(page&&!sources){sources=el('details','folio-sources');pick('summary','',sources,'本页图注');pick('p','',sources,page.querySelector('figcaption span').textContent);page.querySelector('.folio-margin-note,.contents-transcript').after(sources);}
   if(sources)sources.open=true;
   book.scrollTop=0;if(read.closest('.margin-shelf'))stage.scrollIntoView({block:'start',behavior:'instant'});
   dismiss.focus({preventScroll:true});
@@ -103,7 +108,7 @@ read.onclick=()=>showRead(read.getAttribute('aria-expanded')!=='true',true);dism
 const tools=el('div','plate-tools',stage),tips=el('details','folio-help',tools),tipsKey=pick('summary','',tips,'操作指南');
 tools.setAttribute('role','group');tools.setAttribute('aria-label','阅读工具');
 const commands=el('dl','gesture-list',tips);
-for(const [key,how,mouse] of [['翻页','左右拖动书页，或点章节编号'],['转动','按住书外空白处拖动'],['缩放','滚动鼠标滚轮',true],['复位','双击书外空白处',true]]){
+for(const [key,how,mouse] of [['翻页','点拖机关互动，横拖留白翻页'],['转动','按住书外空白处拖动'],['缩放','滚动鼠标滚轮',true],['复位','双击书外空白处',true]]){
  const row=el('div',mouse?'mouse-gesture':'',commands);pick('dt','',row,key);pick('dd','',row,how);
 }
 const mast=main.querySelector('.book-mast'),mastHome=document.createComment('assistant on the closed desk');mast?.before(mastHome);
@@ -129,7 +134,7 @@ const mesh=typeof DOMMatrixReadOnly==='undefined'?null:window.PorcelainSheet?.(c
 const pocketQuery=matchMedia('(max-width:760px) and (orientation:portrait)');const pocket=()=>pocketQuery.matches;
 // Each end of the hinge has its own home framing and adjustable camera.
 // A zoom of 1 means that composition at the current viewport size.
-const jacketHome={pitch:29,yaw:10,zoom:1},readingHome={pitch:63,yaw:2,zoom:1},readingScale=.906;
+const jacketHome={pitch:29,yaw:10,zoom:1},readingHome={pitch:55,yaw:2,zoom:1},readingScale=.954;
 const jacketView={...jacketHome},readingView={...readingHome};
 let panels=[], progress=null, scale=1, active=0, opening=0, drag=null;
 function pick(tag,cls,parent,txt){const n=el(tag,cls,parent);n.textContent=txt;return n;}
@@ -141,22 +146,28 @@ let lensY=0,lensEye=1860,leafWindow=null,heldLeaf=null;
 let jacketScale=1,jacketShift=0,openScale=1,openShift=0,airScale=1,airShift=0,framing=0;
 // A temporary detail shot of the actual right leaf. Never change the reader's
 // yaw/pitch/zoom: on leaving the letter their exact previous view is restored.
+// The index is read nearly face-on. Blend back to the reader's viewing
+// angle as the page lifts, using the very same sample for a reversed turn.
+let indexMix=0,indexScale=1,indexShift=0;
 let detailMix=0, detailTravel=0, detailScale=1, detailY=0;
 function paperFocus(mix, travel=0){
  if(mix===detailMix&&travel===detailTravel)return;
  if(!detailMix&&mix&&camFrame){cancelAnimationFrame(camFrame);camFrame=0;aimYaw=readingView.yaw;aimPitch=readingView.pitch;aimZoom=readingView.zoom;}
  if(detailMix!==mix){stage.toggleAttribute('data-envelope-view',mix>0);stage.toggleAttribute('data-envelope-desk',mix>.93);
   if(mix)stage.style.setProperty('--detail-relief',Math.max(.025,1-mix).toFixed(4));else stage.style.removeProperty('--detail-relief');}
- detailMix=mix;detailTravel=travel;pose();
+ // The invitation close-up has its own completely flattened backing.
+ if(!detailMix&&mix&&!bowl){mesh?.end();curlView.hidden=true;}
+ detailMix=mix;detailTravel=travel;pose();if(!mix)restPaper();
 }
 function pose(){
  const closed=1-spreadOpen,arc=Math.sin(Math.PI*spreadOpen);
  const fit=openScale+(airScale-openScale)*framing,shift=openShift+(airShift-openShift)*framing;
  // Use the binding's eased progress for position, size and angles alike.
  // A hand can scrub the hinge backwards without a second camera animation.
- const k=(jacketScale*jacketView.zoom*closed+scale*fit*readingView.zoom*spreadOpen)*(1-.24*arc);
- const y=jacketShift*closed+scale*67*arc+shift*spreadOpen;
- const viewPitch=jacketView.pitch*closed+readingView.pitch*spreadOpen-7*arc,viewYaw=jacketView.yaw*closed+readingView.yaw*spreadOpen;
+ const plate=indexMix*(1-framing);
+ const k=(jacketScale*jacketView.zoom*closed+(scale*fit*(1-plate)+indexScale*plate)*readingView.zoom*spreadOpen)*(1-.24*arc);
+ const y=jacketShift*closed+scale*67*arc+(shift*(1-plate)+indexShift*plate)*spreadOpen;
+ const viewPitch=jacketView.pitch*closed+(readingView.pitch-36*plate)*spreadOpen-7*arc,viewYaw=jacketView.yaw*closed+readingView.yaw*(1-plate)*spreadOpen;
  let xform;
  if(detailMix&&window.PorcelainGalleryPrint){
   const env=window.PorcelainGalleryPrint.env, d=detailMix, mix=(a,b)=>a+(b-a)*d, k1=mix(k,detailScale);
@@ -207,6 +218,8 @@ function size(){
  const rail=cap.getBoundingClientRect();
  const lanes=getComputedStyle(stage).getPropertyValue('--side-notes').trim()==='1';
  const width=lanes?Math.max(250,r.width-2*(rail.right-r.left+14)):r.width-(portrait?16:Math.max(30,r.width*.06));
+ indexScale=Math.max(.12,Math.min(width/995,(bottom-top)/675));
+ indexShift=(bottom+top)/2-rigY-indexScale*26+(portrait?Math.min(58,r.height*.064):0);
  const halfX=(paper.W+5)*Math.cos(a)+(half+5)*Math.sin(a),halfY=(half+5)*Math.cos(a)+(paper.W+5)*Math.sin(a);
  const widthFit=width/(2*halfX+width*(halfY*sn+28*c)/eye);
  const bound=(y,z,line)=>y*c-z*sn+(line-origin*r.height)*(y*sn+z*c)/eye;
@@ -243,7 +256,7 @@ function piece(panel,[key,x,y,w,h,z],side,bundle,scene){const mount=el('div','ca
 const roots=el('div','theatre-pages',world);
 // Two bounded shadow receivers share the leaf's compositing pass. Their cached
 // gradients move with transforms: the stationary text never repaints for a shadow.
-const shadowSkins=['left','right'].map(side=>el('i','sweep-veil',el('div','sweep-bank '+side,curlWorld)));
+const shadowSkins=['left','right'].map(side=>el('i','sweep-veil',el('div','sweep-bank '+side,world)));
 const turning=el('div','turn-strips',curlWorld);curlView.hidden=turning.hidden=true;
 // The front board carries its own pastedown. Only leaves already turned can sit on it.
 const tilt=3.2;
@@ -259,9 +272,21 @@ function siteShade(v,reach=0){
 function boundBowl(first){
  const gpu=!!(bowl&&first&&spreadOpen>0&&!motion.matches&&mesh?.beginBound(caseAngle,tilt,paperGrowth));
  if(!gpu)mesh?.endBound();curlView.hidden=!gpu;turning.hidden=true;
- bowl?.binding(spreadOpen,paperGrowth,first,gpu);siteShade(first?spreadOpen:0);
+ bowl?.binding(spreadOpen,paperGrowth,first,gpu);siteShade(bowl&&first?spreadOpen:0);
 }
-mesh?.onStockChange(()=>{if(progress===null&&active===0)boundBowl(true);});
+// Leave the two already painted banks under the live controls after landing.
+// Rebuilding the entire HTML backing here made the first interaction stall.
+function restPaper(){
+ if(!mesh||bowl||progress!==null||coverMode!=='open'||detailMix||bundles[0].lastAmount<.999)return;
+ const raised=scenes[active].gallery&&panels[0].hasAttribute('data-gallery-raised');
+ const cached=mesh.base(scenes,active,active,active*leafGauge,fullDepth,tilt,false,false,raised);
+ curlView.hidden=!cached;
+}
+mesh?.onStockChange(()=>{
+ if(bowl){if(progress===null&&active===0)boundBowl(true);}
+ else restPaper();
+});
+new MutationObserver(restPaper).observe(roots,{subtree:true,attributes:true,attributeFilter:['data-gallery-raised']});
 let spreadOpen=location.hash&&[...document.querySelectorAll('.spread')].some(n=>'#'+n.id===location.hash)?1:0;
 let coverMode=spreadOpen?'open':'closed',coverFrame=0;
 // Keep the back below the printed leaves in paint order too. Some renderers
@@ -282,6 +307,7 @@ function caseBoard(bank,front){
  shadowLining=el('div','cover-pastedown',lining);paper.setPrint(shadowLining,'',scenes[0],0,false);
  // A tipped-on paper label sits just proud of the woven cover, not in its ink.
  const ticket=el('div','binding-ticket',face);
+ window.PorcelainFolio.clasp(face);
  for(const char of '青花有章')pick('span','',ticket,char);
 }
 caseBoard(leftBank,true);caseBoard(rightBank,false);
@@ -355,17 +381,24 @@ function fitCase(angle,depth){
  cast.style.opacity=fixed((.27+.055*(1-spreadOpen)-.16*Math.min(1,Math.max(h0,h1)/140))*(1-.87*landed));
 }
 let readLeaves=0,lastDepth=-1,paperGrowth=spreadOpen,caseAngle=tilt+(180-2*tilt)*(1-spreadOpen);
-function stackPose(leaves=readLeaves){
+function relief(index,left){
+ if(left)return scenes[index].gallery?1:paper.insertRelief;
+ return scenes[index].id==='intro'?paper.siteRelief:scenes[index].gallery?paper.envelopeRelief:paper.insertRelief;
+}
+function stackPose(leaves=readLeaves,from=active,to=active,turn=0){
  readLeaves=leaves;
  // When closing a later chapter the read leaves settle back into the book under the lid.
  const depth=Math.round(4*leafGauge*readLeaves*smooth(spreadOpen/.18))/4;
  if(depth!==lastDepth){lastDepth=depth;leftBank.style.setProperty('--stack-depth',depth+'px');rightBank.style.setProperty('--stack-depth',(fullDepth-depth)+'px');readStack.hidden=depth===0;}
- if(depth>0)leftProfile(paperGrowth,depth);
- rightProfile(paperGrowth*(paper.siteRelief+(1-paper.siteRelief)*clamp01(leaves)),fullDepth-depth);fitCase(caseAngle,depth);
+ // Match the signature edge to the same stock relief as the top surface.
+ // Interpolate only between the two relevant profiles during a long jump.
+ const blend=left=>paperGrowth*((1-turn)*relief(from,left)+turn*relief(to,left));
+ if(depth>0)leftProfile(blend(true),depth);
+ rightProfile(blend(false),fullDepth-depth);fitCase(caseAngle,depth);
 }
-const coverInfo=el('div','cover-intro',stage);pick('small','',coverInfo,'纹样立体书　/　卷首');pick('h1','',coverInfo,'青花有章');pick('span','',coverInfo,'看懂一枝纹，做出一件瓷。');
-const coverHint=pick('small','open-hint',coverInfo,'轻点封面，或按住封面向左翻开。');coverHint.id='folio-open-hint';
-const opener=pick('button','open-volume',stage,'翻开立体书　→');opener.type='button';opener.setAttribute('aria-describedby',coverHint.id);
+const coverInfo=el('div','cover-intro',stage);pick('small','',coverInfo,'纹样立体书　/　卷首');pick('h1','',coverInfo,'青花有章');pick('span','',coverInfo,'一卷瓷都，七章青花。');
+const coverHint=pick('small','open-hint',coverInfo,'点瓷瓶书扣，或向左翻开目录。');coverHint.id='folio-open-hint';
+const opener=pick('button','open-volume',stage,'翻开目录　→');opener.type='button';opener.setAttribute('aria-describedby',coverHint.id);
 sizing.observe(coverInfo);sizing.observe(opener);
 function bindingPose(){
  caseAngle=tilt+(180-tilt*2)*(1-spreadOpen);
@@ -377,7 +410,11 @@ function restView(){return coverMode==='closed'?jacketView:coverMode==='open'?re
 function coverState(state){
  coverMode=state;const view=restView(),closed=state==='closed',blocked=state!=='open';
  if(view)restDesk(closed?coverTone:scenes[active].color);
- parkCamera(view);document.documentElement.dataset.binding=state;opener.inert=!closed;
+ if(!bowl&&state!=='open'){mesh?.end();curlView.hidden=true;}
+ else if(state==='open')restPaper();
+ window.PorcelainFolio.holdInserts(blocked);
+ parkCamera(view);document.documentElement.dataset.binding=state;
+ if(state==='open'&&active>0)window.PorcelainFolio.visit(active-1);opener.inert=!closed;
  if(mast&&!blocked&&mast.parentNode!==tools)tools.append(mast);
  if(blocked){tips.open=false;if(mast?.parentNode===tools)mastHome.after(mast);}
  tools.inert=blocked;navRail.inert=blocked;roots.inert=blocked;cap.inert=blocked;colophon.inert=blocked;fieldNote.inert=blocked;stageArea.tabIndex=view?0:-1;
@@ -387,10 +424,19 @@ function coverState(state){
 let bindT=spreadOpen;
 function paintBinding(t){
  bindT=clamp01(t);followDesk(coverTone,scenes[active].color,bindT);const u=bindT*(1.20-.20*bindT);
- // Keep the sleeve responsive even in the first few pixels of a manual pull.
- // Camera, cover, glued feet and collar all sample the same hinge angle.
- spreadOpen=active===0?.30*bindT+.70*smooth(bindT):u*u*u*(10-15*u+6*u*u);
- bindingPose();const rise=smooth((bindT-.63)/.37);unfold(0,rise);unfold(1,smooth((bindT-.60)/.40));
+ // The leaves pull the platform up on their shared bisector. Finish the
+ // lid travel before the tall cross-folds and the moving carriages unlock.
+ const gallery=scenes[active].gallery;
+ spreadOpen=gallery?u*u*u*(10-15*u+6*u*u):smooth(clamp01(bindT/.72));
+ const seated=!bowl&&!gallery&&spreadOpen===1;
+ if(!seated&&stage.hasAttribute('data-bed'))mesh?.end();
+ bindingPose();
+ const rise=bindT===1?1:clamp01(gallery?(bindT-.52)/.48:(bindT-.56)/.44);
+ unfold(0,rise);unfold(1,rise);
+ // Once the boards meet the table only the paper cutouts are still rising.
+ if(seated&&mesh?.base(scenes,active,active,active*leafGauge,fullDepth,tilt,false,rise<=window.PorcelainSpreads.printAt)){
+  curlView.hidden=false;
+ }
 }
 function animateBinding(open,goHome=false){
  cancelAnimationFrame(coverFrame);cancelAnimationFrame(opening);
@@ -407,40 +453,85 @@ function animateBinding(open,goHome=false){
   if(p<1){coverFrame=requestAnimationFrame(tick);return;}
   coverFrame=0;coverState(open?'open':'closed');
   if(!open&&goHome){window.inkReader?.show(0);opener.focus({preventScroll:true});}
-  else if(open&&keyboardOpen)read.focus({preventScroll:true});
+  else if(open&&keyboardOpen)(stage.querySelector('.contents-page a')||read).focus({preventScroll:true});
  };
  tick(start);
 }
-function openVolume(fromHistory=false){if(coverMode==='open'||coverMode==='opening')return;clearGesture();if(!fromHistory&&!location.hash)history.pushState(null,'','#intro');animateBinding(true,true);}
-function closeVolume(fromHistory=false){if(!fromHistory&&location.hash)history.pushState(null,'',location.href.split('#')[0]);if(coverMode==='closed'||coverMode==='closing')return;clearGesture();window.inkReader?.stop();showRead(false);animateBinding(false,true);}
+function openVolume(fromHistory=false){if(coverMode==='open'||coverMode==='opening')return;clearGesture();if(!fromHistory&&!location.hash)history.pushState(null,'','#contents');animateBinding(true,true);}
+function closeVolume(fromHistory=false){if(scenes[active].id==='intro'&&stage.classList.contains('river-night'))bundles[0]?.insert?.endVisit?.();if(!fromHistory&&location.hash)history.pushState(null,'',location.href.split('#')[0]);if(coverMode==='closed'||coverMode==='closing')return;clearGesture();window.inkReader?.stop();showRead(false);animateBinding(false,true);}
 opener.onclick=()=>openVolume();
 const homeButton=navRail.querySelector('.return-cover');homeButton.hidden=false;homeButton.addEventListener('click',()=>closeVolume());
 const curl=paper.curl(turning,mesh);
 const bundles=[[],[]],panelCache=[new Map(),new Map()];
-function makePanel(k,i){if(pair[k]===i)return;if(bundles[k].insert){bundles[k].insert.detach();bundles[k].lastAmount=undefined;}pair[k]=i;const cached=panelCache[k].get(i);if(cached){panels[k].replaceWith(cached.panel);panels[k]=cached.panel;bundles[k]=cached.bundle;return;}const s=scenes[i];const p=el('div','floor-panel '+(k?'right':'left'));if(panels[k])panels[k].replaceWith(p);else roots.append(p);panels[k]=p;bundles[k]=[];
-// The first left-hand print is glued to the board, not another curved sheet.
- if(k===0&&i===0)p.classList.add('on-pastedown');else paper.skin(p,k,s,i);
- if(k&&i===0){p.classList.add('cnl-leaf');bowlReceiver=p;p.style.setProperty('--cnl-shadow',String(Math.max(0,lastSiteShade)));}
-if(s.gallery && window.PorcelainInvitation){
-  bundles[k].insert=window.PorcelainInvitation.mount(p,k,paper);
- }else for(const item of s.items)if((item[1]<0?0:1)===k){
-  if(k&&item[0]===s.louver&&window.PorcelainLouver)bundles[k].louver=window.PorcelainLouver.mount(p,paper);
-  else piece(p,item,k,bundles[k],s);
- }panelCache[k].set(i,{panel:p,bundle:bundles[k]});}
+// Construct each leaf once, off stage. Warming a leaf does not visit the
+// chapter, start any movement, or detach the reader's current inserts.
+function preparePanel(k,i){
+ const cache=panelCache[k];if(cache.has(i))return cache.get(i);
+ const s=scenes[i],p=el('div','floor-panel '+(k?'right':'left')),bundle=[];
+ if(!k&&!i)p.classList.add('on-pastedown');else paper.skin(p,k,s,i);
+ if(k&&s.id==='intro')p.classList.add('cnl-leaf');
+ if(s.id==='contents')bundle.insert=window.PorcelainContents.mount(p,k);
+ else if(s.gallery&&window.PorcelainInvitation)bundle.insert=window.PorcelainInvitation.mount(p,k,paper);
+ else if(window.PorcelainSpreads)bundle.insert=window.PorcelainSpreads.mount(p,s,i,paper,k);
+ else for(const item of s.items)if((item[1]<0?0:1)===k){
+  if(k&&item[0]===s.louver&&window.PorcelainLouver)bundle.louver=window.PorcelainLouver.mount(p,paper);
+  else piece(p,item,k,bundle,s);
+ }
+ const entry={panel:p,bundle};cache.set(i,entry);return entry;
+}
+function makePanel(k,i){
+ if(pair[k]===i)return;
+ const {panel,bundle}=preparePanel(k,i);
+ bundles[k].insert?.detach();bundles[k].lastAmount=undefined;
+ if(panels[k])panels[k].replaceWith(panel);else roots.append(panel);
+ panels[k]=panel;bundles[k]=bundle;pair[k]=i;
+ if(k&&scenes[i].id==='intro'){
+  bowlReceiver=panel;panel.style.setProperty('--cnl-shadow',String(Math.max(0,lastSiteShade)));
+ }
+}
+// One panel per idle slice. A new destination supersedes the old queue, so
+// a fast reversal cannot build unrelated artwork while a sheet is in flight.
+let warmJob=0;
+function warmLeaves(i,targets){
+ const job=++warmJob,queue=[];
+ for(const n of new Set(targets))if(scenes[n]&&n!==i){
+  for(const k of n>i?[1,0]:[0,1])if(!panelCache[k].has(n))queue.push([k,n]);
+ }
+ const next=()=>{
+  if(!queue.length)return;
+  const run=()=>{
+   if(job!==warmJob||active!==i||progress!==null)return;
+   preparePanel(...queue.shift());next();
+  };
+  if(window.requestIdleCallback)requestIdleCallback(run,{timeout:450});else setTimeout(run,48);
+ };
+ next();
+}
+// From the contents the reader can jump past both warmed neighbours.
+function anticipate(e){
+ const link=e.target.closest('a[data-turn]');if(!link||progress!==null||coverMode!=='open')return;
+ const i=active,to=Number(link.dataset.turn);if(!scenes[to]||to===i)return;
+ if(e.relatedTarget instanceof Node&&link.contains(e.relatedTarget))return;
+ mesh?.primeTurn(scenes,i,to);warmLeaves(i,[to,i+1,i-1]);
+}
+for(const event of ['pointerover','focusin']){
+ roots.addEventListener(event,anticipate);navRail.addEventListener(event,anticipate);
+}
 function syncStudyKey(open,id){studyKey.hidden=false;studyKey.textContent=open?'收拢纹带 ←':'展开纹带 →';studyKey.setAttribute('aria-expanded',String(open));studyKey.setAttribute('aria-controls',id);}
 studyKey.addEventListener('click',()=>{if(progress===null&&coverMode==='open')scenes[active].control?.toggle();});
 function caption(i){
- if(titleIndex===i)return;titleIndex=i;const s=scenes[i];document.documentElement.toggleAttribute('data-gallery-spread',Boolean(s.gallery));
- ordinal.textContent=`第${'一二三四五六七八'[i]}章`;chapterName.textContent=s.role.replace(/　/g,' ');
- heading.replaceChildren(...(s.lines.length?s.lines:[s.note]).map(line=>pick('span','',null,line)));leftCopy.textContent=(s.louver&&window.PorcelainLouver&&s.pullHint)||s.left;plateNo.textContent=two(i+1);credit.textContent=s.figureTitle;tips.open=false;
+ if(titleIndex===i)return;titleIndex=i;const s=scenes[i];stage.dataset.chapter=s.id;document.documentElement.toggleAttribute('data-gallery-spread',Boolean(s.gallery));
+ ordinal.textContent=i?`第${'一二三四五六七'[i-1]}章`:'卷首';chapterName.textContent=s.role.replace(/　/g,' ');
+ heading.replaceChildren(...(s.lines.length?s.lines:[s.note]).map(line=>pick('span','',null,line)));leftCopy.textContent=(s.louver&&window.PorcelainLouver&&s.pullHint)||s.left;plateLabel.hidden=!i;plateNo.textContent=i?two(i):'';credit.textContent=s.figureTitle;tips.open=false;
  if(s.control)syncStudyKey(s.control.open,s.control.id);else{studyKey.hidden=true;studyKey.removeAttribute('aria-controls');}
- fieldKicker.textContent='页边笔记　/　'+two(i+1);fieldTitle.textContent=s.sideTitle;fieldText.textContent=s.right;
- shortcut.hidden=!s.href;
- if(s.href){entryLabel.textContent=s.go;shortcut.setAttribute('href',s.href);shortcut.title=s.status?s.status+' · '+s.go:s.go;}
+ fieldKicker.textContent='页边笔记　/　'+two(i);fieldTitle.textContent=s.sideTitle;fieldText.textContent=s.right;
+ // The last spread uses the existing cover control in the navigation rail.
+ shortcut.hidden=!s.href||s.href==='#';
+ if(!shortcut.hidden){entryLabel.textContent=s.go;shortcut.setAttribute('href',s.href);shortcut.title=s.status?s.status+' · '+s.go:s.go;}
  else{shortcut.removeAttribute('href');entryLabel.textContent='';shortcut.removeAttribute('title');}
- if(coverMode==='open')stageArea.setAttribute('aria-label','青花立体书：'+s.name+'。'+s.note);
+ if(coverMode==='open')stageArea.setAttribute('aria-label','青花立体书：'+s.name+'。'+s.note+(window.PorcelainTheatres.guide[s.id]?.[1]||''));
 }
-function unfold(p,a){const base=bundles[p];if(base.lastAmount===a)return;base.lastAmount=a;base.louver?.fold(a);base.insert?.fold(a);for(const f of base){const t=smooth((a-f.delay)/(1-f.delay));f.el.style.setProperty('--rise',((pocket()?87:77)*t).toFixed(2)+'deg');const alpha=smooth((t-.035)/.34);f.el.style.opacity=alpha.toFixed(3);f.shadow.style.opacity=(.28*alpha).toFixed(3);f.el.parentElement.style.visibility=alpha<.002?'hidden':'visible';}}
+function unfold(p,a){const base=bundles[p];if(base.lastAmount===a)return;base.lastAmount=a;base.louver?.fold(a);base.insert?.fold(a,(caseAngle+tilt)/2,progress!==null);for(const f of base){const t=smooth((a-f.delay)/(1-f.delay));f.el.style.setProperty('--rise',((pocket()?87:77)*t).toFixed(2)+'deg');const alpha=smooth((t-.035)/.34);f.el.style.opacity=alpha.toFixed(3);f.shadow.style.opacity=(.28*alpha).toFixed(3);f.el.parentElement.style.visibility=alpha<.002?'hidden':'visible';}}
 // Project the flying sheet's span onto the two printed banks. A lifted sheet
 // has a wide penumbra; at contact its shadow draws back against the paper.
 function castShadow({lt,lb,rt,rb,peak},air){
@@ -457,25 +548,67 @@ function castShadow({lt,lb,rt,rb,peak},air){
 function ready(i,initial=false){
  // Only a committed departure primes a fresh visit. A curled bank may have
  // already been detached or reattached several times while scrubbing.
- if(active!==i)panelCache[0].get(active)?.bundle.insert?.endVisit?.();
- const arriving=initial&&coverMode==='open'&&!motion.matches&&!scenes[i].gallery;
- actions.inert=false;restDesk(mixTone(coverTone,scenes[i].color,smooth(bindT)),initial);progress=null;active=i;frameTurn(0);mesh?.end();
- if(mesh){const warmInk=()=>{if(active===i)mesh.warm(scenes,i)};if(i<=1)warmInk();else if('requestIdleCallback' in window)requestIdleCallback(warmInk,{timeout:400});else setTimeout(warmInk,80);}
- stackPose(i);foldBias=.78;cancelAnimationFrame(opening);curlView.hidden=turning.hidden=true;for(let k=0;k<2;k++){makePanel(k,i);unfold(k,1);}roots.inert=coverMode!=='open';boundBowl(i===0);caption(i);stage.removeAttribute('data-phase');if(coverMode!=='open'){unfold(0,0);unfold(1,0);}if(arriving){const start=performance.now();const enter=now=>{if(progress!==null)return;const t=clamp01((now-start)/850);unfold(0,.35+.65*t);unfold(1,.35+.65*t);if(t<1)opening=requestAnimationFrame(enter)};opening=requestAnimationFrame(enter);}}
-function draw(from,to,p){if(progress===null){actions.inert=true;tips.open=false;}followDesk(scenes[from].color,scenes[to].color,p);cancelAnimationFrame(opening);progress=p;roots.inert=true;const fw=to>from,shared=!!bowl&&(from===0||to===0);
- // Only loose illustrations need their own fold/rise interval. The landmark
- // has no separate pre-fold, post-landing motion, or pause on its own spread.
- const liftAt=scenes[from].gallery ? .25 : shared ? (from===0 ? 0 : .08) : scenes[from].louver ? .21 : .065,
-       landAt=scenes[to].gallery ? .75 : shared ? (to===0 ? 1 : .92) : scenes[to].louver ? .79 : .92;
+ if(active!==i)for(const bank of panelCache)bank.get(active)?.bundle.insert?.endVisit?.();
+ const arriving=initial&&i>0&&coverMode==='open'&&!motion.matches&&!scenes[i].gallery;
+ actions.inert=false;restDesk(mixTone(coverTone,scenes[i].color,smooth(bindT)),initial);progress=null;active=i;indexMix=+(i===0);heldLeaf=null;framing=0;pose();mesh?.end(!bowl&&coverMode==='open');
+ if(mesh){
+  const warmInk=()=>{if(active===i&&progress===null)mesh.warm(scenes,i);};
+  if(initial)warmInk();else if('requestIdleCallback' in window)requestIdleCallback(warmInk,{timeout:400});else setTimeout(warmInk,80);
+ }
+ warmLeaves(i,[i+1,i-1]);
+ stackPose(i);foldBias=.78;cancelAnimationFrame(opening);curlView.hidden=turning.hidden=true;
+ for(let k=0;k<2;k++){makePanel(k,i);unfold(k,arriving?0:1);}
+ roots.inert=coverMode!=='open';boundBowl(i===0);caption(i);
+ if(coverMode==='open'&&i>0)window.PorcelainFolio.visit(i-1);
+ stage.removeAttribute('data-phase');
+ window.PorcelainFolio.holdInserts(coverMode!=='open');
+ if(!i)window.PorcelainContents.refresh();
+ if(coverMode!=='open'){unfold(0,0);unfold(1,0);}
+ else if(arriving){
+  const start=performance.now();const enter=now=>{
+   if(progress!==null||coverMode!=='open')return;
+   const t=clamp01((now-start)/850);unfold(0,t);unfold(1,t);
+   if(t<1)opening=requestAnimationFrame(enter);else{restPaper();stage.dispatchEvent(new Event('paper-settled'));}
+  };opening=requestAnimationFrame(enter);
+ }else restPaper();
+}
+function draw(from,to,p){
+ if(progress===null){
+  window.PorcelainFolio.holdInserts(true);
+  actions.inert=true;roots.inert=true;tips.open=false;
+  cancelAnimationFrame(opening);mesh?.primeTurn(scenes,from,to);
+ }
+ progress=p;const fw=to>from,shared=!!bowl&&(from===0||to===0);
+ // The invitation needs a little more clearance than the other pop-ups.
+ // A legacy binding-mounted landmark, if loaded, follows the flying sheet.
+ const liftAt=scenes[from].gallery ? .25 : shared ? (from===0 ? 0 : .08) :  .23,
+       landAt=scenes[to].gallery ? .75 : shared ? (to===0 ? 1 : .92) :  .77;
  const v=clamp01((p-liftAt)/(landAt-liftAt)),t=.74*v+.26*smooth(v);
- // Under the first flying leaf there is still bare cover. Build the first
- // read edge as it lands; in reverse, remove it as that same leaf lifts.
- if(!shared||p<=liftAt||p>=landAt)frameTurn(shared?0:smooth(Math.min(1,Math.sin(Math.PI*t)/.79)));
+ // The desk changes with the moving sheet only. Its colour is constant while
+ // the cuts fold and rise, so neither end needs a full-screen crossfade.
+ followDesk(scenes[from].color,scenes[to].color,t);
+ const mix=from===0?1-smooth(t):to===0?smooth(t):0;
+ const changed=indexMix!==mix;indexMix=mix;
+ if(!shared||p<=liftAt||p>=landAt){
+  const retreat=Math.sin(Math.PI*t),frame=shared?0:retreat*retreat;
+  if(framing!==frame||changed){heldLeaf=null;framing=frame;pose();}
+ }else if(changed)pose();
  let captionPage=p<.51?from:to;
- const transfer=from===0?smooth((p-landAt)/(1-landAt)):to===0?smooth(p/liftAt):t;
- stackPose(from+(to-from)*transfer);
- if(p<=liftAt||p>=landAt){const starting=p<=liftAt,id=starting?from:to;const phase=starting?'fold':'rise';if(stage.dataset.phase!==phase){stage.dataset.phase=phase;curlView.hidden=turning.hidden=true;}const amount=id===0?1:starting?1-p/liftAt:(p-landAt)/(1-landAt);for(let k=0;k<2;k++){makePanel(k,id);unfold(k,amount);}boundBowl(id===0);}
- else{if(stage.dataset.phase!=='turn'){stage.dataset.phase='turn';mesh?.endBound();curlView.hidden=turning.hidden=false;}makePanel(0,fw?from:to);makePanel(1,fw?to:from);for(let k=0;k<2;k++)unfold(k,0);
+ const transfer=shared?(from===0?smooth((p-landAt)/(1-landAt)):smooth(p/liftAt)):t;
+ const leaves=from+(to-from)*transfer;
+ const base=(l,r,flying,pressed)=>!bowl&&mesh?.base(scenes,l,r,leaves*leafGauge,fullDepth,tilt,flying,pressed);
+ if(p<=liftAt||p>=landAt){
+  const starting=p<=liftAt,id=starting?from:to,phase=starting?'fold':'rise';
+  if(stage.dataset.phase!==phase){stage.dataset.phase=phase;turning.hidden=true;}
+  const amount=shared&&id===0?1:starting?1-p/liftAt:(p-landAt)/(1-landAt);
+  for(let k=0;k<2;k++){makePanel(k,id);unfold(k,amount);}
+  if(base(id,id,false,scenes[id].gallery?amount===0:amount<=window.PorcelainSpreads.turnPrintAt))curlView.hidden=false;
+  else{stackPose(leaves,from,to,transfer);boundBowl(id===0);}
+ }else{
+  if(stage.dataset.phase!=='turn'){stage.dataset.phase='turn';mesh?.endBound();curlView.hidden=turning.hidden=false;}
+  const l=fw?from:to,r=fw?to:from;
+  makePanel(0,l);makePanel(1,r);for(let k=0;k<2;k++)unfold(k,0);
+  base(l,r,true,true);
  // The first model and the flying leaf use the same glue sample and the same
  // depth buffer (or the same CSS 3D space). Other spreads draw only the leaf.
  const sweep=Math.sin(Math.PI*t);
@@ -484,7 +617,8 @@ function draw(from,to,p){if(progress===null){actions.inert=true;tips.open=false;
   // Keep the landmark's label with the visible fold, in either direction.
   captionPage=sheet.crease<.80?0:(fw?to:from);
  }else{bowl?.hide();siteShade(0);}
- castShadow(sheet,sweep);}
+ if(!stage.hasAttribute('data-bed')){stackPose(leaves,from,to,transfer);castShadow(sheet,sweep);}
+ }
  caption(captionPage);}
 
 // Pointer events only update targets. One paint per animation frame, even on
@@ -494,7 +628,7 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 let aimYaw,aimPitch,aimZoom,camFrame=0,camTime=0,returning=false;
 function aim(y,p,z=aimZoom,home=false){
  const view=restView();if(!view)return;
- const ny=clamp(y,-30,30),np=clamp(p,view===jacketView?0:30,75),nz=clamp(z,minZoom,maxZoom);
+ const ny=clamp(y,-42,42),np=clamp(p,view===jacketView?0:30,75),nz=clamp(z,minZoom,maxZoom);
  if(ny===aimYaw&&np===aimPitch&&nz===aimZoom)return;
  aimYaw=ny;aimPitch=np;aimZoom=nz;returning=home;
  if(!camFrame){camTime=performance.now();camFrame=requestAnimationFrame(cameraTick);}
@@ -587,7 +721,7 @@ function track(d,dx,dy){
  if(!pageFrame)pageFrame=requestAnimationFrame(paintDrag);
 }
 stageArea.addEventListener('pointerdown',e=>{
- if(detailMix||!e.isPrimary||e.button!==0||drag||e.target.closest('button'))return;
+ if(detailMix||!e.isPrimary||e.button!==0||drag||e.target.closest('button,[data-paper-control]'))return;
  const surface=paperAt(e.target),moving=active===0&&surface&&(coverMode==='opening'||coverMode==='closing')&&!motion.matches;
  if(!restView()&&!moving)return;
  ignoreDragClick=false;const mode=moving?'hinge':!surface?'orbit':coverMode==='closed'?'unseal':'page';
@@ -648,5 +782,4 @@ window.addEventListener('blur',()=>endDrag({},true));document.addEventListener('
 stageArea.addEventListener('dragstart',e=>e.preventDefault());
 
 const ix=Math.max(0,[...document.querySelectorAll('#book-deck>.spread')].findIndex(n=>'#'+n.id===location.hash));window.inkStage.ready(ix,true);coverState(coverMode);size();bindingPose();
-// The next spread's few small SVGs are cached by the browser on demand.
 })();

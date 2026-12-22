@@ -1,5 +1,5 @@
-/* Two keepsakes on the centenary spread. All geometry uses leaf coordinates:
-   the landscape is a linked parallel fold, the letter slides in its own pocket. */
+/* One centenary theatre. The photograph and medal drive the same ribbon;
+   the letter can still be removed independently from its gusseted pocket. */
 (() => {
   'use strict';
   const art=window.PorcelainGalleryPrint, dialog=document.getElementById('gallery-invitation');
@@ -102,7 +102,12 @@
       const board=name==='sky',hinge=el('div',board?'gallery-hinge gallery-backboard':'gallery-hinge',board?heelB:root);
       hinge.style.top=board?'100%':offset+'px';hinge.style.height=h+'px';(board?heelA:hinge).style.setProperty('--edge',z+'px');
       if(board){inkBoth(hinge,'board');pack.rim(hinge);}
-      else {for(const side of ['left','right'])el('i','gallery-cut-rail '+side,hinge);const cut=print(hinge,name,'gallery-cut');if(name==='town'){const image=el('img','gallery-hotel',cut);image.alt='';image.draggable=false;image.width=250;image.height=160;image.src=art.hotel;}}
+      else {for(const side of ['left','right'])el('i','gallery-cut-rail '+side,hinge);const cut=print(hinge,name,'gallery-cut');if(name==='arch'){
+        // These two printed wings move with the existing Z-fold. Nothing is
+        // mounted on the free edge or in the path of the letter.
+        const {photo,group}=window.FolioArt;
+        window.PorcelainFolio.stock(cut,0,0,362,139,photo('plumPearl',0,3,71,135)+group('translate(359 0) scale(-1 1)',photo('rust',0,23,78,116)),'gallery-courtyard');
+      }if(name==='town'){const image=el('img','gallery-hotel',cut);image.alt='';image.draggable=false;image.width=250;image.height=160;image.src=art.hotel;}}
       return {hinge,board,offset,z,angle,lag};});
     // Each adjacent pair has a two-leaf folded tie on both sides. A fixed-length
     // paper arm folds inward at its knee instead of stretching like an elastic.
@@ -110,8 +115,10 @@
       arms:[0,1].map(j=>el('i','gallery-tie fold-'+j,root))})));
     function link(n,a,b,len){const u=b.map((v,k)=>(v-a[k])/len),d=Math.hypot(u[1],u[2])||1;
       n.style.height=len+'px';n.style.transform=`matrix3d(1,0,0,0,${u.join(',')},0,0,${-u[2]/d},${u[1]/d},0,${a[0]-4},${a[1]},${a[2]},1)`;}
-    const anim=tween();let page=0,manual=0,goal=0,last=-1,held=false;
-    function paint(){const t=clamp(manual*page);
+    const anim=window.PorcelainFolio.tween(v=>{manual=v;paint();}),medal=panel.querySelector('.medal-key');
+    let page=0,manual=0,goal=0,last=-1,held=false,halfAngle=3.2;
+    function paint(){const t=clamp(manual*page);window.PorcelainSpreads.spreadRibbon(t,page,halfAngle);
+      if(medal.disabled!==(page<.999))medal.disabled=page<.999;
       if(t!==last){last=t;const drive=102*t;const points=layers.map(({hinge,board,offset,z,angle,lag})=>{
         const progress=board?t:smooth(clamp((drive/102-lag)/(1-lag))),a=angle*progress;let reach=21;
         if(board){
@@ -125,16 +132,19 @@
         ties.forEach((pair,i)=>{const [y,z]=points[i],[v,w]=points[i+1],dist=Math.hypot(v-y,w-z);for(const {x,sign,length,arms} of pair){
           const knee=[x+sign*Math.sqrt(Math.max(0,length*length-dist*dist/4)),(y+v)/2,(z+w)/2];link(arms[0],[x,y,z],knee,length);link(arms[1],knee,[x,v,w],length);}});
         root.style.setProperty('--gs-shade',(.07+.22*t).toFixed(3));root.dataset.pose=t<.002?'shut':t>.998?'open':'folding';}
-      const raised=held?manual>.5:!!goal,expanded=String(raised);if(root.getAttribute('aria-expanded')!==expanded){panel.toggleAttribute('data-gallery-raised',raised);root.setAttribute('aria-label','山河入瓷，江西大旅社实景照片卡，'+art.dragLabel(raised));root.setAttribute('aria-expanded',expanded);}
+      const raised=held?manual>.5:!!goal,expanded=String(raised);if(root.getAttribute('aria-expanded')!==expanded){medal.setAttribute('aria-expanded',expanded);panel.toggleAttribute('data-gallery-raised',raised);root.setAttribute('aria-label','山河入瓷，江西大旅社实景照片卡，'+art.dragLabel(raised));root.setAttribute('aria-expanded',expanded);}
       const disabled=page<.999;if(root.getAttribute('aria-disabled')!==String(disabled)){root.tabIndex=disabled?-1:0;root.setAttribute('aria-disabled',String(disabled));}}
     const valid=()=>page>=.999&&root.isConnected&&!root.closest('[inert]')&&!leaveDetail&&document.documentElement.dataset.binding==='open';
-    function settle(to){held=false;delete root.dataset.held;goal=to?1:0;paint();anim.go(manual,goal,110+370*Math.abs(goal-manual),v=>{manual=v;paint();});}
+    function settle(to){held=false;delete root.dataset.held;goal=to?1:0;anim.run(manual,goal,110+370*Math.abs(goal-manual));}
     const gesture={begin(){if(!valid())return null;anim.stop();held=true;root.dataset.held='';return {start:manual,restore:goal,span:Math.max(54,Math.min(160,root.getBoundingClientRect().width*.53))};},
       scrub(v){if(held){manual=clamp(v);paint();}},finish(cancel,d){if(held)settle(cancel?d.restore:Math.abs(manual-d.start)>.24?manual>d.start:manual>=.5);}};
     root.addEventListener('keydown',e=>{if(!valid()||e.target!==root||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;
       e.preventDefault();e.stopPropagation();if(!e.repeat)settle(e.key==='ArrowUp'?1:e.key==='ArrowDown'?0:!goal);});
     root.addEventListener('click',e=>{if(!e.detail&&valid())settle(!goal);}); // accessibility activation, not a pointer tap
-    paint();return {gesture,fold(a){page=clamp(a);paint();},detach(){anim.stop();held=false;delete root.dataset.held;manual=goal;page=0;paint();},
+    medal.onclick=()=>{if(valid()&&!held)settle(!goal);};
+    medal.onkeydown=e=>{if(!valid()||held||!['ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault();e.stopPropagation();settle(e.key==='ArrowUp');};
+    paint();return {gesture,fold(a,angle=3.2){halfAngle=angle;page=clamp(a);paint();},detach(){held=false;delete root.dataset.held;page=0;paint();},
       endVisit(){anim.stop();held=false;delete root.dataset.held;goal=manual=page=0;paint();}};}
 
   function envelope(panel,paper){const root=foundation(panel,'env',paper);root.setAttribute('aria-label','主题展馆的纸信封');
@@ -142,22 +152,35 @@
     const key=button('gallery-envelope-key',sleeve,'打开主题展馆信封');key.setAttribute('aria-haspopup','dialog');key.setAttribute('aria-controls',dialog.id);
     guides();
     const marks=[0,206].map(x=>{const n=el('i','gallery-pull-probe',sleeve);n.style.left=x+'px';return n;});
-    const cam=tween(),flapAnim=tween(),drawAnim=tween();let page=1,zoom=0,lid=0,pull=0,state='sealed',hand=null,swallow=false,arrival=0;
+    const cam=tween(),flapAnim=tween(),drawAnim=tween();let page=1,zoom=0,lid=0,peek=0,pull=0,state='sealed',hand=null,swallow=false,arrival=0;
     function look(){if(leaveDetail===exit)window.inkStage?.paperFocus(zoom,clamp((pull-.44)/.56));}
-    function paint(){root.dataset.state=state;const crease=lid*page,v=smooth(clamp((crease-.70)/.30)),peek=v*88;
-      hinge(crease);
-      root.style.setProperty('--note-x',`${(peek+206*pull).toFixed(2)}px`);root.style.setProperty('--key-extra',`${(v*65).toFixed(2)}px`);
+    function paint(){root.dataset.state=state;// The rigid return must already lie below the slit before any paper crosses it.
+      hinge(lid*page);
+      root.style.setProperty('--note-x',`${(88*peek+206*pull).toFixed(2)}px`);
+      root.style.setProperty('--key-extra',`${(peek*65).toFixed(2)}px`);
       const label=state==='sealed'?'打开主题展馆信封':state==='open'?'向右抽出邀请函，也可以轻点展开':'主题展馆信封';
       if(key.getAttribute('aria-label')!==label)key.setAttribute('aria-label',label);key.setAttribute('aria-expanded',String(lid>.65));key.disabled=page<.999||state==='reading';look();}
     function drop(){if(!hand)return;const id=hand.id;hand=null;if(key.hasPointerCapture(id))key.releasePointerCapture(id);delete root.dataset.held;}
     function stop(){cancelAnimationFrame(arrival);arrival=0;cam.stop();flapAnim.stop();drawAnim.stop();drop();swallow=false;}
-    function exit(instant=false){stop();if(leaveDetail!==exit){lid=pull=zoom=0;state='sealed';paint();return;}
-      const z=zoom,l=lid,p=pull;state='returning';paint();cam.go(0,1,instant?0:385,t=>{zoom=z*(1-t);lid=l*(1-t);pull=p*(1-t);paint();},()=>{zoom=lid=pull=0;state='sealed';paint();leaveDetail=null;});}
+    function exit(instant=false){
+      if(!instant&&state==='returning')return;
+      stop();
+      function seal(){zoom=lid=peek=pull=0;state='sealed';paint();if(leaveDetail===exit)leaveDetail=null;}
+      if(instant||leaveDetail!==exit)return seal();
+      state='returning';paint();
+      // Follow the packet home, including the part that was offered for grasping.
+      // This also works on Escape during approach, opening, or a partial pull.
+      const distance=88*peek+206*pull;
+      drawAnim.go(distance,0,170+distance*.86,x=>{
+        peek=clamp(x/88);pull=clamp((x-88)/206);paint();
+      },()=>flapAnim.go(lid,0,320*lid,t=>{lid=t;paint();},()=>
+        cam.go(zoom,0,320*zoom,t=>{zoom=t;paint();},seal)));
+    }
     const host={key,rect:()=>slip.getBoundingClientRect(),reset:exit};
     function valid(){return page>=.999&&root.isConnected&&!root.closest('[inert]')&&document.documentElement.dataset.binding==='open';}
     function unseal(){if(!valid()||state!=='sealed')return;leaveDetail=exit;state='approach';paint();
       cam.go(zoom,1,505,t=>{zoom=t;paint();},()=>{if(!valid()){exit(true);return;}state='opening';paint();
-        flapAnim.go(0,1,435,t=>{lid=t;paint();},()=>{state='open';paint();});});}
+        flapAnim.go(0,1,340,t=>{lid=t;paint();},()=>drawAnim.go(0,1,175,t=>{peek=t;paint();},()=>{state='open';paint();}));});}
     function extract(){if(!valid()||state!=='open')return;state='extracting';paint();drawAnim.go(pull,1,Math.max(135,440*(1-pull)),t=>{pull=t;paint();},()=>{
       arrival=requestAnimationFrame(()=>{arrival=0;if(!valid()||state!=='extracting'){exit(true);return;}state='reading';paint();present(host);});});}
     function retract(){drawAnim.go(pull,0,215,t=>{pull=t;paint();});}
@@ -171,7 +194,13 @@
     for(const event of ['pointercancel','lostpointercapture'])key.addEventListener(event,e=>{if(hand?.id===e.pointerId){swallow=true;drop();retract();}});
     key.addEventListener('click',e=>{e.stopPropagation();if(swallow&&e.detail){swallow=false;return;}swallow=false;if(state==='sealed')unseal();else if(state==='open')extract();});
     key.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&state==='open'&&!e.repeat){e.preventDefault();extract();}});
-    paint();return {fold(a){page=clamp(a);if(page<.999&&leaveDetail===exit){if(reader===host)dismiss(false,false);exit(true);}paint();},
+    paint();return {fold(a){
+      const wasDisabled=page<.999;page=clamp(a);
+      if(page<.999&&leaveDetail===exit){if(reader===host)dismiss(false,false);exit(true);}
+      // A sealed flap stays on the page. Only its input state can change.
+      else if(state==='sealed'&&wasDisabled===(page<.999))return;
+      paint();
+    },
       detach(){if(reader===host)dismiss(false,false);page=0;exit(true);}};}
-  window.PorcelainInvitation={mount:(panel,side,paper)=>side?envelope(panel,paper):theatre(panel,paper),leaveFocus:()=>leaveDetail?.()};
+  window.PorcelainInvitation={mount:(panel,side,paper)=>{window.PorcelainSpreads.timeline(panel,side);return side?envelope(panel,paper):theatre(panel,paper);},leaveFocus:()=>leaveDetail?.()};
 })();

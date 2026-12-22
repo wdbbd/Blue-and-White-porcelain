@@ -270,3 +270,11 @@
 
   probe();
 })();
+
+// All non-book entries already load this shared question panel. Reuse it
+// even in the deeply nested time corridor; the book loads its guide inline.
+if(!document.getElementById('book-guide')&&!window.QingPuppet){
+  const puppet=document.createElement('script');
+  puppet.src=new URL('qing-puppet.js?v=porcelain29',document.currentScript.src).href;
+  document.head.append(puppet);
+}

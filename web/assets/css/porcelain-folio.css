@@ -1,0 +1,350 @@
+/* Physical plates inherit the perspective and the hinge of their own leaf. */
+.jar-clasp,.binding-vines{position:absolute;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat}
+.jar-clasp{right:-1%;top:43%;width:12.5%;height:16%;filter:drop-shadow(2px 5px 2px #142026ad)}
+.binding-vines{inset:6% 5% 6% 13%}
+.mechanism,.cut-stock,.scored-seam,.slot-shadow{position:absolute;transform-style:preserve-3d;transform-origin:0 0;pointer-events:none}
+.mechanism[hidden]{display:none!important}
+.cut-stock{display:block;border:none;margin:0;padding:0;background:transparent center/100% 100% no-repeat;appearance:none;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.mechanism:not([inert]) button:not([inert] *){pointer-events:auto;cursor:pointer}
+.mechanism button:focus-visible{outline:2px dashed #b44028;outline-offset:2px}
+.mechanism .scored-fin{transform-origin:50% 100%}
+.scored-seam{height:3px;transform:translateZ(.55px);background:linear-gradient(#7c593c55,#e5cda2)}
+.slot-shadow{left:1%;width:98%;height:54%;bottom:0;background:radial-gradient(ellipse farthest-side,#775236a6,transparent);transform-origin:bottom center}
+.night-plate{opacity:0;transition:opacity .65s}
+.night .night-plate{opacity:var(--lantern,1)}
+.night .slot-shadow{background:radial-gradient(ellipse at 20% 70%,#f98439,transparent 54%)}
+.cut-stock.gallery-light{background:radial-gradient(ellipse at 50% 15%,#ffd47e45,transparent 80%);transform:translateZ(.7px)}
+.wing-1{transform-origin:100% 0}
+.cut-stock.door-touch{transform:translateZ(4px)}
+.cut-stock.pattern-fan{transform-origin:50% 199px}
+.cut-stock.fan-touch{transform:translateZ(7px)}
+.m-process .scored-seam,.m-motifs .scored-seam{display:none}
+.cut-stock.process-step{transform-origin:50% 0;box-shadow:inset 0 -2px #644f343b}
+.cut-stock.process-step:nth-of-type(even){filter:brightness(.94)}
+.mechanism .paint-strip{background:#e6d5b3;box-shadow:inset 0 0 0 1px #af8963}
+.mechanism .swatch[aria-pressed=true]{box-shadow:inset 0 0 0 2px #a4472a}
+.mechanism .paint-tab,.mechanism .process-tab{box-shadow:1px 3px 4px #6e492358}
+.mechanism:not([inert]) button.process-tab{cursor:ns-resize}
+.mechanism:not([inert]) :is(.paint-tab,.door-touch,.fan-touch){cursor:ew-resize}
+.folio-terms{font:16px/1.7 var(--serif);padding-left:1.6em;color:#233f53;list-style-type:decimal-leading-zero;letter-spacing:.03em}
+.folio-terms p{margin:0 0 .9em}.folio-terms b{font-size:18px}
+#book .folio-question{display:none}#book .folio-figure{margin:10px auto}
+.scene-edition .stage-caption .entry-label{letter-spacing:0}
+.scene-edition #book-guide,.scene-edition .gallery-guide{display:none!important}
+.scene-edition .chapter-numbers{grid-template-columns:repeat(7,auto)}
+@media(prefers-reduced-motion:reduce){.night-plate{transition:none}}
+/* Little Qing walks in the desk plane. The speech balloon never intercepts a
+   pull, a door handle or a sheet-turn gesture. */
+.qing-anchor{position:absolute;top:3px;pointer-events:none;width:1px;height:1px}
+#qing{position:absolute;z-index:4;top:0;left:0;display:block;width:clamp(58px,5.7vw,94px);aspect-ratio:.75;background:none;border:0;margin:0;padding:0;cursor:pointer;transition:opacity .22s;text-align:left;color:#1b4458;touch-action:manipulation;outline-offset:4px}
+.qing-puppet,.qing-shadow,.qing-puppet>i{display:block;position:absolute}
+.qing-puppet{inset:0;transform-origin:50% 100%;filter:drop-shadow(0 2px 1.5px #2744523a);transition:transform .24s}
+.qing-puppet img{position:absolute;inset:0;width:100%;height:94%;pointer-events:none}
+.qing-puppet>i{background:#173e68;border-radius:55% 40% 50% 25%;width:17%;height:13%;bottom:3%;left:32%;border-bottom:2px solid #e9cf9c;transform-origin:50% 0}
+.qing-puppet>i+i{left:54%;transform:rotate(-9deg)}
+.qing-shadow{bottom:-1%;left:12%;width:77%;height:12%;background:radial-gradient(ellipse closest-side,#172f474a,transparent)}
+#qing:is(:hover,:focus-visible) .qing-puppet{transform:rotate(4deg) translateY(-4px)}
+#qing.walking{transition:transform .81s cubic-bezier(.3,.4,.3,1),opacity .15s}
+#qing.walking i{animation:qing-step .28s ease-in-out infinite alternate}#qing.walking i+i{animation-direction:alternate-reverse}
+#qing.walking .qing-puppet{animation:qing-bob .28s ease-in-out infinite}
+#qing.departing{opacity:0;pointer-events:none}
+#qing .qing-bubble{position:absolute;display:block;left:calc(100% + 8px);top:9%;width:clamp(180px,15vw,236px);padding:9px 14px;background:#fff9eae8;border:1px solid #b7a8858f;border-radius:12px 12px 12px 2px;box-shadow:0 4px 10px #28465a10;color:#254455;font:500 clamp(13px,.94vw,16px)/1.55 var(--serif);letter-spacing:.02em;pointer-events:none;transition:opacity .2s}
+#qing .qing-bubble b{display:block;font-size:.88em;color:#93503a;letter-spacing:.08em;margin-bottom:2px}
+#qing.speak-left .qing-bubble{left:auto;right:100%;border-radius:12px 12px 2px 12px}
+#qing.walking .qing-bubble{opacity:0}
+.read-hints{padding:7px 0;cursor:pointer;border:none;background:transparent;font:inherit;color:inherit;text-align:left}
+.reading-chapter #qing,body:has(dialog[open]) #qing{visibility:hidden}
+#xq-panel .xq-avatar{background:#fff5dc url('../img/hall/qing.svg') center 8%/116% auto no-repeat;color:transparent}
+#xq-panel .xq-body{font-family:var(--serif)}#xq-panel .xq-quick{flex-wrap:wrap}#xq-panel .xq-src{color:#456a79}
+@keyframes qing-step{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
+@keyframes qing-bob{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -5px;rotate:3deg}}
+@media(max-height:720px){#qing{width:52px}#qing .qing-bubble{width:203px;font-size:12px;padding:6px 10px}}
+@media(max-width:759px) and (orientation:portrait){#qing{width:50px}#qing .qing-bubble{top:3%;width:min(73vw,290px);font-size:12px;line-height:1.45;padding:6px 10px}#qing .qing-bubble b{font-size:11px}#qing.on-cover .qing-bubble{top:78%}}
+@media(prefers-reduced-motion:reduce){#qing,#qing *{animation:none!important;transition:none!important}}
+
+.concertina-cover{transform:translateZ(.25px)}
+.m-studio .paint-tab,.m-process .process-tab{border-radius:3px}
+.m-studio .scored-seam{display:none}
+.mechanism .scored-seam{height:5px;border-radius:10%;background:linear-gradient(180deg,#8f785a8c,#f0e1b8 60%,#99774c70);box-shadow:1px 2px 3px #58361628}
+.mechanism .scored-seam:after{content:'';position:absolute;width:100%;height:4px;background:linear-gradient(#d6c398,#bda587);transform-origin:0 0;transform:rotateX(90deg)}
+.m-process .slot-shadow{height:24%;bottom:22%}.m-process .scored-fin:before,.m-motifs .scored-fin:before{content:'';position:absolute;left:5%;right:5%;bottom:-1px;border-bottom:3px double #92704f66}
+@media(max-width:760px) and (orientation:portrait){#qing .qing-bubble{width:min(67vw,260px)}}
+@media (max-width:760px) and (orientation:portrait) and (max-height:735px){
+ .scene-edition .stage-caption .margin-copy{display:none}
+ #qing{width:43px}#qing .qing-bubble{font-size:12px;padding:4px 8px;line-height:1.4;top:0}
+ .scene-edition .stage-caption strong{margin-top:2px;font-size:21px}
+ #qing.on-cover .qing-bubble{top:76%}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #qing{width:40px}#qing .qing-bubble{width:211px;font-size:11px;line-height:1.42;padding:4px 9px;top:0}
+ #qing .qing-bubble b{display:inline;margin-right:6px}
+ #qing.on-cover .qing-bubble {display:none}
+ .scene-edition .caption-actions .entry-label{font-size:12px}
+}
+@media (max-width:390px) and (orientation:portrait){
+ #qing .qing-bubble{width:min(68vw,253px)}.scene-edition .caption-actions{--entry-gap:5px}
+ .scene-edition .caption-actions .entry-label{font-size:clamp(11px,3.55vw,14px)}
+}
+/* The paper theatre has a real horizontal deck carried on two glued scores.
+   Shadows live on the stock itself, never on a flattening 3-D ancestor. */
+.diorama[hidden]{display:none!important}
+.diorama .step-side,.diorama .theatre-fin{transform-origin:50% 100%}
+.diorama .step-deck{box-shadow:inset 0 -2px 0 #fff3d699,inset 0 2px 2px #612f2636}
+.diorama .stage-shadow{background:radial-gradient(ellipse closest-side,#38241bdd,transparent 100%);transform:translateZ(.28px)}
+.diorama .glue-strip{background:linear-gradient(#68401f71,#f7eed0 70%,#a9926070);box-shadow:0 1.5px 3px #43241c44}
+/* A very narrow cast edge in the SVG itself avoids flattening hinged
+   descendants or compositing duplicate textures across a turned leaf. */
+.diorama .step-deck::before{content:'';position:absolute;inset:0;pointer-events:none;transform:translateZ(.15px);background:linear-gradient(165deg,#35230936,transparent 66%),linear-gradient(0deg,#47321b19,transparent 17%,#54301222 53%,transparent 78%)}
+.diorama .display-shadow,.shelf-mark{background:radial-gradient(ellipse closest-side,#37221361,transparent);transform:translateZ(.26px)}
+.diorama:not([inert]) button.stage-key{pointer-events:auto;cursor:pointer;outline-offset:2px}
+.diorama:not([inert]) :is(.boat-key,.brush-key,.mark-key){cursor:ew-resize}
+.diorama:not([inert]) .lift-door{cursor:ns-resize}
+.diorama:not([inert]) .wheel-key{cursor:grab;border-radius:50%}
+.diorama:not([inert]) .wheel-key:active{cursor:grabbing}
+.diorama :is(.boat-key,.brush-key,.mark-key,.wheel-key,.display-key){transform:translateZ(4px)}
+.diorama .stage-key:focus-visible{outline:2.5px dashed #be542c}
+
+.diorama .fire-glow{background:radial-gradient(ellipse at 50% 72%,#ffda85,#f5681d6e 48%,transparent 70%);transform:translateZ(.8px)}
+.diorama .spot-beam{transform:translateZ(.7px)}
+.diorama [class*='fin-display']{background-size:100% 265px}
+.diorama [class*='fin-display']::after{content:'';position:absolute;inset:0;background-image:inherit;background-size:inherit;background-position:inherit;background-repeat:no-repeat;transform:translateZ(.5px);opacity:var(--shade);filter:brightness(.14) sepia(.7)}
+.diorama .pigment{transform:translateZ(.5px)}
+.diorama .turn-axle>.cut-stock{backface-visibility:hidden;transform-origin:50% 50%;border-radius:50%;box-shadow:0 0 0 1px #976f41}
+.diorama .porcelain-front{transform:translateZ(.9px)}.diorama .porcelain-back{transform:rotateY(180deg) translateZ(.9px)}
+.diorama .mark-key{border-radius:50%}
+.diorama .wheel-disc{border-radius:50%;box-shadow:0 2px 3px #41240b88}
+.mechanism .return-fold{box-shadow:inset 0 -3px 6px #40261240,inset 0 2px 6px #4728183d}
+.mechanism .roof-pleat{transform-origin:50% 0}
+.mechanism.m-process .slot-shadow{bottom:4%;height:34%}
+.m-hall .slot-shadow,.m-glossary .slot-shadow,.m-studio .slot-shadow,.m-intro .slot-shadow{height:41%;bottom:-6%}
+.m-hall .scored-seam,.m-glossary .scored-seam,.m-intro .scored-seam{height:3px;box-shadow:1px 1px 3px #35150247}
+.diorama .stage-return{box-shadow:inset 3px 2px 5px #1f130e55}
+
+.packed-fan{transform:translateZ(5.2px)}
+.travel-sample{transform:translateZ(.5px)}
+.diorama .lift-door{transform:translateZ(2px)}
+/* Touch targets do not need to be as narrow as the printed pulls. */
+@media(pointer:coarse){.mechanism :is(.process-tab,.paint-tab,.swatch)::after{content:'';position:absolute;inset:-12px -2px;pointer-events:inherit}}
+/* Raking light on the paper: contact, then a longer diffuse cast shadow. */
+.fold-contact{transform:translateZ(.48px);opacity:var(--cast);background:#59372240;box-shadow:2px 3px 4px #472e1c58,7px 6px 9px #51331841,12px 10px 18px #6e452b29}
+.diorama .step-deck{box-shadow:inset 0 -2px 0 #fff3d699,inset 0 2px 2px #612f2636,6px 6px 10px #48200731}
+.diorama .stage-shadow{background:radial-gradient(ellipse farthest-side,#39200aa1 22%,#58311c67 65%,transparent);transform:translate3d(10px,6px,.34px)}
+.diorama .display-shadow{background:radial-gradient(ellipse closest-side,#45271194,transparent)}
+.diorama .boat-shadow{background:radial-gradient(ellipse closest-side,#132e43bf,#183a5070 60%,transparent)}
+.sail-shade,.eave-shade,.pen-shadow{background:#28160f;opacity:calc(.21 * var(--cast));mask-size:100% 100%;mask-repeat:no-repeat}
+.eave-shade{transform:translate3d(3px,6px,.45px)}
+.diorama .stage-key:focus-visible{outline:2px dashed #a43f2b;outline-offset:3px}
+@media(hover:hover){
+ .fin-junk:has(.boat-key:hover) .canvas-sail,.fin-kiln:has(.lift-door:hover) .kiln-handle,.fin-sample:has(.brush-key:hover) .brush-stick,.fin-rim:has(.wheel-key:hover) .wheel-disc{filter:brightness(1.1)}
+ .fin-pivot:has(.mark-key:hover) .turn-axle>.cut-stock{box-shadow:0 0 0 3px #f2c46c}
+}
+/* A warm drawing desk with a side light, not a coloured card around the book. */
+.scene-edition .paper-theatre::after{background:radial-gradient(ellipse at 38% 21%,#fffdf5ef,#fffaf0c9 48%,#f6eedec2 76%,#eadfcdad)}
+.scene-edition .paper-theatre::before{background:url('../img/hall/folio/rag.webp') 0 0/256px;opacity:.075;mix-blend-mode:multiply}
+.front-board .underboard::after{content:'';position:absolute;inset:0;pointer-events:none;background:url('../img/hall/folio/rag.webp') 0 0/178px;mix-blend-mode:soft-light;opacity:.45;box-shadow:inset 2px 2px 3px #e2d7aa80,inset -6px -5px 8px #10232e99}
+.scene-edition .board-contact{box-shadow:1px 3px 3px #3827198c,5px 9px 10px #51351d54,10px 19px 26px #7048203b,26px 24px 42px #3920091c}
+.scene-edition .binding-vines{opacity:.7}
+.spread-bed{transform-origin:450px 0;pointer-events:none}
+.spread-bed[hidden]{display:none!important}
+.spread-bed :is(.scored-fin,.theatre-fin){transform-origin:50% 100%}
+.spread-bed:not([inert]) .scene-key{pointer-events:auto;cursor:pointer;touch-action:none;outline-offset:3px}
+.spread-bed:not([inert]) :is(.boat-key,.fan-touch,.door-touch,.brush-key,.mark-key,.paint-tab){cursor:ew-resize}
+.spread-bed:not([inert]) :is(.lift-door,.process-tab){cursor:ns-resize}
+.spread-bed .scene-key:focus-visible{outline:2px dashed #cb723e}
+.spread-bed .scene-key{transform:translateZ(4px)}
+.spread-bed .roof-pleat{transform-origin:50% 0}
+.cut-shade,.crease-print,.boat-shadow{background-repeat:no-repeat;opacity:var(--cast)}
+.cut-shade{background-image:radial-gradient(ellipse farthest-side,#35231872 6%,#533c263d 54%,transparent)}
+.crease-print{background-image:radial-gradient(ellipse farthest-side,#37190780 19%,transparent 95%)}
+.spread-bed .fold-shelf{box-shadow:inset 0 -2px #fff1d584,inset 0 3px 4px #37241955,3px 5px 6px #29190759}
+.spread-bed .house-end,.spread-bed .gate-wall{box-shadow:inset 2px 3px 9px #1d140b73}
+.spread-bed .hills{opacity:.81}
+.spread-bed .window-glow{opacity:0;transition:opacity .52s}
+.spread-bed.night .window-glow{opacity:var(--lit)}
+.spread-bed.night .village-kiln .window-glow{filter:drop-shadow(0 6px 14px #f6883094)}
+.spread-bed .kiln-rope{pointer-events:none}
+.spread-bed .fire-glow{transform:translateZ(.7px);background:none}
+.spread-bed [class*='fin-display']{background-size:100% 100%}
+.spread-bed .gate-crown,.spread-bed .eave-hinge{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.spread-bed .window-glow{transition:none}}
+.spread-bed .pattern-fan{transform-origin:76px 275px}
+.spread-bed .paint-strip{background-color:#fae6be;box-shadow:inset 0 0 0 1px #754b36}
+.spread-bed button.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 3px #edbc56,0 0 0 2px #723d1a}
+.spread-bed .pigment{transform:translateZ(.55px)}
+.spread-bed .seal-imprint{transition:opacity .22s}
+.spread-bed .fan-side{cursor:ew-resize}
+
+.spread-bed .folding-screen{box-shadow:1px 2px 0 #613922,inset 3px 0 5px #351f2452}
+.time-pleat{box-shadow:inset 0 -2px 4px #59231773,2px 5px 8px #45271d59}
+.time-ribbon[hidden],.spring-vase[hidden]{display:none!important}
+/* During the curl only the impression on the moving paper may be visible. */
+.paper-theatre[data-phase=turn] :is(.time-ribbon,.spring-vase){visibility:hidden}
+.time-ribbon .medal-key{transform:translateZ(2px);border-radius:50%;touch-action:manipulation}
+.time-ribbon .medal-key:enabled{pointer-events:auto;cursor:pointer}
+.time-ribbon .medal-key:focus-visible{outline:2px dashed #be5a34;outline-offset:3px}
+.time-ribbon .medal-key:is(:hover,:focus-visible){box-shadow:0 0 8px #f9c368b3,inset 0 0 0 2px #ffd290}
+#qing.walking .qing-bubble{transition:none}
+@media(max-width:759px) and (orientation:portrait){#qing.at-letter .qing-bubble{padding-block:4px;line-height:1.34}}
+.scene-edition .paper-theatre::before{opacity:.025}
+.spread-bed .scene-key[hidden]{display:none!important}
+.spread-bed .hall-lid{transform-origin:0 0}
+.spread-bed .gate-beam{transform:translateZ(-2px)}
+.spread-bed .wood-sign{filter:drop-shadow(0 2px 1px #381a16b3)}
+.spread-bed.night .eave-lamps{filter:drop-shadow(0 1px 7px #ff913e)}
+.spread-bed .boat-shadow{background:radial-gradient(ellipse closest-side,#102a3dc9,transparent)}
+/* These are terminal die cuts with no descendants. Composite each flat
+   backing as one texture so a GPU tile cannot be sorted under the paper. */
+.spread-bed :is(.land-cut,.fold-shelf,.gallery-runner,.kiln-rope,.bellows-backing,.roof-cap){transform-style:flat;opacity:.999}
+
+/* The same image coordinates run over all 32 facets. Keep relief over
+   the transparent washes, so the gutter remains visible through the ink. */
+.painted-leaf .surface-band::after,.cover-pastedown.painted-leaf::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:var(--relief,none),var(--site-wash);
+ background-repeat:no-repeat;background-size:100% 100%,900px 600px;
+ background-position:0 0,var(--wash-x,0px) 0;opacity:1;
+}
+.spread-bed .paper-joint{overflow:visible;transform-style:preserve-3d}
+.spread-bed :is(.paper-return,.quill,.bough){filter:brightness(.8)}
+.spread-bed .round-stock{box-shadow:none}
+.spread-bed .little-eaves{transform-origin:50% 0}
+.spread-bed .garden-glow{opacity:.48}
+.spread-bed .tree-bamboo .bough,.spread-bed .tree-plumRed .bough{filter:none}
+.spread-bed .lotus-petal{filter:drop-shadow(1px 1px 1px #6c352859)}
+.spread-bed .fold-shelf.round-stock{transform-style:preserve-3d;opacity:1}
+.spread-bed .body-strip{transform-style:flat;opacity:.999;backface-visibility:visible}
+.spread-bed :is(.mark-key,.pot-turn,.brush-key){transform:translateZ(19px)}
+.spread-bed .kiln-brand{filter:drop-shadow(1px 3px 2px #4e251f9e)}
+.spread-bed .register-cloth{box-shadow:1px 2px 1px #442e16}
+.spread-bed .register-page{box-shadow:inset 0 -3px 4px #9c6f451a}
+.spread-bed .bracket-deck{transform-origin:0 0}
+.spread-bed .seal-foot{transform-origin:0 100%}
+.spread-bed .lift-door{transform:translateZ(9px)}
+.scene-edition .painted-leaf :is(.surface-band,.ground-proof){pointer-events:none}
+.rosette{filter:drop-shadow(1px 3px 3px #41151399)}
+.anniversary-pot{filter:drop-shadow(1px 2px 1px #5a281f82)}
+.anniversary-foot,.anniversary-seat{box-shadow:inset 0 2px 2px #f8d5927d}
+.gallery-courtyard{filter:sepia(.24) drop-shadow(1px 2px 1px #63231661)}
+.paper-theatre[data-envelope-desk] :is(.spring-vase,.time-ribbon){visibility:hidden}
+.spread-bed .die-shadow{transform-style:flat;filter:blur(3.5px)}
+.spread-bed .die-shadow-ink{background-color:#432e1e;mask-size:100% 100%;mask-repeat:no-repeat}
+.spread-bed .lamp-reflection{opacity:0;transition:opacity .45s}
+.spread-bed.night .lamp-reflection{opacity:calc(.72 * var(--lit))}
+.spread-bed .eave-lamps{filter:drop-shadow(1px 2px 1px #5b321940)}
+.spread-bed .spot-pool{transform-style:flat}
+@media(prefers-reduced-motion:reduce){.spread-bed .lamp-reflection{transition:none}}
+
+/* Register the foreground and the landscape on the same side of the fold.
+   The stationary and flying layers share exactly the same origin and scale. */
+.painted-leaf .surface-band::before,.cover-pastedown.painted-leaf::before,.curl-side::before{
+ content:"";position:absolute;inset:0;pointer-events:none;background:var(--site-print,none) var(--wash-x,0px) 0/900px 600px no-repeat;opacity:var(--impression,0);
+}
+.painted-leaf .surface-band::before,.cover-pastedown.painted-leaf::before{z-index:1}
+.curl-side::before{opacity:1;background-image:var(--front-print,none),var(--front-wash,none)}
+/* The alpha-cut hotel photo must inherit the offset of this band, not
+   of its ancestor. The normal artwork is continuous over the full spread. */
+.curl-side.verso::before{
+ background:var(--back-photo,none) calc(var(--wash-x) + var(--card-x,0px)) var(--card-y,0px)/var(--card-size,auto) no-repeat,var(--back-print,none) var(--wash-x) 0/900px 600px no-repeat,var(--back-wash,none) var(--wash-x) 0/900px 600px no-repeat;
+}
+/* A little bleed under the sewn edge covers the exposed board joint. */
+.paper-theatre[data-phase] .cover-pastedown.painted-leaf::before,
+.paper-theatre[data-phase] .cover-pastedown.painted-leaf::after{right:-5px}
+.paper-theatre:not([data-phase=turn]) .sweep-bank{display:none}
+.paper-theatre .sweep-bank{translate:0 0 4px}
+/* During travel retain the actual paper planes, linework, contact shadows and
+   the leaf's moving cast shadow. Do not composite a second masked silhouette
+   or an extra shadow under every tiny crease while those planes are moving. */
+.paper-theatre[data-phase] .spread-bed :is(.crease-print,.die-shadow){display:none}
+.paper-theatre[data-phase] .spread-bed :is(.lotus-petal,.eave-lamps,.paper-return,.bough,.quill,.wood-sign,.kiln-brand,.window-glow,.paper-bloom),
+.paper-theatre[data-phase] :is(.anniversary-pot,.rosette,.gallery-courtyard){filter:none}
+.paper-theatre[data-phase] :is(.spread-bed,.time-ribbon,.spring-vase) *{animation-play-state:paused;transition:none}
+.paper-theatre[data-phase] .spread-bed :is(.fold-shelf,.house-end,.gate-wall,.folding-screen){box-shadow:none}
+/* After sunset, only the desk and the paper receive the blue wash. Each
+   luminous detail remains on its own plane in front of its cut-out. */
+.scene-edition .paper-theatre::before{
+ z-index:-1;opacity:0;mix-blend-mode:normal;transition:opacity .62s ease-in-out;
+ background:
+  radial-gradient(ellipse at 61% 36%,#7896a859,transparent 37%),
+  radial-gradient(ellipse at 43% 62%,#d898544a,transparent 42%),
+  radial-gradient(1.4px 1.4px at 36% 16%,#fde1a6 60%,transparent),
+  radial-gradient(1px 1px at 56% 10%,#d2e8f6 50%,transparent),
+  radial-gradient(1.6px 1.6px at 61% 19%,#d2e8f6 50%,transparent),
+  radial-gradient(1px 1px at 75% 13%,#fde1a6,transparent),
+  radial-gradient(1.4px 1.4px at 21% 26%,#d2e8f6,transparent),
+  linear-gradient(164deg,#0b1c32,#1c354e 49%,#12283d 77%,#0c1f32);
+}
+.scene-edition[data-binding=open] .paper-theatre.river-night[data-chapter=intro]:not([data-phase])::before{opacity:1}
+.paper-theatre[data-chapter=intro]:not([data-phase]) :is(.painted-leaf .surface-band,.cover-pastedown.painted-leaf,.grove,.low-garden,.hills,.roof-pleat,.village-house,.house-back,.canvas-sail){transition:filter .58s}
+.paper-theatre.river-night[data-chapter=intro]:not([data-phase]){
+ --note-ink:#fff1ca;--body-ink:#dbe4ec;--seal:#f1be7f;--text:#f4e7ca;--rule:#c5d8df60;
+}
+.paper-theatre.river-night[data-chapter=intro]:not([data-phase]) :is(.painted-leaf .surface-band,.cover-pastedown.painted-leaf){filter:brightness(.72) saturate(.91)}
+.spread-bed.night :is(.grove,.low-garden,.hills,.roof-pleat,.village-house,.house-back,.canvas-sail){filter:brightness(.59) hue-rotate(24deg) saturate(.83)}
+.spread-bed .autumn-moon,.spread-bed .daylight,.spread-bed .water-glint{opacity:0;transform:translateZ(.45px);transition:opacity .52s}
+.spread-bed .daylight{opacity:1}.spread-bed.night .daylight{opacity:0}
+.spread-bed.night .autumn-moon{opacity:1;filter:drop-shadow(0 0 15px #ffe69d9c)}
+.spread-bed.night .water-glint{opacity:.88;animation:tide-lights 2.3s ease-in-out infinite alternate}
+.spread-bed.night .window-glow{opacity:var(--lit,1);filter:brightness(1.18) drop-shadow(0 1px 11px #ff912f99)}
+.spread-bed.night .eave-lamps{filter:brightness(1.5) drop-shadow(0 1px 8px #ff9928)}
+.spread-bed.night .lamp-reflection{opacity:var(--lit,1)}
+@keyframes tide-lights{to{opacity:.57}}
+.river-night:not([data-phase]) :is(.stage-caption,.stage-caption strong,.margin-copy,.caption-actions button,.caption-actions a,.plate-copy,.plate-label,.field-note small,.folio-help>summary,.margin-preface,.stage-caption .entry-label,.stage-caption .chapter-portal){color:#f3edda!important}
+.river-night:not([data-phase]) :is(.stage-caption small,.plate-label i,.stage-caption em,.margin-trio small){color:#efc18c!important}
+html[data-binding=open]:has(.river-night:not([data-phase])) :is(.site-header a,.site-header b,.site-header small,.brand,.book-nav .page-arrow,.book-nav a,.book-nav span,.book-nav em,.return-cover,.site-nav){color:#f1ebdb}
+html[data-binding=open]:has(.river-night:not([data-phase])) .book-nav a[aria-current] *{color:#ffce8b}
+@media(prefers-reduced-motion:reduce){.scene-edition .paper-theatre::before,.paper-theatre[data-chapter=intro] *{transition:none!important;animation:none!important}}
+/* Small operation cues belong to the stock, not a floating toolbar. */
+.craft-ink{position:absolute;display:block;inset:0;width:100%;height:100%;pointer-events:none}
+.spread-bed .cut-stock[hidden]{display:none!important}
+.spread-bed:not([inert]) :is(.wheel-grip,.pot-turn,.shape-grip){cursor:grab}
+.spread-bed:not([inert]) :is(.wheel-grip,.pot-turn,.shape-grip):active{cursor:grabbing}
+.spread-bed .swatch{border-radius:50%;transition:box-shadow .18s}
+.spread-bed .shape-label{box-shadow:1px 2px 1px #71432d}
+.spread-bed:not([inert]) .swatch:hover{box-shadow:inset 0 0 0 2px #d9a750,0 0 10px #ffcc7099}
+.spread-bed :is(.repair-arrow,.silk-knot){filter:drop-shadow(1px 2px 1px #6a331a73)}
+.spread-bed .silk-scroll{box-shadow:1px 2px 1px #67391e,0 4px 5px #50351855}
+.spread-bed .silk-roller{box-shadow:4px 2px 6px #563b2266;border-radius:5px}
+.spread-bed .reel-grip{transform:translateZ(8px)}
+.spread-bed:not([inert]) :is(.reel-grip,.shard-grip){cursor:grab}
+.spread-bed:not([inert]) .ink-rub{cursor:crosshair;border-radius:50%}
+.spread-bed:not([inert]) [data-dragging]{cursor:grabbing}
+.spread-bed .repair-halo{background:radial-gradient(ellipse at center,#ffe59d 5%,#ffcd659e 38%,transparent 70%);opacity:0;transition:opacity .5s}
+.spread-bed .repair-halo{background-size:200% 100%}
+.spread-bed .repair-halo.halo-right{background-position:right}
+.spread-bed .repair-halo.lit{opacity:1}
+.spread-bed .vessel-outline{filter:drop-shadow(0 0 3px #ffd37e)}
+.spread-bed .aligned .vessel-outline{filter:drop-shadow(0 0 8px #ffe59b) brightness(1.2)}
+.spread-bed .shard-art,.spread-bed .fixed-sherd{filter:drop-shadow(0 2px 0 #ad7942) drop-shadow(2px 3px 2px #46251270)}
+.spread-bed .shard-grip{transform:translateZ(3px)}
+.spread-bed .collector-leaf,.spread-bed .reel-thread{box-shadow:none;transform-style:flat}
+.spread-bed .reel-cord{box-shadow:2px 2px 3px #5a311967}
+.spread-bed .paper-bloom{transform-origin:50% 100%;filter:drop-shadow(1px 2px 1px #5d301660)}
+.spread-bed .collector-seal{pointer-events:none}
+.spread-bed .silk-knot{pointer-events:none}
+
+.paper-theatre[data-phase] .spread-bed :is(.vessel-outline,.shard-art,.fixed-sherd,.repair-arrow,.silk-knot){filter:none}
+@media(prefers-reduced-motion:no-preference){
+ .spread-bed:not([inert]) :is(.repair-arrow,.silk-knot){animation:craft-beckon 1.7s ease-in-out 3}
+ @keyframes craft-beckon{50%{translate:0 -4px}}
+ .spread-bed:not([inert]) .gold-line:not([hidden]){animation:craft-gild .6s ease-out}
+ @keyframes craft-gild{0%{clip-path:inset(0 100% 0 0)}40%{filter:brightness(1.4) drop-shadow(0 0 6px #ffbf42)}100%{clip-path:inset(0)}}
+}
+/* With the flap shut the entire letter is inside the pocket. Its folds
+   become visible through the mouth as soon as the seal starts to open. */
+.gallery-env[data-state=sealed] .gallery-note .gallery-env-wall{visibility:hidden}
+.paper-theatre[data-phase] .gallery-env-base{box-shadow:0 2px #784638,0 5px 4px #50352855}
+
+.river-night:not([data-phase]) .painted-leaf .surface-band::after,.river-night:not([data-phase]) .cover-pastedown.painted-leaf::after{background-color:#17487a4f;background-blend-mode:normal,multiply}
+.river-night:not([data-phase]) .margin-count{color:#cedae1}
+
+/* The printed floor, edge and shadow share the flying leaf's
+   render pass. Keep the transparent paper hit boxes and all live hinges. */
+.scene-edition .paper-theatre[data-bed] .curl-viewport{z-index:0}
+.scene-edition .paper-theatre[data-bed] .theatre-viewport{z-index:1}
+/* Leave the empty page-bank boxes pickable to catch a moving leaf. */
+.paper-theatre[data-bed] :is(.case-board,.case-spine,.read-stack,.page-edge,.table-receiver,.bent-paper,.sweep-bank),
+.paper-theatre[data-bed][data-phase=turn] .gallery-mount{visibility:hidden}
+
+/* Night falls on the printed paper too, without flattening the live lanterns. */
+.paper-theatre[data-bed][data-chapter=intro]:not([data-phase]) .sheet-canvas{transition:filter .58s}
+.paper-theatre[data-bed].river-night[data-chapter=intro]:not([data-phase]) .sheet-canvas{filter:brightness(.70) saturate(.88) hue-rotate(8deg)}

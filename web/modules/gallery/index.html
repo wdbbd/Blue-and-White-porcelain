@@ -3,23 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>青花一线 · 制瓷工序</title>
+<title>水火成器 · 制瓷工序｜青花有章</title>
 <meta name="description" content="跟着一只玉壶春瓶走完八道制瓷工序：揉泥、拉坯、利坯、画坯、施釉、装匣、烧成、开窑——3D 交互演示，可亲手画坯、亲手烧一窑。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="青花一线 · 制瓷工序">
+<meta property="og:title" content="水火成器 · 制瓷工序｜青花有章">
 <meta property="og:description" content="从一团泥到出窑的八道工序，3D 交互演示：亲手画坯、亲手烧一窑。">
 <link rel="stylesheet" href="../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../assets/css/base.css">
 <link rel="stylesheet" href="../../assets/css/nav.css">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;600;700&display=swap">
+<meta name="theme-color" content="#100f0d">
 <script src="libs/three.min.js"></script>
 <style>
 /* ===== 基础 ===== */
 *,*::before,*::after{box-sizing:border-box}
 :root{
   --pad:clamp(24px,7.2vw,132px);
-  --lead:clamp(32px,15vw,300px);
+  --lead:clamp(32px,13vw,300px);
+  --column:min(36vw,454px);
   --nav-h:76px;
+  --scroll-unit:1vh;
+  --step-run:calc(105 * var(--scroll-unit));
   --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
   --bg:#100f0d;
   --paper:#efeae0;
@@ -31,6 +34,7 @@
   --mute:rgba(236,230,218,.62);
   --hair:rgba(236,230,218,.15);
 }
+@supports (height:1svh){:root{--scroll-unit:1svh}}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--bg);color:var(--text);
@@ -52,8 +56,16 @@ button{font-family:inherit}
   background:
     radial-gradient(72% 60% at 63% 43%, #36322b 0%, #241f19 40%, #14120f 74%, #0d0c0a 100%);
 }
+/* Both sticky layers release at the same edge. The last step is scroll
+   travel behind the finished piece, never a blank screen below it. */
+.journey{position:relative}
+.journey::after{content:"";display:block;height:var(--step-run)}
+.scene-track{
+  position:absolute;inset:calc(0px - var(--nav-h)) 0 0;
+  z-index:1;pointer-events:none;
+}
 #scene{
-  position:fixed;inset:0;z-index:1;width:100%;height:100%;
+  position:sticky;top:0;width:100%;height:100vh;height:100dvh;
   display:block;pointer-events:none;touch-action:pan-y;
 }
 #scene.paintable{pointer-events:auto;cursor:crosshair;touch-action:none}
@@ -68,14 +80,14 @@ button{font-family:inherit}
   display:flex;flex-direction:column;justify-content:center;
   padding:0 var(--lead);pointer-events:none;
 }
-.hero::before{
-  content:"";position:absolute;left:var(--lead);top:0;width:1px;height:0;
-  background:linear-gradient(var(--hair),transparent);
-  animation:line 1.4s cubic-bezier(.22,1,.36,1) .1s both;
+.chapter-tag{display:flex;gap:.9em;align-items:center;color:#da9161;font-size:clamp(13px,1.05vw,18px);font-weight:600;letter-spacing:.12em;margin:0 0 1.15em}
+.chapter-tag:before{content:"";width:1.55em;height:1px;background:currentColor}
+.hero h1 span{
+  display:inline-block;vertical-align:top;writing-mode:vertical-rl;font:600 .19em/1.28 var(--serif);color:#da9161;
+  letter-spacing:.1em;padding:.18em .06em .07em;margin:.32em 0 0 .16em;border:1px solid;outline:1px solid;outline-offset:2px;transform:rotate(-4deg);
 }
-@keyframes line{to{height:26vh}}
 .hero h1{
-  margin:0 0 26px;font-weight:600;color:#f4efe7;font-size:clamp(48px,7vw,106px);
+  margin:0 0 26px;font-weight:600;color:#f4efe7;font-size:clamp(48px,5.3vw,94px);
   line-height:1.04;letter-spacing:.1em;text-indent:-.06em;
   animation:rise 1s cubic-bezier(.22,1,.36,1) .18s both;
 }
@@ -96,7 +108,6 @@ button{font-family:inherit}
   font-size:12.5px;letter-spacing:.16em;color:rgba(236,230,218,.56);
   transition:opacity .5s ease;
 }
-body.stageing .cue{opacity:0;pointer-events:none}
 .cue svg{width:11px;height:26px;overflow:visible;opacity:.7}
 .cue svg path{stroke:currentColor;stroke-width:1;fill:none}
 .cue svg path.head{stroke:var(--cobalt-lit);animation:drop 2.8s cubic-bezier(.4,0,.2,1) infinite}
@@ -104,21 +115,23 @@ body.stageing .cue{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.cue svg path.head{animation:none}}
 
 /* ===== 滚动区（只提供长度） ===== */
-.track{position:relative;height:840vh;height:840svh;pointer-events:none}
+.track{position:relative;height:calc(8 * var(--step-run));pointer-events:none}
 
 /* ===== 工序界面 ===== */
+/* Keep the steps, copy and live readouts in one column. The navigation
+   always has its own row, even on the first frame of a reverse scroll. */
 .stageui{
   position:fixed;inset:0;z-index:5;pointer-events:none;
-  opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s;
+  display:grid;grid-template-columns:var(--column);grid-template-rows:auto minmax(0,1fr) auto;
+  padding:calc(var(--nav-h) + 2vh) 0 clamp(18px,5vh,56px) var(--lead);
+  opacity:0;visibility:hidden;
 }
-.stageui.on{opacity:1;visibility:visible}
-
-.topbar{position:absolute;top:0;left:0;right:0;padding:calc(var(--nav-h) + 16px) var(--lead) 0;transition:padding-top .45s cubic-bezier(.22,1,.36,1)}
-body.navaway .topbar{padding-top:26px}
-.steps{display:flex;justify-content:flex-end;gap:clamp(12px,1.9vw,32px)}
+.stageui.on{visibility:visible}
+.topbar,.panels,.hud{grid-column:1;min-width:0}
+.steps{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .step{
   pointer-events:auto;background:none;border:0;padding:4px 2px;
-  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.5;
   color:rgba(236,230,218,.42);cursor:pointer;
   transition:color .35s ease;text-align:left;
 }
@@ -127,24 +140,11 @@ body.navaway .topbar{padding-top:26px}
 .step:hover{color:rgba(236,230,218,.66)}
 .step.on{color:#f3ede1}
 .step.on .n{color:var(--cobalt-lit)}
-.scrim{
-  position:absolute;left:0;right:0;bottom:0;height:44vh;pointer-events:none;
-  background:linear-gradient(transparent,rgba(13,12,10,.72) 62%,rgba(13,12,10,.92));
-  opacity:0;transition:opacity .4s ease;
-}
-
 /* 工序文字 */
-.panels{
-  position:absolute;left:var(--lead);top:0;bottom:0;
-  width:min(408px,37vw);display:grid;align-content:center;
-}
-.panel{
-  grid-area:1/1;align-self:center;width:100%;
-  opacity:0;visibility:hidden;transform:translateY(13px);
-  transition:opacity .45s ease,transform .62s cubic-bezier(.22,1,.36,1);
-  pointer-events:none;
-}
-.panel.on{opacity:1;visibility:visible;transform:none}
+.panels{align-self:center}
+.panel{display:none}
+.panel.on{display:block;animation:stage-in .28s ease-out}
+@keyframes stage-in{from{opacity:.3;transform:translateY(5px)}}
 .panel h2{
   margin:0 0 17px;font-weight:600;line-height:1.5;letter-spacing:.015em;
   color:#f4efe7;font-size:clamp(26px,2.3vw,34px);text-wrap:balance;
@@ -202,13 +202,13 @@ body.navaway .topbar{padding-top:26px}
 .curve svg{display:block;width:100%;height:auto;overflow:visible}
 .curve figcaption{
   margin-top:10px;font-size:12px;letter-spacing:.09em;color:rgba(236,230,218,.5);
-  display:flex;justify-content:space-between;
+  display:flex;justify-content:space-between;gap:0 10px;flex-wrap:wrap;
 }
+.curve #temph{white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* 读数 */
 .hud{
-  position:absolute;left:var(--lead);right:var(--lead);bottom:26px;
-  display:flex;align-items:flex-end;gap:clamp(16px,3.6vw,52px);
+  position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
 }
 .hud::before{content:"";position:absolute;left:0;right:0;top:-13px;height:1px;background:var(--hair)}
 .hud .c{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -220,11 +220,11 @@ body.navaway .topbar{padding-top:26px}
 
 /* ===== 落款 ===== */
 .final{
-  position:relative;z-index:2;min-height:100vh;min-height:100svh;
-  display:flex;align-items:flex-end;padding:0 var(--lead) 13vh;
+  position:sticky;top:0;z-index:2;height:100vh;height:100dvh;
+  display:grid;grid-template-columns:56% 44%;place-items:center;
   pointer-events:none;
 }
-.final .copy{max-width:440px}
+.final .copy{width:var(--column);max-width:440px}
 .final h2{
   margin:0 0 22px;font-weight:600;line-height:1.5;
   color:#f4efe7;font-size:clamp(28px,3.1vw,44px);letter-spacing:.02em;text-wrap:balance;
@@ -242,8 +242,14 @@ body.navaway .topbar{padding-top:26px}
   cursor:pointer;transition:background .25s,color .25s,border-color .25s;
 }
 .btn:hover{background:rgba(236,230,218,.9);color:#14120f;border-color:rgba(236,230,218,.9)}
+/* 落款处两颗按钮并排：回看这一窑 / 进入创作工坊 ↗ */
+.final-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.final-actions a.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  text-decoration:none;line-height:normal; /* 与 <button class="btn"> 等高 */
+}
 .turnhint{
-  position:absolute;right:var(--lead);bottom:9vh;display:flex;align-items:center;gap:9px;
+  position:absolute;left:70%;bottom:4.5vh;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:9px;
   font-size:12.5px;letter-spacing:.1em;color:rgba(236,230,218,.52);
 }
 .turnhint svg{width:22px;height:12px;overflow:visible}
@@ -252,7 +258,7 @@ body.navaway .topbar{padding-top:26px}
 /* ===== 工艺说明（纸面） ===== */
 .craft{
   position:relative;z-index:3;background:var(--paper);color:var(--ink);
-  padding:clamp(74px,11vw,152px) max(var(--lead),calc((100% - 1020px) / 2)) clamp(58px,7vw,104px);
+  padding:clamp(36px,6vh,72px) max(var(--lead),calc((100% - 1020px) / 2)) clamp(58px,7vw,104px);
 }
 .craft h2{
   margin:0 0 26px;font-weight:600;line-height:1.5;letter-spacing:.02em;
@@ -354,12 +360,16 @@ body.navaway .topbar{padding-top:26px}
 }
 .foot .mark{margin:0 0 16px;font-size:clamp(20px,2.3vw,28px);letter-spacing:.18em;color:#ece6da}
 .foot p{margin:0;max-width:46em}
+.foot .more{margin-top:1em;display:flex;flex-wrap:wrap;gap:.5em 1.8em;color:var(--text)}
+.foot .more a:hover{color:#da9161}
 /* ===== 导航（与首页顶栏同一套语言· 仅本页） ===== */
 body[data-page="gallery"] .nav,
 body[data-page="gallery"] .nav.solid{
-  background:linear-gradient(180deg,rgba(9,10,12,.92),rgba(9,10,12,.5) 62%,rgba(9,10,12,0));
+  background:linear-gradient(180deg,rgba(9,10,12,.96),rgba(9,10,12,.72) 60%,rgba(9,10,12,0));
   border-bottom:0;
 }
+/* On return from the notes, let the rim clear the header before it slides in. */
+body[data-page="gallery"].between-scenes .nav:not(:focus-within){transform:translateY(-102%)}
 body[data-page="gallery"] .nav-in{max-width:none;padding:0 clamp(18px,5vw,72px)}
 body[data-page="gallery"] .brand{gap:9px}
 body[data-page="gallery"] .brand-cn{font-size:17px;letter-spacing:.3em;color:#f4efe7;transition:color .4s ease}
@@ -374,22 +384,25 @@ body[data-page="gallery"] .nav-en{display:none}
 body[data-page="gallery"] .nav-l.on::after{left:0;right:0;bottom:0;height:1px;background:rgba(236,230,218,.5)}
 
 /* 进入纸面段：导航换成纸色底 + 墨蓝字 */
-body.papermode .nav,
-body.papermode .nav.solid{
+body[data-page="gallery"].papermode .nav,
+body[data-page="gallery"].papermode .nav.solid{
   background:linear-gradient(180deg,rgba(247,244,237,.97),rgba(247,244,237,.8) 58%,rgba(247,244,237,0));
 }
-body.papermode .brand-cn{color:#1d3f66}
-body.papermode .brand-en{color:#7a9e9e}
-body.papermode .nav-cn{color:rgba(28,37,54,.68)}
-body.papermode .nav-l:hover .nav-cn{color:#22456e}
-body.papermode .nav-l.on .nav-cn{color:#1d3f66}
-body.papermode .nav-l.on::after{background:#22456e}
+body[data-page="gallery"].papermode .burger{border-color:var(--hair)}
+body[data-page="gallery"].papermode .burger span{background:#1d3f66}
+body[data-page="gallery"].papermode .brand-cn{color:#1d3f66}
+body[data-page="gallery"].papermode .brand-en{color:#7a9e9e}
+body[data-page="gallery"].papermode .nav-cn{color:rgba(28,37,54,.68)}
+body[data-page="gallery"].papermode .nav-l:hover .nav-cn{color:#22456e}
+body[data-page="gallery"].papermode .nav-l.on .nav-cn{color:#1d3f66}
+body[data-page="gallery"].papermode .nav-l.on::after{background:#22456e}
 body[data-page="gallery"] .burger{border-color:rgba(236,230,218,.26)}
 body[data-page="gallery"] .burger span{background:rgba(236,230,218,.82)}
 @media (max-width:860px){
   body[data-page="gallery"] .nav-list{background:#0e0f11;border-bottom:1px solid rgba(236,230,218,.1);gap:0}
   body[data-page="gallery"] .nav-l{padding:13px 10px;align-items:baseline}
   body[data-page="gallery"] .nav-cn{font-size:15px}
+  body[data-page="gallery"].papermode .nav-list{background:var(--paper)}
   body[data-page="gallery"] .nav-l.on{background:rgba(236,230,218,.06)}
   body[data-page="gallery"] .nav-l.on::after{display:none}
 }
@@ -414,78 +427,160 @@ footer.foot:last-of-type .foot-s{color:rgba(236,230,218,.5);font-size:13px}
 .fb p{margin:0 auto;max-width:24em;font-size:13px;line-height:2;color:rgba(236,230,218,.6)}
 
 /* ===== 响应式 ===== */
-@media (max-width:880px){
-  :root{--lead:22px}
-  .scrim{
-    opacity:1;height:62vh;
-    background:linear-gradient(to top,var(--bg) 26%,rgba(16,15,13,.9) 52%,rgba(16,15,13,.3) 82%,transparent 100%);
+@media (min-width:881px) and (max-width:1170px){
+  :root{--lead:7vw;--column:40vw}
+  .step .nm{font-size:12px;letter-spacing:.04em}
+}
+@media (min-width:881px) and (max-height:840px){
+  :root{--nav-h:62px}
+  .stageui{padding-top:calc(var(--nav-h) + 8px);padding-bottom:20px}
+  .panel h2,.final h2{font-size:27px;line-height:1.35;margin-bottom:12px}
+  .panel p,.final p{font-size:15px;line-height:1.7;margin-bottom:9px;max-width:none}
+  .panel dl,.final dl{margin:12px 0 0;padding-top:9px;gap:2px 14px}
+  .final dl{margin-bottom:18px}
+  .panel :is(.brush,.hint,.ticks,.curve){margin-top:9px}
+  .curve{padding-top:6px;max-width:275px}
+  .curve figcaption{margin-top:5px;font-size:11px;letter-spacing:.025em}
+  .hud .c{gap:0}
+}
+@media (min-width:881px) and (max-height:700px){
+  .panel:has(.curve,.brush) dl{grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,auto);line-height:1.3;max-width:none}
+  .panel:has(.curve,.brush) dd{text-align:left;font-size:13px}
+  .panel h2{font-size:24px}
+  .panel p{font-size:14px}
+  .hud .c{flex-direction:row;gap:6px;align-items:baseline}
+  .hud .c b{letter-spacing:0}
+  .hud .c span{font-size:13px}
+  .hud::before{top:-6px}
+  .curve svg{max-height:80px}
+}
+@media (max-width:880px) and (orientation:portrait), (max-width:519px){
+  :root{--lead:clamp(16px,5vw,36px);--nav-h:56px;--column:100%}
+  .stageui{
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    padding:calc(var(--nav-h) + 5px) var(--lead) calc(18px + env(safe-area-inset-bottom));
   }
-  .hero{justify-content:flex-start;padding-top:13vh;padding-bottom:0}
-  .hero h1{font-size:clamp(40px,12vw,60px);margin-bottom:18px}
-  .lede{font-size:15.5px;line-height:1.9;max-width:19em}
-  .hero-note{margin-top:20px;font-size:12.5px}
-  .panels{
-    left:0;right:0;top:auto;bottom:0;width:auto;
-    padding:0 22px calc(20px + env(safe-area-inset-bottom));
-    align-content:end;
-  }
-  .panel{align-self:end}
-  .panel h2{font-size:24px;line-height:1.5}
-  .panel p{font-size:15px;line-height:1.85;max-width:100%}
-  .panel dl{max-width:100%;margin-top:14px;gap:4px 16px}
-  .panel .hint{margin-top:12px}
-  .panel .brush{margin-top:12px}
-  .curve{max-width:100%}
-  .hud{
-    top:calc(var(--nav-h) + 46px);bottom:auto;left:22px;right:auto;gap:16px;flex-wrap:wrap;
-    max-width:calc(100% - 44px);
-  }
+  .panels{grid-row:4;pointer-events:auto;touch-action:pan-y}
+  body[data-page="gallery"] #qing.qing-roamer{width:42px}
+  .hero{justify-content:flex-start;padding-top:7svh}
+  .hero h1{font-size:clamp(40px,12vw,60px);margin-bottom:15px}
+  .lede{font-size:15px;line-height:1.72;max-width:19em}
+  .hero-note{margin-top:14px;font-size:12.5px}
+  .panel h2,.final h2{font-size:clamp(21px,5.7vw,28px);line-height:1.38;margin-bottom:10px}
+  .panel p,.final p{font-size:15px;line-height:1.72;max-width:none;margin-bottom:7px}
+  .panel dl{grid-auto-flow:column;grid-template-columns:repeat(3,auto);grid-template-rows:auto auto;gap:2px 8px;margin-top:10px;padding-top:7px;max-width:none;line-height:1.5}
+  .panel dd{text-align:left;font-size:13px}
+  .panel :is(.hint,.brush,.ticks,.curve){margin-top:8px}
+  .panel .hint,.ticks{font-size:12px;line-height:1.5}
+  .brush button{padding:6px 10px}
+  .brush .chk{order:1}
+  .curve{max-width:100%;padding-top:5px}
+  .curve svg{max-height:12svh}
+  .curve figcaption{font-size:11px;letter-spacing:0;margin-top:2px}
+  .hud{grid-row:2;margin-top:7px;line-height:1.45;gap:4px}
   .hud::before{display:none}
-  .hud .c span{font-size:13.5px}
-  .step .nm{display:none}
-  .step .n{font-size:11px}
-  .steps{gap:14px}
-  .topbar{padding-top:calc(var(--nav-h) + 10px)}
-  body.navaway .topbar{padding-top:18px}
-  .hero{padding-bottom:8vh}
-  .final{align-items:flex-start;padding:56vh 22px 9vh}
-  .final .copy{max-width:100%}
-  .turnhint{right:22px;top:52vh;bottom:auto}
+  .hud .c{gap:2px}
+  .hud .c span{font-size:13px}
+  .step{gap:1px;align-items:center;min-width:30px}
+  .step .nm{font-size:11px;letter-spacing:.03em}
+  .step .n{font-size:10px}
+  .final{display:flex;align-items:flex-end;padding:0 var(--lead) max(4svh,env(safe-area-inset-bottom))}
+  .final .copy{max-width:none;display:flex;flex-direction:column}
+  .final dl{margin:14px 0 18px;gap:2px 12px;padding-top:10px;line-height:1.6;max-width:none}
+  .final .btn{padding:10px 16px}
+  .turnhint{position:static;order:-1;align-self:center;transform:none;font-size:12px;margin-bottom:1.5svh}
+}
+@media (max-width:880px) and (max-height:760px), (max-width:374px){
+  .panel p{font-size:14px;line-height:1.55}
+  .panel:has(.brush,.curve) dl{font-size:12px;line-height:1.2;padding-top:4px;margin-top:6px}
+  .panel .brush{gap:5px}
+  .brush button{font-size:12px;padding:6px 8px}
+}
+@media (max-width:880px) and (orientation:landscape) and (min-width:520px), (min-width:881px) and (max-height:545px){
+  :root{--nav-h:46px;--lead:5vw;--column:45vw}
+  .stageui{padding-block:calc(var(--nav-h) + 3px) 10px}
+  .steps{gap:2px}
+  .step .n{display:none}
+  .step .nm{font-size:12px;letter-spacing:0}
+  .panels{max-height:100%;overflow:auto;pointer-events:auto;touch-action:pan-y}
+  .panel dl{grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,auto);line-height:1.25;max-width:none;margin:7px 0;padding-top:4px}
+  .panel dd{text-align:left;font-size:12px}
+  .panel h2,.final h2{font-size:20px;line-height:1.3;margin:0 0 6px}
+  .panel p,.final p{font-size:13px;line-height:1.5;margin:0 0 5px;max-width:none}
+  .panel :is(.hint,.brush,.ticks,.curve){margin-top:5px;font-size:12px}
+  .brush button{font-size:12px;padding:5px 7px}
+  .hud .c{gap:0;line-height:1.5;flex-direction:column}
+  .hud .c span{font-size:12px}
+  .hud::before{top:-2px}
+  .hero h1{font-size:38px;margin-bottom:10px}
+  .chapter-tag{margin-bottom:8px;font-size:12px}
+  .lede{font-size:14px;line-height:1.56}
+  .cue{bottom:3vh}
+  .hero-note{margin-top:10px}
+  .final dl{margin:10px 0;line-height:1.4}
+  .final .btn{padding:7px 10px}
+}
+@media (min-width:520px) and (max-height:415px) and (orientation:landscape){
+  .final h2{font-size:18px;line-height:1.22}
+  .final p{font-size:12.5px;line-height:1.45}
+  .final dl{grid-template-columns:auto 1fr auto 1fr;gap:2px 8px;margin:6px 0 10px;padding-top:6px}
+  .final dt,.final dd{font-size:12px;white-space:nowrap}
+  .turnhint{font-size:11px;line-height:1.4}
+}
+@media (max-width:600px) and (orientation:portrait) and (max-height:690px), (max-width:519px) and (max-height:690px){
+  .panels{max-height:52dvh;overflow:auto}
+  .panel h2{font-size:19px;margin-bottom:6px}
+  .panel p{font-size:13.5px;line-height:1.48}
+  .panel .hint,.panel .ticks,.panel .brush{margin-top:4px}
+  .panel .curve svg{max-height:9svh}
+  .curve figcaption{font-size:10px;line-height:1.4}
+  .topbar .step{padding:1px}
+  .hud{margin-top:4px}
+  .hud .c span{font-size:12px}
+  .hero{padding-top:5svh}
+  .final h2{font-size:19px;margin-bottom:6px}
+  .final h2 br{display:none}
+  .final p{font-size:13.5px;line-height:1.5;margin-bottom:2px}
+  .final dl{grid-template-columns:auto 1fr auto 1fr;gap:3px 10px;margin:8px 0 12px;padding-top:6px}
+  .final dd{font-size:13px}
+  .final .btn{font-size:13px;padding:9px 12px}
+}
+@media (max-width:880px){
   .craft .grid{grid-template-columns:1fr;gap:14px}
   .atlas{grid-template-columns:1fr;gap:18px}
   .craft .item{padding:18px 18px 20px}
   .tl .row{grid-template-columns:1fr;gap:26px;padding-top:20px}
   .tl .node{padding-left:14px;padding-right:0}
   .tl .node::before{top:-14px;left:0}
-  .track{height:760vh;height:760svh}
+  :root{--step-run:calc(95 * var(--scroll-unit))}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .hero h1,.lede,.hero-note,.hero::before{animation:none}
-  .panel{transition-duration:.01ms}
-  .stageui{transition-duration:.01ms}
+  .hero h1,.lede,.hero-note,.chapter-tag{animation:none}
+  .panel.on{animation:none}
 }
 </style>
   <link rel="stylesheet" href="../../assets/css/assistant.css">
 </head>
 <body data-page="gallery">
 <div id="backdrop" aria-hidden="true"></div>
-<canvas id="scene" aria-hidden="true"></canvas>
+<div class="journey">
+  <div class="scene-track"><canvas id="scene" aria-hidden="true"></canvas></div>
 
 <section class="hero" id="hero">
-  <h1>青花一线</h1>
-  <p class="lede">一团泥，八道工序，一窑火。<br>往下滚，它会成为一只瓶。</p>
-  <p class="hero-note">轮盘上现在放着 3.2 kg 二元配方的泥</p>
+  <p class="chapter-tag">第二章　/　制瓷工序</p>
+  <h1>水火成器<span aria-hidden="true">青花</span></h1>
+  <p class="lede">一团泥，八道工序，一窑火。<br>跟小青一起，做一只玉壶春瓶。</p>
+  <p class="hero-note">轮盘上的瓷泥　/　3.2 kg</p>
   <div class="cue">
     <svg viewBox="0 0 11 26" aria-hidden="true"><path d="M5.5 0v22"/><path class="head" d="M1 18l4.5 6 4.5-6"/></svg>
-    <span>向下</span>
+    <span>向下滚动，开始揉泥</span>
   </div>
 </section>
 
 <section class="track" id="track" aria-hidden="true"></section>
 
 <div class="stageui" id="stageui">
-  <div class="scrim" aria-hidden="true"></div>
   <div class="topbar">
     <div class="steps" id="steps"></div>
   </div>
@@ -498,7 +593,7 @@ footer.foot:last-of-type .foot-s{color:rgba(236,230,218,.5);font-size:13px}
   </div>
 </div>
 
-<section class="final" id="final">
+<section class="final" id="final" inert>
   <div class="copy">
     <h2>一只瓶，八道工序，<br>还有你那一笔。</h2>
     <p>钴沉在釉下面，隔着一层约零点八毫米的玻璃质。它刚画上去时是黑褐色，是这一窑的火把它叫成蓝。</p>
@@ -508,17 +603,21 @@ footer.foot:last-of-type .foot-s{color:rgba(236,230,218,.5);font-size:13px}
       <dt>通高</dt><dd>320 mm</dd>
       <dt>收缩</dt><dd>约一成七</dd>
     </dl>
-    <button class="btn" id="replay" type="button">回看这一窑</button>
+    <div class="final-actions">
+      <button class="btn" id="replay" type="button">回看这一窑</button>
+      <a class="btn" href="../ai/index.html">进入创作工坊 ↗</a>
+    </div>
     <div class="turnhint" aria-hidden="true">
       <svg viewBox="0 0 22 12"><path d="M0 6h20"/><path d="M5 1.5L0 6l5 4.5"/><path d="M17 1.5L22 6l-5 4.5"/></svg>
       <span>按住左右拖，转过来看</span>
     </div>
   </div>
 </section>
+</div>
 
 <section class="craft" id="craft">
   <header class="craft-head">
-    <p class="eyebrow reveal"><span>附记</span><b></b><span>NOTES</span></p>
+    <p class="eyebrow"><span>附记</span><b></b><span>NOTES</span></p>
     <h2 class="reveal" data-delay="80">这只瓶是编的，<br>这些不是。</h2>
     <p class="lead reveal" data-delay="150">页面里的师父、编号和这一窑的成败都不存在。八道工序的顺序、泥料的配方、钴料的来路，以及火里那二十四小时，是真的。</p>
   </header>
@@ -573,8 +672,9 @@ footer.foot:last-of-type .foot-s{color:rgba(236,230,218,.5);font-size:13px}
 </section>
 
 <footer class="foot">
-  <p class="mark">青花一线</p>
-  <p>本页是一次虚构的开窑记录：器物、工序时长与成败都由页面自建，工艺细节取自景德镇传统手工青花。页面用 three.js 实时渲染，建议在桌面浏览器观看。</p>
+  <p class="mark">青花有章 · 水火成器</p>
+  <p>本页是一次虚构的开窑记录：器物、工序时长与成败都由页面自建，工艺细节取自景德镇传统手工青花。</p>
+  <p class="more"><a href="../../index.html#process">返回立体书</a><a href="../timeline/immersive/walk/index.html">时间长廊</a><a href="../library/index.html">资料库</a></p>
 </footer>
 
 <div class="fb" id="fb">
@@ -1045,6 +1145,7 @@ function buildBase(){
 }
 const baseStrokes=buildBase();
 const userStrokes=[];
+let inkFront=null;
 
 /* 参考纹样（浅描的缠枝） */
 const guideCv=(function(){
@@ -1189,6 +1290,13 @@ function paintEnd(){
 }
 function afterBrush(){
   ticksEl.textContent='已落 '+userStrokes.length+' 笔';
+  // Average on the circle: marks on opposite sides of the UV seam are neighbours.
+  let x=0,z=0;
+  for(const stroke of userStrokes){
+    const angle=stroke.dabs[stroke.dabs.length>>1].x/PW*Math.PI*2;
+    x+=Math.sin(angle);z+=Math.cos(angle);
+  }
+  inkFront=userStrokes.length?-Math.atan2(x,z):null;
   lastHud='';
 }
 
@@ -1210,24 +1318,47 @@ const CAM=[
 
 let pRaw=0,pS=0,curIdx=-1,spin=0,spinSpeed=0,centred=0,holding=false;
 let yaw=0,yawTarget=0,pointerMode=null,dragX=0,touchPaint=false;
-let vh=0,trackTop=0,trackSpan=1,craftTop=1e9,lastT=0,clock=0;
-let lastHud='',tempShown=20,geomKey='',heroFade=-1;
-const heroEl=document.getElementById('hero');
+let vh=0,trackTop=0,trackSpan=1,journeyEnd=0,lastT=0,clock=0;
+let lastHud='',tempShown=20,geomKey='';
+const heroEl=document.getElementById('hero'),finalEl=document.getElementById('final');
+const journeyEl=document.querySelector('.journey'),trackEl=document.getElementById('track');
+const readouts=document.getElementById('hud'),note=heroEl.querySelector('.hero-note'),turnHint=finalEl.querySelector('.turnhint');
+const stacked=matchMedia('(max-width:880px) and (orientation:portrait), (max-width:519px)');
+let frame,entrance=0,exit=0;
+// Only measure when content or viewport dimensions change, never during a spin.
+function frameScene(){
+  const nav=document.getElementById('nav')?.offsetHeight||0;
+  frame={width:canvasEl.clientWidth,height:canvasEl.clientHeight,top:nav+10,hero:note.offsetTop+note.offsetHeight+12,
+    start:readouts.offsetTop+readouts.offsetHeight+9,end:panelsEl.offsetTop-12,final:turnHint.offsetTop-10,axis:turnHint.offsetLeft};
+}
+function showSection(el,amount){
+  const value=String(Math.round(amount*1000)/1000);
+  if(el.style.opacity!==value)el.style.opacity=value;
+  const inert=amount<.05;if(el.inert!==inert)el.inert=inert;
+}
+function syncStory(){
+  const y=window.scrollY,remaining=(trackTop+trackSpan-y)/(trackSpan/STAGES.length);
+  // On a phone the vessel must stay below the readouts until they have faded.
+  entrance=smooth(.13,.46,y/vh);exit=1-smooth(0,stacked.matches?.09:.30,remaining);
+  showSection(heroEl,1-smooth(.015,.24,y/vh));
+  showSection(finalEl,1-smooth(0,.09,remaining));
+  const active=smooth(.24,.41,y/vh)*smooth(.09,.21,remaining);
+  showSection(stageui,active);stageui.classList.toggle('on',active>0);
+}
 
 const C_IN_RAW=new THREE.Color(0xdcd3bd);
 const C_IN_FIRED=new THREE.Color(0xf8f4ea);
 
 function measure(){
   vh=window.innerHeight;
-  const tr=document.getElementById('track');
-  const rect=tr.getBoundingClientRect();
+  const rect=trackEl.getBoundingClientRect();
   trackTop=rect.top+window.scrollY;
   trackSpan=Math.max(1,rect.height);
-  const craft=document.getElementById('craft');
-  craftTop=craft.getBoundingClientRect().top+window.scrollY;
+  journeyEnd=journeyEl.getBoundingClientRect().bottom+window.scrollY;
+  frameScene();syncStory();
 }
 function resize(){
-  const w=window.innerWidth,h=window.innerHeight;
+  const w=canvasEl.clientWidth,h=canvasEl.clientHeight;
   renderer.setSize(w,h,false);
   camera.aspect=w/Math.max(h,1);
   camera.updateProjectionMatrix();
@@ -1237,7 +1368,7 @@ function readP(){
   return clamp((window.scrollY-trackTop)/trackSpan,0,1)*8;
 }
 function jumpTo(i){
-  window.scrollTo({top:trackTop+((i+0.45)/8)*trackSpan,behavior:'smooth'});
+  window.scrollTo({top:trackTop+((i+0.45)/8)*trackSpan,behavior:REDUCED?'instant':'smooth'});
 }
 
 function updateGeom(sh,wob){
@@ -1253,25 +1384,32 @@ function applyCamera(sh,p,dt){
   const i=clamp(Math.floor(p),0,7);
   const t=clamp(p-i,0,1), e=t*t*(3-2*t);
   const A=CAM[i],B=CAM[Math.min(i+1,7)];
-  const tall=camera.aspect<0.95;
-  let fill=lerp(A.hf,B.hf,e),wf=lerp(A.wf,B.wf,e);
-  const look=lerp(A.look,B.look,e),elev=lerp(A.elev,B.elev,e);
-  if(tall){ fill*=0.48; wf*=0.90; }
-  const tanV=Math.tan(camera.fov*Math.PI/360);
-  const tanH=tanV*camera.aspect;
-  const dH=sh.h/(fill*2*tanV);
-  const maxR=Math.max.apply(null,sh.r);
-  const dW=(2*maxR)/(wf*2*tanH);
-  const dist=Math.max(dH,dW,0.18);
-  const visW=2*dist*tanH;
-  const offX=camera.aspect>1.06?-0.16*visW:0;
-  const visH=2*dist*tanV;
-  const up=tall?(lerp(-0.10,0.22,smooth(0,0.9,p))):0;
-  const ty=sh.h*look-up*visH;
+  const {width:w,height:h}=frame;
+  let top=Math.max(frame.top+6,h*.10),bottom=h*.91,cx=lerp(w*.68,frame.axis,exit);
+  if(stacked.matches){
+    cx=w/2;
+    top=lerp(lerp(frame.hero,frame.start,entrance),frame.top,exit);
+    bottom=lerp(lerp(h*.88,frame.end,entrance),frame.final,exit);
+  }
+  // Fit both the mouth and the front edge of the wheel. Shift the film,
+  // not the target, so rotation and picking use the same optical centre.
+  const tanV=Math.tan(camera.fov*Math.PI/360),tanH=tanV*w/h;
+  const elev=lerp(lerp(A.elev,B.elev,e),.215,exit),ce=Math.cos(elev),se=Math.sin(elev);
+  const ty=sh.h*lerp(A.look,B.look,e)-.008;
+  const safe=Math.max(1,bottom-top)*tanV/h,r=Math.max(.098,...sh.r);
+  const fill=lerp(A.hf,B.hf,e),wf=stacked.matches?.65:lerp(A.wf,B.wf,e);
+  let dist=Math.max(sh.h/(fill*2*tanV),r/(wf*tanH)+r,.18);
+  for(const y of [-.016-ty,sh.h-ty])for(const z of [-r,r]){
+    dist=Math.max(dist,y*se+z*ce+Math.abs(y*ce-z*se)/safe);
+  }
+  // Pull back as the neck forms, keeping the wheel, glaze and paint hit area together.
+  dist*=1+smooth(1,2.5,p)*(stacked.matches?.04:.105);
+  const ox=w/2-cx,oy=(h-top-bottom)/2;
+  if(!camera.view||camera.view.offsetX!==ox||camera.view.offsetY!==oy||camera.view.fullWidth!==w||camera.view.fullHeight!==h)
+    camera.setViewOffset(w,h,ox,oy,w,h);
   yaw+=(yawTarget-yaw)*(1-Math.exp(-6*dt));
-  const ce=Math.cos(elev);
-  camera.position.set(offX+Math.sin(yaw)*ce*dist,ty+Math.sin(elev)*dist,Math.cos(yaw)*ce*dist);
-  camera.lookAt(offX,ty,0);
+  camera.position.set(Math.sin(yaw)*ce*dist,ty+se*dist,Math.cos(yaw)*ce*dist);
+  camera.lookAt(0,ty,0);
 }
 
 function hudVals(idx,loc,sh){
@@ -1294,7 +1432,12 @@ function updateUI(idx,loc,sh){
   if(idx!==curIdx){
     curIdx=idx;
     for(let i=0;i<panelEls.length;i++) panelEls[i].classList.toggle('on',i===idx);
-    for(let i=0;i<stepEls.length;i++) stepEls[i].classList.toggle('on',i===idx);
+    for(let i=0;i<stepEls.length;i++){
+      stepEls[i].classList.toggle('on',i===idx);
+      if(i===idx)stepEls[i].setAttribute('aria-current','step');else stepEls[i].removeAttribute('aria-current');
+    }
+    if(panelsEl.scrollTop)panelsEl.scrollTop=0;
+    if(stacked.matches)frameScene();
     if(idx!==3){ touchPaint=false; const tb=document.getElementById('tpaint'); if(tb) tb.textContent='开始画'; }
   }
 
@@ -1318,26 +1461,17 @@ function updateUI(idx,loc,sh){
     }
   }
 
-  const paintOK=(idx===3)&&spinSpeed<0.12&&(!TOUCH||touchPaint);
+  const paintOK=idx===3&&spinSpeed<0.12&&(!TOUCH||touchPaint);
   if(paintOK!==canvasEl.classList.contains('paintable')) canvasEl.classList.toggle('paintable',paintOK);
 
-  const turnOK=(window.scrollY>trackTop+trackSpan-vh*0.62)&&(window.scrollY<craftTop-vh*0.35);
+  const turnOK=exit>.5&&window.scrollY<journeyEnd;
   if(turnOK!==canvasEl.classList.contains('turnable')){
     canvasEl.classList.toggle('turnable',turnOK);
     if(!turnOK) yawTarget=0;
   }
 
-  const holdOK=(idx===0)&&!TOUCH;
+  const holdOK=idx===0&&!TOUCH;
   if(holdOK!==canvasEl.classList.contains('holding')) canvasEl.classList.toggle('holding',holdOK);
-
-  const uiOn=(window.scrollY>trackTop-vh*0.55)&&(window.scrollY<trackTop+trackSpan-vh*0.55);
-  if(uiOn!==stageui.classList.contains('on')){
-    stageui.classList.toggle('on',uiOn);
-    document.body.classList.toggle('stageing',uiOn);
-  }
-  /* 首屏文字随舞台点亮一起退场，避免两段文字撞在一起 */
-  const hf=clamp((window.scrollY-(trackTop-vh*0.62))/(vh*0.11),0,1);
-  if(hf!==heroFade){heroFade=hf;heroEl.style.opacity=(1-hf).toFixed(3);}
 }
 
 function tick(now){
@@ -1347,10 +1481,7 @@ function tick(now){
   lastT=now; clock+=dt;
 
   const y=window.scrollY;
-  if(y>craftTop-vh*0.55){   // 纸面已经盖住舞台，停渲染
-    if(stageui.classList.contains('on')) stageui.classList.remove('on');
-    return;
-  }
+  if(y>=journeyEnd)return; // the wheel has scrolled completely out
 
   pRaw=readP();
   pS+=(pRaw-pS)*(1-Math.exp(-9*dt));
@@ -1366,6 +1497,13 @@ function tick(now){
   spinSpeed+=(target-spinSpeed)*(1-Math.exp(-3.4*dt));
   if(target===0&&Math.abs(spinSpeed)<0.02) spinSpeed=0;
   spin+=spinSpeed*dt;
+  // Present the painted side, or the nearest of the four flowers on an untouched vase.
+  // The camera yaw remains independent so the reader can turn the finished piece.
+  if(pRaw>7.4){
+    const period=inkFront===null?Math.PI/2:Math.PI*2;
+    const delta=(inkFront??-Math.PI/8)-spin;
+    spin+=(delta-Math.round(delta/period)*period)*(REDUCED?1:1-Math.exp(-6*dt));
+  }
   potGroup.rotation.y=spin;
   wheel.rotation.y=spin;
 
@@ -1416,8 +1554,8 @@ function tick(now){
   rimL.intensity=1.0*(1-0.78*glow);
   fireL.intensity=glow*0.9;
 
-  applyCamera(sh,pS,dt);
   updateUI(idx,loc,sh);
+  applyCamera(sh,pS,dt);
 
   renderer.render(scene,camera);
 }
@@ -1499,11 +1637,14 @@ panelsEl.addEventListener('change',function(e){
 const replayBtn=document.getElementById('replay');
 if(replayBtn){
   replayBtn.addEventListener('click',function(){
-    window.scrollTo({top:trackTop+trackSpan*0.02,behavior:'smooth'});
+    window.scrollTo({top:trackTop+trackSpan*0.02,behavior:REDUCED?'instant':'smooth'});
   });
 }
 
+window.addEventListener('scroll',syncStory,{passive:true});
 window.addEventListener('resize',resize);
+const layoutObserver=new ResizeObserver(measure);
+for(const node of [journeyEl,heroEl,panelsEl,readouts,finalEl.querySelector('.copy')])layoutObserver.observe(node);
 window.addEventListener('orientationchange',function(){setTimeout(resize,260);});
 window.addEventListener('load',function(){resize();});
 
@@ -1514,23 +1655,30 @@ tick(performance.now());
 })();
 </script>
 <script src="../../assets/data/site.config.js?v=20261116"></script>
+<script>
+// This spread shares the book's destinations without changing other modules' menus.
+if(window.SITE)window.SITE={...window.SITE,name:'青花有章',nav:[
+  {id:'home',text:'首页',en:'Home',href:'index.html'},
+  {id:'gallery',text:'制瓷工序',en:'Craft',href:'modules/gallery/index.html?v=porcelain29'},
+  {id:'hall',text:'3D展馆',en:'Museum',href:'modules/exhibitions/index.html'},
+  {id:'library',text:'纹样库',en:'Patterns',href:'modules/library/index.html?view=patterns#filters'},
+  {id:'ai',text:'创作工坊',en:'Studio',href:'modules/ai/index.html'}
+]};
+</script>
 <script src="../../assets/js/site.js?v=20261116"></script>
 <script>
-/* 导航条收起时，工序条/读数贴回顶部，留出更多画面 */
+/* Keep the site navigation legible over the light appendix. */
 (function () {
   var nav = null, craft = null, tries = 0;
   function sync() {
-    document.body.classList.toggle('navaway', !!(nav && nav.classList.contains('hidden')));
-    if (!nav || !craft) return;
-    var nb = nav.getBoundingClientRect().height || 76;
     var c = craft.getBoundingClientRect();
-    document.body.classList.toggle('papermode', c.top <= nb && c.bottom >= nb);
+    document.body.classList.toggle('between-scenes', c.top < innerHeight-1 && c.top > nav.offsetHeight);
+    document.body.classList.toggle('papermode', c.top <= nav.offsetHeight && c.bottom >= nav.offsetHeight);
   }
   function bind() {
     nav = document.getElementById('nav');
     craft = document.getElementById('craft');
     if (!nav) { if (tries++ < 60) setTimeout(bind, 80); return; }
-    new MutationObserver(sync).observe(nav, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync);
     sync();
@@ -1539,6 +1687,6 @@ tick(performance.now());
   else bind();
 })();
 </script>
-<script src="../../assets/js/assistant.js"></script>
+<script src="../../assets/js/assistant.js?v=porcelain29"></script>
 </body>
 </html>

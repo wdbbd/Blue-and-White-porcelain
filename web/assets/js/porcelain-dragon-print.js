@@ -10,11 +10,12 @@
   // hit area on the part still exposed at the closed end of the slide.
   // Exit near the foot where the visible fore-edge is widest; the entire
   // blue tip stays over the paper at full draw, even on a narrow screen.
-  const TAB_TIP=42,GRIP_W=42,TIP_TO_GRIP=7,TAB_H=46,PULL_Y=H-13;
+  const TAB_TIP=46,GRIP_W=50,TIP_TO_GRIP=10,TAB_H=46,PULL_Y=H-13;
   // Page-space crease, measured at the middle of the bottom rail. On the
   // default reading desk the frame faces the reader with a slight rightward dip.
   // Keep the folded top-right corner inside the fore-edge and above the text.
   const LEFT=44,FOOT=304,TURN=21;
+  const cueText=back=>back?'左推看青龙':'右拉看白龙';
   const spine='M37 91C60 102 76 85 69 73C66 66 49 63 48 51C47 35 65 28 80 38C99 50 102 81 122 89C144 99 166 85 162 68C157 54 158 44 177 46';
   function print(reverse){
     const prefix=reverse?'sea':'cloud', pigment=reverse?'#f4ecda':'#244c74', rim=reverse?'#e6dcc2':'#1e4168',
@@ -60,9 +61,9 @@
     const tip=W+TAB_TIP-S, mid=PULL_Y;
     return impression=`<g transform="translate(${LEFT} ${FOOT-H}) rotate(${TURN} ${W/2} ${H})">
       <rect x="2" y="3" width="${W}" height="${H}" fill="#9e9984"/><rect x="${4-S}" y="8" width="${W-8}" height="${H-16}" fill="#c6d4ca" stroke="#93a59b"/>${lining(4-S,8)}
-      <path d="M${W-12} ${mid-TAB_H/2}H${tip-5}l5 7v${TAB_H-14}l-5 7H${W-12}Z" fill="#315978"/><path d="M${tip-11} ${mid-4}l4 4-4 4" fill="none" stroke="#eee6d1" stroke-width="1.5"/>
+      <path d="M${W-12} ${mid-TAB_H/2}H${tip-5}l5 7v${TAB_H-14}l-5 7H${W-12}Z" fill="#9b4230"/><path d="M${tip-17} ${mid}h11m-5-5 5 5-5 5" fill="none" stroke="#fff4d7" stroke-width="2.3"/>
       <rect width="${W}" height="${H}" fill="#d6dfd7" stroke="#677f82"/><rect x="3.5" y="3.5" width="${W-7}" height="${H-7}" fill="none" stroke="#8c9e96"/>${art}<path d="${seams}" stroke="#a3a797" fill="none" stroke-width=".65"/>
-      <g fill="#294a5a" font-family="SimSun,serif"><text x="${X}" y="16" font-size="11">观 龙 笺</text><text x="${W-X}" y="16" text-anchor="end" font-size="9">青花印样 · 肆</text><text x="${X}" y="${H-11}" font-size="12">云中青龙　／　海水白龙</text><text x="${W-X}" y="${H-11}" text-anchor="end" font-size="9" fill="#885c50">观纹</text></g></g>`;
+      <g fill="#294a5a" font-family="SimSun,serif"><text x="${X}" y="16" font-size="11">观 龙 笺</text><text x="${W-X}" y="16" text-anchor="end" font-size="9">青花印样 · 肆</text><text x="${X}" y="${H-11}" font-size="12">云中青龙　／　海水白龙</text><path d="M${W-121} ${H-27}h103l10 11-10 11H${W-121}Z" fill="#f5e6c8"/><text x="${W-116}" y="${H-10}" font-size="16" font-weight="bold" fill="#813d2c">${cueText(false)} →</text></g></g>`;
   }
-  window.PorcelainDragonPrint={W,H,X,Y,N,S,IW,IH,LEFT,FOOT,TURN,TAB_TIP,GRIP_W,TIP_TO_GRIP,TAB_H,PULL_Y,edging,prints,plate};
+  window.PorcelainDragonPrint={W,H,X,Y,N,S,IW,IH,LEFT,FOOT,TURN,TAB_TIP,GRIP_W,TIP_TO_GRIP,TAB_H,PULL_Y,cueText,edging,prints,plate};
 })();

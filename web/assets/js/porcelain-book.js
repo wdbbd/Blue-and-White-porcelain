@@ -10,7 +10,7 @@
   const label = document.getElementById('chapter-label');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 760px)');
-  const duration = 720;
+
   let index = 0;
   let busy = false;
   let pending = null;
@@ -29,7 +29,7 @@
     jumps.forEach((jump, item) => item === to ? jump.setAttribute('aria-current', 'page') : jump.removeAttribute('aria-current'));
     prev.disabled = to === 0;
     next.disabled = to === spreads.length - 1;
-    label.textContent = `${number(to + 1)} / ${number(spreads.length)} · ${spreads[to].dataset.title}`;
+    label.textContent = to === 0 ? '卷首 · 立体书目录' : `${number(to)} / ${number(spreads.length-1)} · ${spreads[to].dataset.title}`;
   }
 
   // Project a cylindrical paper curl into the page plane. Only the turning leaf is
@@ -56,8 +56,8 @@
     return result;
   }
   function refreshGrips(){grips.forEach((g,i)=>{g.hidden=i===0 ? index===0 : index===spreads.length-1;});}
-  function begin(to,options={}) {
-    if(window.inkStage){motion={from:index,to,options,focus:spreads[index].contains(document.activeElement),stage:true,p:0};book.classList.add('is-turning');window.inkStage.draw(index,to,0);return;}
+  function begin(to,options={},initial=0) {
+    if(window.inkStage){motion={from:index,to,options,focus:spreads[index].contains(document.activeElement),stage:true,p:initial};book.classList.add('is-turning');window.inkStage.draw(index,to,initial);return;}
     const from=index, older=spreads[from], newer=spreads[to], forward=to>from;
     const mobile=compact.matches, r=book.getBoundingClientRect(), w=mobile?r.width:r.width/2, h=r.height;
     const dir=mobile?1:(forward?1:-1), x0=(!mobile&&forward)?w:0;
@@ -142,7 +142,15 @@
     if(!ms){finish(end===1);return;}
     // Match the hand's release speed, then arrive at the stack with zero speed.
     const slope=wasDragging?limit(velocity*ms/(end-start),-.30,2.6):0;
-    const tick=now=>{if(motion!==m)return;const t=limit((now-startTime)/ms);
+    // Do not jump from a standing scene straight to the next one if a
+    // slow paint monopolises a frame. Normal refresh rates keep real time.
+    let last=startTime,elapsed=0;
+    const tick=now=>{if(motion!==m)return;
+      // Cap a late frame at about two refreshes while the hinges are moving.
+      // Only automatic travel is paced here: the pointer stays one-to-one.
+      const limitMs=m.stage?(m.p<.25||m.p>.75?34:42):88;
+      elapsed+=Math.max(0,Math.min(limitMs,now-last));last=now;
+      const t=limit(elapsed/ms);
       const eased=wasDragging?ease(t)+slope*t*(1-t)*(1-t):(.42*t+.58*ease(t));
       draw(limit(start+(end-start)*eased));if(t<1)frame=requestAnimationFrame(tick);else finish(end===1);};
     frame=requestAnimationFrame(tick);
@@ -161,6 +169,8 @@
     const link = event.target.closest('a[data-turn]');
     if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if(link.closest('.contents-page'))window.inkStage?.clearGesture();
+    if(link.closest('.contents-transcript'))document.querySelector('.dismiss-chapter')?.click();
     turn(Number(link.dataset.turn));
   });
   prev.addEventListener('click', () => turn(index - 1));
@@ -176,6 +186,7 @@
       event.preventDefault();window.inkStage.openVolume();return;
     }
     const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+    if (direction===-1 && index===0 && !busy && window.inkStage?.binding==='open'){event.preventDefault();window.inkStage.closeVolume();return;}
     if (direction && valid(index + direction)) { event.preventDefault(); turn(index + direction); }
   });
   grips.forEach((button,i)=>button.addEventListener('click',()=>{if(performance.now()>suppressUntil)turn(index+(i?1:-1));}));
@@ -218,7 +229,13 @@
 
   function stopStageTurn(){pending=null;pointer=null;if(motion)finish(false);}
   function showStageChapter(i){stopStageTurn();index=i;render(i,false);refreshGrips();window.inkStage.ready(i);}
-  window.inkReader={show:showStageChapter,stop:stopStageTurn,catchTurn(){if(!motion?.stage)return null;cancelAnimationFrame(frame);frame=0;pending=null;motion.manual=true;return {dir:Math.sign(motion.to-motion.from),to:motion.to,p:motion.p};},drag(to,p){if(!valid(to)||busy&&!motion?.manual)return;if(!busy){busy=true;begin(to);motion.manual=true;}if(motion?.manual&&!reduced.matches)draw(p);},release(commit,velocity=0){if(motion?.manual){motion.manual=false;settle(commit?1:0,true,velocity);}}};
+  window.inkReader={show:showStageChapter,stop:stopStageTurn,catchTurn(){if(!motion?.stage)return null;cancelAnimationFrame(frame);frame=0;pending=null;motion.manual=true;return {dir:Math.sign(motion.to-motion.from),to:motion.to,p:motion.p};},drag(to,p){
+    if(!valid(to)||busy&&!motion?.manual)return;
+    // Pick the first live grip immediately, without drawing a redundant flat
+    // frame. Pointer-up can also land on the same sample as the last move.
+    if(!busy){busy=true;begin(to,{},reduced.matches?0:p);motion.manual=true;return;}
+    if(motion?.manual&&!reduced.matches&&p!==motion.p)draw(p);
+  },release(commit,velocity=0){if(motion?.manual){motion.manual=false;settle(commit?1:0,true,velocity);}}};
   const guide = document.getElementById('book-guide');
   const assistant = document.getElementById('xq-assistant');
   const fab = assistant?.querySelector('.xq-fab');
@@ -233,7 +250,7 @@
       const activeInPanel = panel.contains(document.activeElement);
       panel.inert = !open;
       guide.setAttribute('aria-expanded', String(open));
-      if (!open && activeInPanel) guide.focus({preventScroll:true});
+      if (!open && activeInPanel) (document.getElementById('qing')||guide).focus({preventScroll:true});
     }).observe(assistant, {attributes:true, attributeFilter:['class']});
   }
   index = Math.max(0, hashIndex());

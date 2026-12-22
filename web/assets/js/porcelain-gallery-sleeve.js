@@ -37,13 +37,18 @@
  for(let i=1;i<lip.length;i++){const [x,y]=lip[i-1],[X,Y]=lip[i],u=[[x,y],[69,y],[X,Y],[69,Y]];parts('flap',u.map(([i,j])=>pt(228+i,1+j*180/182,spine+.24)),u);}
  const tile=(str,x,y)=>`<g transform="translate(${x} ${y})">${str}</g>`;
  const atlas='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="#b3795c"/>${Object.entries(positions).map(([name,pos])=>tile(art.stamp(name),...pos)).join('')}${names.map((m,i)=>`<rect x="${400+i%6*22}" y="${220+Math.floor(i/6)*22}" width="22" height="22" fill="${swatches[m]}"/>`).join('')}</svg>`);
- const data=new Float32Array(mesh.length*24),a=tilt*Math.PI/180,C=Math.cos(a),S=Math.sin(a);let cursor=0;
- for(const face of mesh)for(let i=0;i<4;i++){
-   const [x,y,z]=face.p[i],j=names.indexOf(face.mat),[u,v]=face.uv?face.uv[i].map((k,l)=>positions[face.mat][l]+k):[411+j%6*22,231+Math.floor(j/6)*22];
-   data.set([W/2+C*(x-W/2)-S*(y-H/2),H/2+S*(x-W/2)+C*(y-H/2),z,u/size,v/size,0],cursor);cursor+=6;}
+ // Lay every ply out in *leaf* coordinates once. A quad spanning the whole
+ // address panel would still be a rigid chord, even with its corners on the page.
+ const flat=[],a=tilt*Math.PI/180,C=Math.cos(a),S=Math.sin(a);
+ for(const face of mesh){const j=names.indexOf(face.mat),v=face.p.map(([x,y,z],i)=>{
+   const [u,v]=face.uv?face.uv[i].map((k,l)=>positions[face.mat][l]+k):[411+j%6*22,231+Math.floor(j/6)*22];
+   return [env.x+W/2+C*(x-W/2)-S*(y-H/2),env.y+H/2+S*(x-W/2)+C*(y-H/2),z,u/size,v/size,0];});
+   pack.divide(flat,v);
+ }
+ const {rest,data,conform}=pack.stock(flat,1);
  function node(parent,cls){const n=document.createElement('i');n.className=cls;n.ariaHidden='true';parent.append(n);return n;}
  function stamp(parent,name,cls){const n=node(parent,'gallery-print '+cls);n.style.backgroundImage=art.texture(name);return n;}
- function faces(parent,list){for(const f of list){const n=node(parent,'gallery-env-wall');n.dataset.part=f.id;n.style.backgroundColor=swatches[f.mat];pack.plane(n,f.p);}}
+ function faces(parent,list){for(const f of list){const n=node(parent,'gallery-env-wall');n.dataset.part=f.id;pack.plane(n,f.p,swatches[f.mat]);}}
  function build(sleeve){sleeve.style.setProperty('--sleeve-tilt',tilt+'deg');stamp(sleeve,'envBase','gallery-env-base');faces(sleeve,sides);
    const letter=node(sleeve,'gallery-note');letter.style.left=slip.x+'px';letter.style.top=slip.y+'px';letter.style.setProperty('--letter-bed',slip.z+'px');faces(letter,stock);
    stamp(letter,'note','gallery-note-front').style.transform=`translateZ(${slip.face}px)`;stamp(sleeve,'pocket','gallery-pocket').style.transform=`translateZ(${top}px)`;
@@ -54,6 +59,5 @@
    function hinge(v){const bend=v*v*(3-2*v)*Math.PI/2;band.style.transform=`rotateY(${bend-Math.PI/2}rad)`;
      flap.style.transform=`translate3d(${spine*Math.sin(bend)}px,0,${spine*Math.cos(bend)}px) rotateY(${v*180}deg)`;}
    hinge(0);return {letter,hinge};}
- function flight(parent){const root=node(parent,'gallery-stock gallery-envelope-flight'),s=node(root,'gallery-sleeve');root.style.width=W+'px';root.style.height=H+'px';build(s);return root;}
- window.PorcelainGallerySleeve={build,bitmap:load=>load(atlas),data,flight,frame:(sample,pw)=>pack.frame(sample,pw,env,true)};
+ window.PorcelainGallerySleeve={build,bitmap:load=>load(atlas),rest,data,conform};
 })();

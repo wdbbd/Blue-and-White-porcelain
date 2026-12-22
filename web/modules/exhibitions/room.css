@@ -1,0 +1,8 @@
+.porcelain-room{font:15px/1.6 STSong,SimSun,serif;color:#fff7df;background:radial-gradient(ellipse at top,#46647a,#142c40 85%);position:relative;border:1px solid #b59b6c8a;margin:20px 0 30px;isolation:isolate;overflow:hidden}
+.porcelain-room[data-room=special]{background:radial-gradient(ellipse at top,#864639,#311c23 84%)}
+.porcelain-room canvas,.porcelain-room>img{display:block;width:100%;height:clamp(350px,60vh,710px);object-fit:contain;cursor:grab;outline-offset:-5px;touch-action:pan-y}
+.porcelain-room canvas:active{cursor:grabbing}.porcelain-room>img{height:300px;margin-top:45px}
+.porcelain-room .room-caption{display:flex;justify-content:center;align-items:center;gap:14px;padding:10px 12px 16px;min-height:62px;flex-wrap:wrap}
+.room-caption button{border:1px solid #c8af7980;border-radius:50%;color:inherit;font:inherit;line-height:1;width:35px;height:35px;background:none;cursor:pointer}.room-caption button:hover{background:#fff3}
+.room-caption strong{font-size:17px;min-width:9em;text-align:center;letter-spacing:.08em}.porcelain-room .room-instruction{position:absolute;top:12px;left:16px;color:#f8e2b7;font-size:13px;pointer-events:none}
+@media(max-width:600px){.porcelain-room canvas{height:clamp(320px,45vh,480px)}.porcelain-room .room-caption{gap:8px;font-size:13px}.room-caption strong{font-size:15px}}

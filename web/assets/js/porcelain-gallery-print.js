@@ -4,8 +4,8 @@
   'use strict';
   // One continuous sheet, measured from its glued heel to its die-cut peaks.
   // Only the two short scores at the heel gather when the theatre stands.
-  const box={x:34,y:122,w:362,h:249}, heel=25, faceDepth=box.h-2*heel;
-  const env={x:68,y:208,w:298,h:182};
+  const box={x:34,y:87,w:362,h:249}, heel=25, faceDepth=box.h-2*heel;
+  const env={x:68,y:169,w:298,h:182};
   const ink='#652f32', red='#ad3f31';
   const rect=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
   const path=(d,fill,stroke='none',sw=1)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -54,17 +54,22 @@
   const lining=path('M69 0v182h-3L4 102q-8-11 0-22L65 1Z','#d2a684','#a77f66',1.4)+path('M62 10L10 83q-5 7 0 14l52 75','none','#efcfaa',1.8);
   const note=rect(1,1,256,153,'#f2e5ca','stroke="#ac9376" stroke-width="2"')+rect(5,4,248,145,'none','stroke="#c0aa87"')+rect(8,8,242,136,'url(#weave)')+path('M10 142h236m-234 4h230','none','#c0a17e',1.2)+text(20,34,10,red,'青 花 有 章   /   私 函')+text(21,73,23,ink,'山河入瓷','font-weight="bold" letter-spacing="2"')+text(22,97,10,ink,'展 馆 邀 请 函')+path('M18 119h98m-98 5h68','none','#ba9a77',1)+path('M186 12v126','none','#ceb99a',1)+path('M188 12v126','none','#fff0d3',1)+text(219,53,9,red,'笺 · 贰','text-anchor="middle"');
   Object.assign(stock,{envBase:svg(298,182,envBase),pocket:svg(298,182,pocket),flap:svg(69,182,flap),lining:svg(69,182,`<g transform="translate(69 0) scale(-1 1)">${lining}</g>`),note:svg(258,155,note)});
-  // Shared page coordinates: below the closed card (y=371), above the notes.
+  // Shared page coordinates: below the closed card (y=336), above the notes.
   const dragLabel=raised=>raised?'向下拖动合上':'向上拖动翻开';
-  function dragCue(raised){const colour='#844735';return `<g data-paper-cue="scenery" transform="translate(249 415)"><g${raised?' transform="rotate(180 7 -6)"':''}>${path('M7 2v-16m-5 6 5-6 5 6','none',colour,1.7)}</g>${text(24,0,18,colour,dragLabel(raised),'letter-spacing="1.2"')}</g>`;}
+  function dragCue(raised){const colour='#844735';return `<g data-paper-cue="scenery" transform="translate(153 369)"><g${raised?' transform="rotate(180 7 -6)"':''}>${path('M7 2v-16m-5 6 5-6 5 6','none',colour,1.7)}</g>${text(24,0,18,colour,dragLabel(raised),'letter-spacing="1.2"')}</g>`;}
   const tilt=-4;
   function impression(right){const lines=right?'M44 342Q155 373 288 325t131-89m-374 113q121 28 232-9t146-96':'M14 334q65-21 112-8t91-2q65-25 112-19t106-26m-421 61q72-22 122-7t90-3q66-25 112-19t95-26';
-    return rect(0,0,450,600,'#f1e6cc','fill-opacity=".86"')+`<g fill="none" stroke="#b79572" opacity=".42"><path d="${lines}"/><path transform="translate(0 5)" d="${lines}" stroke-width=".55"/></g>`+(right?`<g transform="rotate(-12 315 194)" fill="none" stroke="#ae6751" opacity=".70"><circle cx="315" cy="194" r="34"/><circle cx="315" cy="194" r="29.5" stroke-width=".6"/><path d="M281 190h68m-66 12h63m6-11q12-5 23 0t25 0m-48 8q12-5 23 0t25 0"/></g>`+text(315,198,10,'#99604c','景 德 镇','text-anchor="middle" transform="rotate(-12 315 194)"')+text(74,110,11,'#925846','笺   /   策展来信')+path('M74 119h29','none','#b89470'):text(30,84,12,'#925846','图   /   赣地拾景')+path('M30 94h38','none','#b89470'));}
-  function plate(right){if(!right)return '';const q=env;const contents=`<g transform="rotate(${tilt} 149 91)">${envBase+pocket}<g transform="translate(228 1) scale(1 .98901)">${flap}</g></g>`;return `<svg x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" overflow="${right?'visible':'hidden'}" viewBox="0 0 ${q.w} ${q.h}" font-family="SimSun,serif">${defs}${contents}</svg>`;}
+    return rect(0,0,450,600,'#f1e6cc','fill-opacity=".86"')+`<g fill="none" stroke="#b79572" opacity=".42"><path d="${lines}"/><path transform="translate(0 5)" d="${lines}" stroke-width=".55"/></g>`+(right?`<g transform="rotate(-12 315 194)" fill="none" stroke="#ae6751" opacity=".70"><circle cx="315" cy="194" r="34"/><circle cx="315" cy="194" r="29.5" stroke-width=".6"/><path d="M281 190h68m-66 12h63m6-11q12-5 23 0t25 0m-48 8q12-5 23 0t25 0"/></g>`+text(315,198,10,'#99604c','景 德 镇','text-anchor="middle" transform="rotate(-12 315 194)"')+text(74,86,11,'#925846','笺   /   策展来信')+path('M74 95h29','none','#b89470'):'');}
+  function plate(right){if(!right)return '';const q=env;const contents=`<g transform="rotate(${tilt} 149 91)">${envBase}<g transform="translate(26 14)">${note}</g>${pocket}<g transform="translate(228 1) scale(1 .98901)">${flap}</g></g>`;return `<svg x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" overflow="${right?'visible':'hidden'}" viewBox="0 0 ${q.w} ${q.h}" font-family="SimSun,serif">${defs}${contents}</svg>`;}
   const pavement=rect(0,0,box.w,box.h,'#e0cba7')+rect(0,0,box.w,box.h,'url(#weave)')+
     Array.from({length:12},(_,j)=>path(`M0 ${j*20+6} Q148 ${j*20+2} 362 ${j*20-2}`,'none','#b89b78',.75)).join('')+
     path('M10 224q88-14 159-7t177-12m-324 24q82-12 151-6t168-11','none','#c2a17e',1.1);
-  const deckTop=svg(box.w,box.h,pavement);
+  const paving=Array.from({length:5},(_,j)=>{
+    const w=65+j*10,x=179-w/2,y=124+22*j;
+    return path(`M${x} ${y}h${w}l4 17h-${w+7}Z`,'#c3aa83','#efdeba',1.4)+
+     path(`M${x+5} ${y+4}l${w-8} -1`,'none','#dbbe96',1.4);
+  }).join('');
+  const deckTop=svg(box.w,box.h,pavement+paving+`<g opacity=".67">${path('M20 213q13-15 26 0t30-5m190 8q17-9 25-4t22-9m-187 14l9-6m-17 14l-9 5','none','#9a6542',2.5)}</g>`);
   window.PorcelainGalleryPrint={box,heel,faceDepth,cut,env,tilt,impression,dragCue,dragLabel,plate,cover,coverPanel,deckTop,stamp:name=>stock[name],
     hotel:'assets/img/hall/folio/jiangxi-hotel-cut.webp',texture:name=>cssURL(stock[name])};
 })();

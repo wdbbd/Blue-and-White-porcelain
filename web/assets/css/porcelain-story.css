@@ -1,0 +1,84 @@
+/* Frontispiece and thumb index. The type itself is printed on the curved pages. */
+.contents-transcript a{display:block;color:#213f53;padding:.5em 0;border-bottom:1px solid #a08c6359}
+.scene-edition .chapter-numbers{grid-template-columns:repeat(8,auto)}
+.scene-edition .chapter-numbers .contents-link{font:600 clamp(11px,1vw,15px)/1.3 var(--serif);color:#803f2d;display:inline-flex;justify-content:center;align-items:center}
+.contents-page{position:absolute;inset:0;transform:translateZ(4px);pointer-events:none;backface-visibility:hidden}
+.contents-page a{position:absolute;left:35px;width:379px;height:108px;display:block;pointer-events:auto;touch-action:none;outline-offset:-2px;transition:background .18s}
+.contents-page a:is(:hover,:focus-visible){background:#b084391c;box-shadow:inset 3px 0 #a04d37}
+.contents-page a[data-seen]:after{content:attr(data-seal);position:absolute;top:7px;right:32px;transform:rotate(-6deg);border:2px solid;padding:1px 3px;color:#a83e2f;font:600 15px var(--serif);letter-spacing:.06em}
+.paper-theatre[data-phase] .contents-page,html:not([data-binding=open]) .contents-page{visibility:hidden}
+.scene-edition .paper-theatre[data-chapter=contents] :is(.field-note,.margin-shelf-jump){visibility:hidden;pointer-events:none}
+html:has([data-chapter=contents]) .margin-shelf{display:none}
+.cover-cameo,.contents-log{display:none;pointer-events:none}
+@media(min-width:760px) and (min-aspect-ratio:6/5) and (min-height:480px){
+ html[data-binding=closed] .cover-cameo{position:absolute;display:block;right:var(--desk-inset);width:var(--desk-col);aspect-ratio:1;top:46%;transform:translateY(-50%);background:center/contain no-repeat;filter:drop-shadow(0 3px 3px #482f131f)}
+}
+.scene-edition[data-binding=open] [data-chapter=contents]:not([data-phase]) .contents-log{position:absolute;display:block;z-index:2;color:#294958;font:500 clamp(13px,1vw,17px)/1.85 var(--serif);width:var(--note-width,17vw);right:var(--gutter);top:43%;transform:translateY(-30%)}
+.contents-log small{display:block;font-weight:600;letter-spacing:.09em;color:#854634}
+.contents-log div{display:flex;gap:3%;margin:.9em 0}
+.contents-log i{width:11.5%;font:600 clamp(11px,1vw,17px)/1.24 var(--serif);padding:.36em 0;writing-mode:vertical-rl;text-align:center;border:1px solid #9c876373;color:#988769;letter-spacing:.14em;display:grid;place-items:center}
+.contents-log i[data-ink]{color:#a33628;border:2px solid;transform:rotate(-4deg)}.contents-log i[data-ink]:nth-child(even){transform:rotate(4deg);background:#a83f2c;color:#fff6db;border-color:#a83f2c}
+.contents-log p{margin:0;padding-top:.8em;border-top:1px solid #40576051}
+@media(max-width:1023px),(max-height:620px){.scene-edition[data-binding=open] [data-chapter=contents]:not([data-phase]) .contents-log{display:none}}
+@media(max-width:760px) and (orientation:portrait){
+ .scene-edition[data-binding=open] [data-chapter=contents]:not([data-phase]) .contents-log{display:block;top:65%;width:calc(100% - 2 * var(--gutter));transform:none;font-size:13px}
+ .contents-log div{margin:6px 0;gap:4%}.contents-log i{writing-mode:horizontal-tb;width:auto;flex:1;padding:3px 0}.contents-log p{display:none}
+}
+@media(max-width:410px){.scene-edition .chapter-numbers .contents-link{min-width:28px}.scene-edition .book-nav .chapter-numbers a:not(.contents-link){padding-inline:0;min-width:16px}.scene-edition .book-nav{padding-inline:6px}}
+/* The character moves on the book. Her voice stays in the quiet space above it,
+   independently of page perspective, scale and the selected mechanism. */
+.story-foot{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+#qing.on-leaf{width:clamp(41px,min(5vw,8vh),84px);transform-origin:50% 100%;touch-action:none}
+#qing.on-leaf:not(.story-parked) .qing-bubble{left:var(--line-x);top:var(--line-y);right:auto;width:max-content;max-width:min(42vw,500px);border-radius:16px 16px 16px 3px;background:#fffaf0ee;padding:9px 15px;font-size:clamp(13px,1vw,17px)}
+#qing.on-leaf:not(.story-parked) .qing-bubble b{display:inline-block;margin:0 .75em 0 0;color:#924c34;font-size:.9em}
+#qing.on-leaf:not(.story-parked) .qing-bubble b:after{content:'';border-right:1px solid #b69b6c87;padding-left:.75em}
+#qing.on-leaf.walking{transition:transform .7s cubic-bezier(.25,.54,.4,1)}
+#qing[data-scene-action=inside] .qing-puppet{scale:.85;transition:scale .6s;transform-origin:50% 100%}
+#qing[data-scene-action=hot].walking{transition-duration:.45s}
+#qing[data-at=centenary]:not(.story-parked) .qing-bubble{max-width:min(36vw,420px)}
+#qing.on-leaf .qing-puppet{transform-origin:50% 100%}
+#qing.on-leaf:focus-visible{outline:2px solid #ad612f}
+#qing.on-leaf.story-parked .qing-bubble{opacity:0}#qing.on-leaf.story-parked:is(:hover,:focus-visible) .qing-bubble{opacity:1}
+#qing.departing{transition-duration:90ms}
+.story-effects{position:absolute;pointer-events:none;inset:0;z-index:5;overflow:hidden}
+.story-effects>span{position:absolute;top:0;left:0;display:block;pointer-events:none}
+.kiln-flame{transform-origin:50% 100%;pointer-events:none}
+.paper-theatre:not([data-phase]) .spread-bed:has([data-kiln=hot]) .kiln-flame{animation:kiln-whisper .47s ease-in-out infinite alternate}
+@keyframes kiln-whisper{to{scale:1 1.21;filter:brightness(1.28)}}
+.kiln-spark,.plum-flake,.cobalt-drop,.qing-paintbrush{opacity:0}
+.kiln-spark{width:4px;height:8px;border-radius:80% 25%;background:#fff5a0;box-shadow:0 0 5px 2px #f18517}
+.plum-flake{width:clamp(6px,.9vw,14px);aspect-ratio:.68;background:linear-gradient(65deg,#93272a,#dc6756 55%,#fcc0aa 85%);clip-path:polygon(0 0,39% 16%,72% 1%,100% 48%,75% 84%,30% 100%,5% 65%);border-radius:46% 54% 70% 30%}
+.cobalt-drop{width:clamp(5px,.78vw,13px);aspect-ratio:.85;border-radius:60% 35% 55% 62%;box-shadow:inset 2px 2px #d6f1ee96,0 1px 2px #152c5377}
+.qing-paintbrush{height:clamp(6px,.75vw,12px);transform-origin:0 50%;background:linear-gradient(to bottom,#f0c177,#a55a27 70%,#73412d);border-radius:50% 2px 2px 50%;box-shadow:0 2px 4px #1c273c52}
+.qing-paintbrush:after{content:'';position:absolute;left:0;top:-22%;width:35%;height:144%;background:linear-gradient(to right,var(--pigment) 21%,#ece8d7 65%,#193e55 67% 87%,#e6b464 87%);clip-path:polygon(0 50%,36% 8%,96% 4%,100% 96%,31% 88%)}
+.fin-sample.taking-ink .body-strip::before{position:absolute;content:'';inset:0;background-image:var(--dry-ink);background-size:inherit;background-position:inherit;animation:cobalt-flow .74s .74s ease-in-out both}
+@keyframes cobalt-flow{0%{clip-path:inset(0);filter:none}35%{filter:brightness(1.22) saturate(.48)}100%{clip-path:inset(100% 0 0 0);filter:brightness(1.16)}}
+.brocade-butterfly{width:clamp(35px,4.2vw,72px);display:flex!important;translate:-50% -50%;filter:drop-shadow(0 1px 2px #24273d35);perspective:130px}
+.brocade-butterfly svg{width:50%;transform-origin:100% 60%;animation:wing-flick .19s ease-in-out infinite alternate}
+.brocade-butterfly svg+svg{scale:-1 1;transform-origin:0 60%;translate:100% 0}
+.brocade-butterfly:after{content:'';position:absolute;width:6%;height:46%;left:47%;top:31%;border-radius:60%;background:#132e46}
+@keyframes wing-flick{to{transform:rotateY(68deg)}}
+.scene-edition .paper-theatre[data-chapter=contents] .plate-label{display:none}
+@media(min-width:1024px) and (min-height:621px){
+ .scene-edition[data-binding=open] [data-chapter=contents]:not([data-phase]) .contents-log{right:var(--gutter);width:14.9vw}
+}
+@media(max-height:690px) and (orientation:landscape){
+ #qing.on-leaf:not(.story-parked) .qing-bubble{padding:5px 9px;font-size:12px;max-width:46vw}
+ #qing.on-leaf:not(.story-parked) .qing-bubble b{display:none}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #qing.on-leaf{width:clamp(32px,9vw,47px)}
+ #qing.on-leaf:not(.story-parked) .qing-bubble{max-width:83vw;padding:7px 11px;font-size:12px}
+ #qing.on-leaf:not(.story-parked) .qing-bubble b{display:none}
+ #qing[data-at=contents].on-leaf{width:45px}
+ #qing[data-at=contents].on-leaf:not(.story-parked) .qing-bubble{max-width:calc(100vw - 85px)}
+}
+@media(prefers-reduced-motion:reduce){#qing.on-leaf,#qing.on-leaf *,.kiln-flame,.contents-page a,.body-strip:before{animation:none!important;transition:none!important}}
+
+@media(max-height:690px) and (orientation:portrait){
+ .scene-edition[data-binding=open] [data-chapter=contents]:not([data-phase]) .contents-log{top:69%}
+ #qing[data-at=contents].on-leaf{width:40px}
+}
+@media(max-height:579px) and (orientation:landscape){
+ #qing[data-at=contents].on-leaf:not(.story-parked) .qing-bubble{max-width:20vw}
+}

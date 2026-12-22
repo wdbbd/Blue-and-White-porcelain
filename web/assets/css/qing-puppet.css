@@ -1,0 +1,35 @@
+/* A paper edge, not a second floating chat button. */
+#qing{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#qing.held{cursor:grabbing;transition:none!important}
+#qing.held .qing-puppet{rotate:-9deg;translate:0 -5px}
+#qing.held .qing-bubble{opacity:0!important}
+#qing .qing-puppet img{filter:drop-shadow(1px 0 #fff6d9) drop-shadow(-1px 0 #fff6d9) drop-shadow(0 1px #fff6d9) drop-shadow(0 -1px #fff6d9)}
+#qing .qing-puppet:after{content:'✦';position:absolute;right:-7%;top:10%;color:#f6b651;font:700 18px/1 serif;opacity:0;text-shadow:0 0 2px #fff}
+#qing:is(:hover,:focus-visible,.talking) .qing-puppet:after{animation:qing-glint 1.5s ease-in-out infinite}
+@keyframes qing-glint{0%,100%{opacity:0;transform:scale(.25)}55%{opacity:1;transform:translateY(-9px) scale(1.1)}}
+#xq-assistant.has-qing #xq-fab{display:none!important}
+#xq-assistant.has-qing #xq-panel{top:auto!important;bottom:clamp(12px,9vh,96px);left:auto!important;right:clamp(12px,6vw,90px);max-height:calc(100dvh - 110px)}
+#xq-assistant.has-qing.dock-left #xq-panel{left:clamp(12px,6vw,90px)!important;right:auto}
+#xq-panel .xq-avatar{background:#fff4df url('../img/hall/qing.svg') center 10%/116% auto no-repeat;color:transparent}
+#qing.qing-roamer{position:fixed;inset:0 auto auto 0;z-index:9998;display:block;width:clamp(52px,4.5vw,76px);aspect-ratio:.78;min-width:0;height:auto;min-height:0;padding:0;margin:0;border:0;outline-offset:5px;background:none;box-shadow:none;cursor:grab;transition:opacity .22s;text-align:left;color:#183f59;overflow:visible}
+#qing.qing-roamer:active{cursor:grabbing}
+#qing.qing-roamer :is(.qing-shadow,.qing-puppet,.qing-puppet>i,.qing-puppet img){display:block;position:absolute;pointer-events:none}
+#qing.qing-roamer .qing-shadow{bottom:-3%;left:10%;width:80%;height:13%;background:radial-gradient(ellipse closest-side,#12273860,transparent)}
+#qing.qing-roamer .qing-puppet{inset:0;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px #1729454d)}
+#qing.qing-roamer .qing-puppet img{inset:0;width:100%;height:94%;object-fit:contain}
+#qing.qing-roamer .qing-puppet>i{width:17%;height:13%;bottom:3%;left:32%;background:#193f63;border-bottom:2px solid #f4dbaf;border-radius:50% 50% 45% 32%;transform-origin:50% 0}
+#qing.qing-roamer .qing-puppet>i+i{left:54%}
+#qing.qing-roamer .qing-bubble{position:absolute;display:block;width:max-content;max-width:min(44vw,205px);left:70%;top:92%;padding:8px 12px;background:#fff9ebf5;border:1px solid #c4ae88;box-shadow:0 4px 14px #172f4721;border-radius:12px 12px 12px 2px;font:500 13px/1.5 'Microsoft YaHei',sans-serif;pointer-events:none;transition:opacity .22s;opacity:0;letter-spacing:0;white-space:normal}
+#qing.qing-roamer .qing-bubble b{display:block;color:#96512e;font-size:11px;margin:0 0 2px}
+#qing.qing-roamer.upward .qing-bubble{top:auto;bottom:96%}
+#qing.qing-roamer.speak-left .qing-bubble{left:auto;right:66%;border-radius:12px 12px 2px 12px}
+#qing.qing-roamer.speaking:not(.talking,.walking) .qing-bubble{opacity:1}
+#qing.qing-roamer.walking{transition:transform .82s cubic-bezier(.34,.1,.29,1)}
+#qing.qing-roamer.walking .qing-puppet{animation:qing-trot .27s ease-in-out infinite}
+#qing.qing-roamer.walking .qing-puppet i{animation:qing-foot .19s alternate infinite}#qing.qing-roamer.walking .qing-puppet i+i{animation-direction:alternate-reverse}
+#qing.qing-roamer.look-left .qing-puppet img{scale:-1 1}
+body:has(dialog[open]) #qing.qing-roamer{visibility:hidden}
+@keyframes qing-trot{50%{translate:0 -6px;rotate:4deg}}
+@keyframes qing-foot{from{rotate:-42deg}to{rotate:38deg}}
+@media(max-width:600px){#xq-assistant.has-qing #xq-panel{left:12px!important;right:12px;width:auto;bottom:14px;max-height:calc(100dvh - 28px)}}
+@media(prefers-reduced-motion:reduce){#qing,#qing *,#qing *:after{animation:none!important;transition:none!important}}

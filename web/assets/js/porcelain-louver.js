@@ -76,18 +76,20 @@
     }
     const top=node('div','louver-rail rail-top',rack);node('b','',top,'观 龙 笺');node('small','',top,'青花印样 · 肆');
     node('div','louver-rail rail-left',rack);node('div','louver-rail rail-right',rack);
-    const foot=node('div','louver-rail rail-bottom',rack);node('b','',foot,'云中青龙');node('i','',foot,'／');node('b','',foot,'海水白龙');node('small','louver-seal',foot,'观纹');
+    const foot=node('div','louver-rail rail-bottom',rack);node('b','',foot,'云中青龙');node('i','',foot,'／');node('b','',foot,'海水白龙');
+    const cue=node('span','louver-pull-cue',foot);cue.ariaHidden='true';cue.dataset.paperControl='';
+    const cueWords=node('b','',cue), cueArrow=node('span','louver-cue-arrow',cue,'→');
     node('i','louver-drawbar',easel).ariaHidden='true';
     const tab=node('button','louver-tab',easel);tab.type='button';tab.dataset.paperControl='';tab.setAttribute('role','slider');
     tab.setAttribute('aria-label','推拉纸签，切换龙纹');tab.setAttribute('aria-controls',rack.id);tab.setAttribute('aria-orientation','horizontal');tab.setAttribute('aria-valuemin','0');tab.setAttribute('aria-valuemax','100');
     tab.title='沿窗框的长边推拉纸签，松手停住；轻点可换到另一面';
-    const tongue=node('span','louver-tongue',tab);tongue.ariaHidden='true';node('i','',tongue,'↔');
-    const help=node('span','',easel,'顺着蓝签向外拉看海水白龙，沿原路推回看云中青龙。方向键微调，Home、End 到两端；也可轻点纸签。');help.hidden=true;help.id='history-louver-help';tab.setAttribute('aria-describedby',help.id);
+    const tongue=node('span','louver-tongue',tab);tongue.ariaHidden='true';const tipArrow=node('i','',tongue,'→');
+    const help=node('span','',easel,'顺着朱红纸签向右拉看海水白龙，沿原路推回看云中青龙。方向键微调，Home、End 到两端；也可轻点纸签。');help.hidden=true;help.id='history-louver-help';tab.setAttribute('aria-describedby',help.id);
     // Sample the actual projected travel, after zoom, perspective and orbit.
     // The points are never read during a pointer move.
     const probes=[-travel/2,travel/2].map(x=>{const p=node('i','louver-probe',easel);p.style.transform=`translate3d(${x}px,0,3px)`;return p;});
     const motion=matchMedia('(prefers-reduced-motion:reduce)');let value=0,openness=1,last=-1,hand=null,frame=0,anim=0,suppressed=false,lastPct=-1;
-    function describe(){const pct=Math.round(100*value);if(pct===lastPct)return;lastPct=pct;tab.setAttribute('aria-valuenow',String(pct));tab.setAttribute('aria-valuetext',pct===0?'白地上的蓝龙':pct===100?'蓝色海水衬出的白龙':`纸叶翻转 ${pct}%`);}
+    function describe(){const pct=Math.round(100*value);if(pct===lastPct)return;lastPct=pct;const back=value>=.5,dir=back?'in':'out';if(cue.dataset.dir!==dir){cue.dataset.dir=dir;cueWords.textContent=stock.cueText(back);cueArrow.textContent=tipArrow.textContent=back?'←':'→';}tab.setAttribute('aria-valuenow',String(pct));tab.setAttribute('aria-valuetext',pct===0?'白地上的蓝龙':pct===100?'蓝色海水衬出的白龙':`纸叶翻转 ${pct}%`);}
     function paint(){frame=0;const p=openness*value;if(p===last)return;last=p;
       const c=(2*p-1)*stop,sn=Math.sqrt(1-c*c);
       style.setProperty('--lv-swing',(Math.acos(c)/D).toFixed(3)+'deg');style.setProperty('--lv-travel',(S*c).toFixed(3)+'px');
@@ -99,7 +101,7 @@
     function set(n,now=false){value=clamp(n);describe();if(now){cancelAnimationFrame(frame);paint();}else if(!frame)frame=requestAnimationFrame(paint);}
     function settle(n){cancelAnimationFrame(anim);anim=0;const start=value,ms=motion.matches?0:360*Math.abs(n-start);if(ms<25){set(n,true);return;}
       const at=performance.now();function step(t){const p=clamp((t-at)/ms);set(start+(n-start)*p*p*(3-2*p),true);anim=p<1?requestAnimationFrame(step):0;}anim=requestAnimationFrame(step);}
-    function released(){if(!hand)return;const id=hand.id;hand=null;root.removeAttribute('data-held');if(tab.hasPointerCapture(id))tab.releasePointerCapture(id);}
+    function released(){if(!hand)return;const {id,owner}=hand;hand=null;root.removeAttribute('data-held');if(owner.hasPointerCapture(id))owner.releasePointerCapture(id);}
     function freeze(){cancelAnimationFrame(anim);anim=0;if(hand){suppressed=true;released();}if(frame){cancelAnimationFrame(frame);paint();}}
     function fold(a){a=clamp(a);if(a===openness&&root.hasAttribute('data-mounted'))return;if(a<1)freeze();openness=a;root.setAttribute('data-mounted','');
       const angle=55*D*a;for(const bend of braces)bend(angle,a);
@@ -107,20 +109,21 @@
       tab.disabled=a<.999;paint();
     }
     function allowed(){return !tab.disabled&&panel.isConnected&&!panel.closest('[inert]')&&document.documentElement.dataset.binding==='open';}
-    tab.addEventListener('pointerdown',e=>{if(!allowed()||!e.isPrimary||e.button!==0||hand)return;
+    // The printed rail caption extends the same slider hit target, not a second focus stop.
+    for(const owner of [tab,cue]){owner.addEventListener('pointerdown',e=>{if(!allowed()||!e.isPrimary||e.button!==0||hand)return;
       const [a,b]=probes.map(p=>p.getBoundingClientRect());const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<1)return;
-      cancelAnimationFrame(anim);anim=0;suppressed=false;hand={id:e.pointerId,x:e.clientX,y:e.clientY,ux:dx/len,uy:dy/len,len:Math.max(len,e.pointerType==='touch'?30:12),moved:false};
-      root.dataset.held='';tab.setPointerCapture(e.pointerId);e.stopPropagation();});
+      cancelAnimationFrame(anim);anim=0;suppressed=false;hand={owner,id:e.pointerId,x:e.clientX,y:e.clientY,ux:dx/len,uy:dy/len,len:Math.max(len,e.pointerType==='touch'?30:12),moved:false};
+      root.dataset.held='';root.dataset.tried='';owner.setPointerCapture(e.pointerId);e.stopPropagation();});
     function track(e){if(!hand||hand.id!==e.pointerId)return;const delta=(e.clientX-hand.x)*hand.ux+(e.clientY-hand.y)*hand.uy;
       if(!hand.moved&&Math.abs(delta)<3)return;hand.moved=true;hand.x=e.clientX;hand.y=e.clientY;set(value+delta/hand.len);}
-    tab.addEventListener('pointermove',track);
-    tab.addEventListener('pointerup',e=>{if(!hand||hand.id!==e.pointerId)return;track(e);suppressed=hand.moved;set(value,true);released();});
-    for(const ev of ['pointercancel','lostpointercapture'])tab.addEventListener(ev,e=>{if(hand?.id===e.pointerId)freeze();});
+    owner.addEventListener('pointermove',track);
+    owner.addEventListener('pointerup',e=>{if(!hand||hand.id!==e.pointerId)return;track(e);suppressed=hand.moved;set(value,true);released();});
+    for(const ev of ['pointercancel','lostpointercapture'])owner.addEventListener(ev,e=>{if(hand?.id===e.pointerId)freeze();});
+    owner.addEventListener('click',e=>{e.stopPropagation();if(allowed()&&(!suppressed||!e.detail))settle(value<.5?1:0);suppressed=false;});}
     window.addEventListener('blur',freeze);document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze();});
-    tab.addEventListener('click',e=>{e.stopPropagation();if(allowed()&&(!suppressed||!e.detail))settle(value<.5?1:0);suppressed=false;});
     tab.addEventListener('keydown',e=>{if(!allowed()||e.altKey||e.ctrlKey||e.metaKey)return;
       const step=e.shiftKey?.25:.1, dest={ArrowLeft:value-step,ArrowDown:value-step,ArrowRight:value+step,ArrowUp:value+step,Home:0,End:1,' ':value<.5?1:0,Enter:value<.5?1:0};
-      if(!Object.hasOwn(dest,e.key))return;e.preventDefault();e.stopPropagation();cancelAnimationFrame(anim);anim=0;
+      if(!Object.hasOwn(dest,e.key))return;root.dataset.tried='';e.preventDefault();e.stopPropagation();cancelAnimationFrame(anim);anim=0;
       if(e.key===' '||e.key==='Enter'){if(!e.repeat)settle(dest[e.key]);}else set(dest[e.key],true);});
     describe();fold(1);return {fold};
   }

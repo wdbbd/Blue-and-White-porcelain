@@ -1,13 +1,103 @@
-<!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3D展馆 · 青花主展厅｜青花有章</title>
-<link rel="stylesheet" href="room.css?v=seven-folio16">
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1c28">
+<title>3D展馆 · 云游｜青花有章</title>
+<link rel="stylesheet" href="../../assets/css/assistant.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#122d3b;color:#fff4d9;font:17px/1.75 STSong,SimSun,serif}header,main{width:min(1240px,90%);margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cededd45;padding:18px 0}header b{font-size:20px;letter-spacing:.16em}a{color:inherit;text-underline-offset:.32em}header a{font-size:14px}main{display:grid;gap:6%;grid-template-columns:1.55fr 1fr;align-items:center;padding:5vh 0;min-height:80vh}h1{font-size:clamp(38px,4.6vw,74px);letter-spacing:.06em;margin:0}small{color:#e3bd79;letter-spacing:.17em}p{color:#d3e0df}nav{display:grid;gap:18px;margin-top:30px}nav a{text-decoration:none;border-top:1px solid #d2dfda45;padding:14px 0 0}nav span{float:right;color:#e6c182}nav a:hover{color:#e6c182}@media(max-width:800px){main{grid-template-columns:1fr;gap:18px;padding:20px 0 35px}article{grid-row:1}nav{grid-template-columns:repeat(2,1fr);font-size:15px;gap:10px;margin-top:16px}p{margin:6px 0;font-size:15px}}
-</style><link rel="stylesheet" href="../../assets/css/assistant.css">
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#0b1520;color:#f3ead9;overflow:hidden;
+    font-family:"Songti SC",STSong,SimSun,"Microsoft YaHei",serif}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #stage:active{cursor:grabbing}
+  .topbar{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+    padding:14px 22px;background:linear-gradient(#08121ae6,#08121a00);pointer-events:none}
+  .topbar *{pointer-events:auto}
+  .brand{display:flex;align-items:baseline;gap:12px;letter-spacing:.14em}
+  .brand b{font-size:19px;font-weight:600}
+  .brand span{font:12px/1.4 system-ui,sans-serif;color:#e3bd79;letter-spacing:.18em}
+  .topbar a{color:#efe1c4;font:13px/1.4 system-ui,sans-serif;text-decoration:none;border:1px solid #d9c28c66;
+    padding:7px 14px;border-radius:999px;background:#0c1c28a8;backdrop-filter:blur(6px)}
+  .topbar a:hover{color:#fff;border-color:#e3bd79}
+  #zone{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;
+    font:600 13px/1 system-ui,sans-serif;letter-spacing:.22em;color:#f4e9d0;
+    background:#0b1a25b8;border:1px solid #c9a22755;border-radius:999px;padding:9px 18px;backdrop-filter:blur(4px)}
+  #dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;
+    background:#fff8e8cc;box-shadow:0 0 6px #000a;z-index:3;pointer-events:none;opacity:.75}
+  .panel{position:fixed;z-index:5}
+  #hints{left:22px;bottom:20px;max-width:min(430px,60vw);font:12.5px/1.8 system-ui,"Microsoft YaHei",sans-serif;
+    color:#dfe8ee;background:#08131cc4;border:1px solid #ffffff1f;border-radius:12px;padding:12px 15px;backdrop-filter:blur(6px)}
+  #hints b{color:#f1d9a3;font-weight:600}
+  #hints kbd{display:inline-block;border:1px solid #ffffff44;border-radius:4px;padding:0 5px;margin:0 1px;
+    font:11px/1.6 ui-monospace,Consolas,monospace;background:#ffffff12}
+  #jumps{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  #jumps button{font:13px/1 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.08em;color:#f2e7d0;
+    background:#0c1c2ac8;border:1px solid #d9c28c66;border-radius:999px;padding:10px 18px;cursor:pointer;backdrop-filter:blur(6px)}
+  #jumps button:hover{color:#fff;border-color:#e3bd79;background:#143049d9}
+  #loading{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 50% 30%,#16384a,#08131c 70%);transition:opacity .7s}
+  #loading.hide{opacity:0;pointer-events:none}
+  #loading h1{font-size:clamp(26px,4vw,44px);font-weight:500;letter-spacing:.16em;margin:0 0 6px}
+  #loading p{margin:6px 0;color:#cfdde6;font:13px/1.8 system-ui,sans-serif;letter-spacing:.14em}
+  #loading .tip{color:#8fa5b4;font-size:12px;letter-spacing:.1em}
+  #loading .bar{width:min(360px,60vw);height:3px;background:#ffffff22;border-radius:2px;overflow:hidden;margin:18px 0 6px}
+  #loading .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8ec6ea,#f1d08a);transition:width .2s}
+  #err{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;max-width:80vw;
+    background:#3a1616ee;border:1px solid #ff9b9b66;color:#ffdcdc;padding:16px 20px;border-radius:10px;font:14px/1.7 system-ui}
+  #pad{display:none;position:fixed;left:16px;bottom:96px;z-index:6;grid-template-columns:repeat(3,52px);
+    grid-template-rows:repeat(2,52px);gap:6px}
+  #pad button{font-size:20px;color:#fff;background:#0c1c2acc;border:1px solid #d9c28c66;border-radius:12px;backdrop-filter:blur(4px)}
+  #pad button:active{background:#143049e6}
+  @media (pointer:coarse){ #pad{display:grid} #hints{display:none} }
+  @media (max-width:640px){ #zone{top:58px;font-size:12px;padding:7px 14px} #jumps{left:12px;right:12px;transform:none;bottom:76px} }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="第一视角云游展厅 3D 画面"></canvas>
+<div id="dot"></div>
+
+<header class="topbar">
+  <div class="brand"><b>3D 展馆</b><span>青花有章 · 云游</span></div>
+  <a href="../../index.html#hall">← 回到展馆之门</a>
+</header>
+
+<div id="zone">大厅 · 中庭</div>
+
+<div id="hints">
+  <b>第一视角 · 眼高锁定 1.80m</b><br>
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 行走　<kbd>Shift</kbd> 加速　拖动鼠标转向<br>
+  点击画面进入沉浸视角（<kbd>Esc</kbd> 退出）　按 <kbd>R</kbd> 回到大厅
+</div>
+
+<nav id="jumps" aria-label="机位">
+  <button data-jump="hall">大厅</button>
+  <button data-jump="tsy">唐宋元厅</button>
+  <button data-jump="gate">东门</button>
+  <button data-jump="full">全屏</button>
+</nav>
+
+<div id="pad" aria-hidden="true">
+  <button data-move="w" style="grid-column:2;grid-row:1">▲</button>
+  <button data-move="a" style="grid-column:1;grid-row:2">◀</button>
+  <button data-move="s" style="grid-column:2;grid-row:2">▼</button>
+  <button data-move="d" style="grid-column:3;grid-row:2">▶</button>
+</div>
+
+<div id="loading">
+  <h1>青花有章 · 云游</h1>
+  <p>正在进入 3D 展馆…</p>
+  <div class="bar"><i></i></div>
+  <p><span id="pct">0%</span></p>
+  <p class="tip">第一视角 · 眼高锁定 1.80m · 大厅 / 唐宋元厅</p>
+</div>
+<div id="err"></div>
+
 <script defer src="../library/ai.js"></script>
 <script defer src="../../assets/js/assistant.js?v=porcelain29"></script>
-</head><body><header><b>青花有章</b><a href="../../index.html#hall">← 回到展馆之门</a></header>
-<main><div class="porcelain-room" data-room="main"></div><article><small>3D 展馆　 /　 主展厅</small><h1>一器一景</h1><p>从梅瓶到玉壶春瓶，试着转动器物。顺着花枝绕一周，找一找画面的起笔与收笔。</p>
-<nav aria-label="展厅分流"><a href="../timeline/immersive/walk/index.html">千年青史 · 时间长廊 <span>↗</span></a><a href="centenary.html">百年特展 · 预展厅 <span>↗</span></a></nav></article></main>
-<script src="../gallery/libs/three.min.js"></script><script src="../../assets/js/porcelain-plates.js?v=seven-folio16"></script><script src="room.js?v=seven-folio16"></script></body></html>
+<script src="three_bundle.js"></script>
+<script src="museum_data.js"></script>
+<script src="walkthrough.js"></script>
+</body>
+</html>

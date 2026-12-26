@@ -1,5 +1,9 @@
 /* Only the screen-space annotations. The stage sizes the book from the outer
    edge of .stage-caption: leave its left, width and horizontal transform alone. */
+/* The opening gesture remains the clasp's accessible description. Its space
+   on small screens is also the book camera's clearance below the preface. */
+.scene-edition .cover-intro > .open-hint {opacity:0; pointer-events:none}
+.scene-edition .margin-preface > span {display:inline; font:inherit}
 .scene-edition .cover-intro .margin-preface {
   position:absolute; inset:calc(100% + clamp(12px,2vh,24px)) auto auto 0;
   width:clamp(190px,21vw,335px); margin:0; border-top:1px solid #778d895c; padding-top:10px;
@@ -96,7 +100,7 @@
   .scene-edition .cover-intro .margin-preface {width:clamp(150px,23vw,310px); top:calc(100% + 10px); font-size:13px; line-height:1.65}
 }
 @media (min-width:761px) and (max-width:1023px) and (orientation:portrait) {
-  .scene-edition .cover-intro .margin-preface {width:min(65vw,470px)}
+  .scene-edition .cover-intro .margin-preface {width:min(65vw,470px); top:calc(100% - 20px)}
 }
 @media (max-width:760px) and (orientation:portrait), (max-width:619px) and (orientation:landscape) {
   .scene-edition .field-note.margin-trio {
@@ -113,11 +117,14 @@
 @media (max-width:760px) and (orientation:portrait) {
   /* Retain the original cover intro's in-flow metrics. On a phone the new
      preface occupies the existing text lane instead of crowding the jacket. */
-  .scene-edition .cover-intro > span,.scene-edition .cover-intro > .open-hint {opacity:0}
+  .scene-edition .cover-intro > span {opacity:0}
   .scene-edition .cover-intro .margin-preface {
     inset:auto auto auto 0; width:calc(100vw - 2 * var(--gutter)); max-width:36em;
-    border:0; padding:0; font:14px/1.62 var(--serif);
+    border:0; padding:0; font:14px/1.62 var(--serif); text-wrap:balance;
   }
+}
+@media (max-width:355px) and (orientation:portrait) {
+  .scene-edition .margin-preface > span {display:block}
 }
 @media (max-width:760px) and (orientation:portrait) and (max-height:740px) {
   .scene-edition .field-note.margin-trio {top:57.5%; bottom:calc(6.4% + 94px)}
@@ -269,7 +276,11 @@
   .scene-edition .cover-intro h1 {font-size:clamp(30px,2.9vw,53px); letter-spacing:.07em; margin:12px 0 9px}
   .scene-edition .cover-intro > span {display:block; order:1; font:clamp(14px,1.1vw,19px)/1.65 var(--serif); color:var(--desk-ink)}
   .scene-edition .cover-intro .margin-preface {position:static; order:2; width:100%; margin:16px 0 0; border-color:var(--desk-rule); padding-top:13px; color:var(--desk-text); font:clamp(14px,1.06vw,18px)/1.88 var(--serif)}
-  .scene-edition .cover-intro .open-hint {order:3; margin:14px 0 0; color:var(--desk-dim); font:12px/1.6 var(--serif); letter-spacing:.03em}
+  .scene-edition .cover-intro .open-hint {position:absolute; clip-path:inset(50%)}
+  .scene-edition .cover-intro .margin-preface {container-type:inline-size; text-wrap:balance; letter-spacing:.015em}
+  @container (min-width:15.3em) {
+    .scene-edition .margin-preface > span {display:block}
+  }
   .scene-edition[data-binding=closed] .cover-toc {
     --toc-top:max(calc(var(--topbar) + 16px),17vh);
     position:absolute; display:flex; flex-direction:column; top:var(--toc-top); right:var(--desk-inset); width:var(--desk-col);

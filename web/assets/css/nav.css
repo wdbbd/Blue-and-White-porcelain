@@ -22,12 +22,18 @@
 .brand { display: flex; align-items: baseline; gap: 9px; flex-shrink: 0; }
 .brand-cn {
   font-family: var(--font-serif); font-size: 21px; font-weight: 600;
-  letter-spacing: .26em; color: var(--c-indigo);
+  letter-spacing: .09em; color: var(--c-indigo); white-space: nowrap;
 }
 .brand-en {
   font-size: 10.5px; letter-spacing: .2em; color: var(--c-celadon);
   text-transform: uppercase;
 }
+
+@media (max-width: 1140px) {
+  .nav .brand-en { display:none; }
+  .nav .brand-cn {font-size:17px;letter-spacing:.04em}
+}
+@media (max-width: 380px) { .nav .brand-cn {font-size:15px} }
 
 /* 导航项 */
 .nav-list { display: flex; align-items: center; gap: 4px; }

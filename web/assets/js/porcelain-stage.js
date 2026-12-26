@@ -146,9 +146,6 @@ let lensY=0,lensEye=1860,leafWindow=null,heldLeaf=null;
 let jacketScale=1,jacketShift=0,openScale=1,openShift=0,airScale=1,airShift=0,framing=0;
 // A temporary detail shot of the actual right leaf. Never change the reader's
 // yaw/pitch/zoom: on leaving the letter their exact previous view is restored.
-// The index is read nearly face-on. Blend back to the reader's viewing
-// angle as the page lifts, using the very same sample for a reversed turn.
-let indexMix=0,indexScale=1,indexShift=0;
 let detailMix=0, detailTravel=0, detailScale=1, detailY=0;
 function paperFocus(mix, travel=0){
  if(mix===detailMix&&travel===detailTravel)return;
@@ -164,10 +161,9 @@ function pose(){
  const fit=openScale+(airScale-openScale)*framing,shift=openShift+(airShift-openShift)*framing;
  // Use the binding's eased progress for position, size and angles alike.
  // A hand can scrub the hinge backwards without a second camera animation.
- const plate=indexMix*(1-framing);
- const k=(jacketScale*jacketView.zoom*closed+(scale*fit*(1-plate)+indexScale*plate)*readingView.zoom*spreadOpen)*(1-.24*arc);
- const y=jacketShift*closed+scale*67*arc+(shift*(1-plate)+indexShift*plate)*spreadOpen;
- const viewPitch=jacketView.pitch*closed+(readingView.pitch-36*plate)*spreadOpen-7*arc,viewYaw=jacketView.yaw*closed+readingView.yaw*(1-plate)*spreadOpen;
+ const k=(jacketScale*jacketView.zoom*closed+scale*fit*readingView.zoom*spreadOpen)*(1-.24*arc);
+ const y=jacketShift*closed+scale*67*arc+shift*spreadOpen;
+ const viewPitch=jacketView.pitch*closed+readingView.pitch*spreadOpen-7*arc,viewYaw=jacketView.yaw*closed+readingView.yaw*spreadOpen;
  let xform;
  if(detailMix&&window.PorcelainGalleryPrint){
   const env=window.PorcelainGalleryPrint.env, d=detailMix, mix=(a,b)=>a+(b-a)*d, k1=mix(k,detailScale);
@@ -218,8 +214,6 @@ function size(){
  const rail=cap.getBoundingClientRect();
  const lanes=getComputedStyle(stage).getPropertyValue('--side-notes').trim()==='1';
  const width=lanes?Math.max(250,r.width-2*(rail.right-r.left+14)):r.width-(portrait?16:Math.max(30,r.width*.06));
- indexScale=Math.max(.12,Math.min(width/995,(bottom-top)/675));
- indexShift=(bottom+top)/2-rigY-indexScale*26+(portrait?Math.min(58,r.height*.064):0);
  const halfX=(paper.W+5)*Math.cos(a)+(half+5)*Math.sin(a),halfY=(half+5)*Math.cos(a)+(paper.W+5)*Math.sin(a);
  const widthFit=width/(2*halfX+width*(halfY*sn+28*c)/eye);
  const bound=(y,z,line)=>y*c-z*sn+(line-origin*r.height)*(y*sn+z*c)/eye;
@@ -308,7 +302,7 @@ function caseBoard(bank,front){
  // A tipped-on paper label sits just proud of the woven cover, not in its ink.
  const ticket=el('div','binding-ticket',face);
  window.PorcelainFolio.clasp(face);
- for(const char of '青花有章')pick('span','',ticket,char);
+ for(const char of book.dataset.bookTitle)pick('span','',ticket,char);
 }
 caseBoard(leftBank,true);caseBoard(rightBank,false);
 const spine=el('div','case-spine');casework.prepend(spine);
@@ -396,7 +390,7 @@ function stackPose(leaves=readLeaves,from=active,to=active,turn=0){
  if(depth>0)leftProfile(blend(true),depth);
  rightProfile(blend(false),fullDepth-depth);fitCase(caseAngle,depth);
 }
-const coverInfo=el('div','cover-intro',stage);pick('small','',coverInfo,'纹样立体书　/　卷首');pick('h1','',coverInfo,'青花有章');pick('span','',coverInfo,'一卷瓷都，七章青花。');
+const coverInfo=el('div','cover-intro',stage);pick('small','',coverInfo,'青花立体书　/　卷首');pick('h1','',coverInfo,book.dataset.bookTitle);pick('span','',coverInfo,'一卷瓷都，七章青花。');
 const coverHint=pick('small','open-hint',coverInfo,'点瓷瓶书扣，或向左翻开目录。');coverHint.id='folio-open-hint';
 const opener=pick('button','open-volume',stage,'翻开目录　→');opener.type='button';opener.setAttribute('aria-describedby',coverHint.id);
 sizing.observe(coverInfo);sizing.observe(opener);
@@ -434,7 +428,7 @@ function paintBinding(t){
  const rise=bindT===1?1:clamp01(gallery?(bindT-.52)/.48:(bindT-.56)/.44);
  unfold(0,rise);unfold(1,rise);
  // Once the boards meet the table only the paper cutouts are still rising.
- if(seated&&mesh?.base(scenes,active,active,active*leafGauge,fullDepth,tilt,false,rise<=window.PorcelainSpreads.printAt)){
+ if(seated&&mesh?.base(scenes,active,active,active*leafGauge,fullDepth,tilt,false,rise<=(active===0?window.PorcelainContents.printAt:window.PorcelainSpreads.printAt))){
   curlView.hidden=false;
  }
 }
@@ -549,8 +543,8 @@ function ready(i,initial=false){
  // Only a committed departure primes a fresh visit. A curled bank may have
  // already been detached or reattached several times while scrubbing.
  if(active!==i)for(const bank of panelCache)bank.get(active)?.bundle.insert?.endVisit?.();
- const arriving=initial&&i>0&&coverMode==='open'&&!motion.matches&&!scenes[i].gallery;
- actions.inert=false;restDesk(mixTone(coverTone,scenes[i].color,smooth(bindT)),initial);progress=null;active=i;indexMix=+(i===0);heldLeaf=null;framing=0;pose();mesh?.end(!bowl&&coverMode==='open');
+ const arriving=initial&&coverMode==='open'&&!motion.matches&&!scenes[i].gallery;
+ actions.inert=false;restDesk(mixTone(coverTone,scenes[i].color,smooth(bindT)),initial);progress=null;active=i;heldLeaf=null;framing=0;pose();mesh?.end(!bowl&&coverMode==='open');
  if(mesh){
   const warmInk=()=>{if(active===i&&progress===null)mesh.warm(scenes,i);};
   if(initial)warmInk();else if('requestIdleCallback' in window)requestIdleCallback(warmInk,{timeout:400});else setTimeout(warmInk,80);
@@ -587,12 +581,10 @@ function draw(from,to,p){
  // The desk changes with the moving sheet only. Its colour is constant while
  // the cuts fold and rise, so neither end needs a full-screen crossfade.
  followDesk(scenes[from].color,scenes[to].color,t);
- const mix=from===0?1-smooth(t):to===0?smooth(t):0;
- const changed=indexMix!==mix;indexMix=mix;
  if(!shared||p<=liftAt||p>=landAt){
   const retreat=Math.sin(Math.PI*t),frame=shared?0:retreat*retreat;
-  if(framing!==frame||changed){heldLeaf=null;framing=frame;pose();}
- }else if(changed)pose();
+  if(framing!==frame){heldLeaf=null;framing=frame;pose();}
+ }
  let captionPage=p<.51?from:to;
  const transfer=shared?(from===0?smooth((p-landAt)/(1-landAt)):smooth(p/liftAt)):t;
  const leaves=from+(to-from)*transfer;

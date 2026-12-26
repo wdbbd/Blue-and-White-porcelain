@@ -11,7 +11,6 @@
 .paper-swallow.airborne .far-quill {animation:wing-beat-far .245s ease-in-out infinite alternate}
 .paper-swallow:not(.airborne) .bird-body {animation:perch .68s ease-out both}
 .paper-theatre[data-chapter=intro]:not([data-river]) #qing[data-at=intro]{visibility:hidden}
-#qing.riding .qing-bubble:after{content:"";position:absolute;bottom:0;right:-5px;width:6px;height:9px;clip-path:polygon(0 0,100% 100%,0 100%);background:#fffcef}
 @keyframes wing-beat {0%{transform:rotate(-15deg)}100%{transform:rotate(66deg) scale(1,.86)}}
 @keyframes wing-beat-far {0%{transform:rotate(37deg)}100%{transform:rotate(118deg) scale(.77)}}
 @keyframes perch {0%{rotate:6deg;scale:1.08 .77}33%{rotate:-7deg;scale:.98 1.05}65%{rotate:2.5deg;scale:1 .96}100%{rotate:0deg;scale:1}}
@@ -21,17 +20,11 @@
 #qing.riding .qing-puppet {filter:drop-shadow(1px 2px 1px #361e1461)}
 #qing.riding .qing-shadow {height:10%;width:63%;left:19%}
 #qing.riding .qing-puppet img.has-lamp {width:116%;max-width:none;filter:drop-shadow(0 1px 0 #ffe6aa) drop-shadow(2px 0 5px #fcc67f95)}
-#qing.riding .qing-bubble {width:max-content;max-width:211px;left:auto;right:105%;top:24%;padding:6px 10px;background:#fffcf0fb;box-shadow:0 2px 5px #261e1642;font:600 clamp(12px,.91vw,16px)/1.5 var(--serif);border-radius:10px 10px 2px 10px;opacity:0;translate:5px 0;transition:opacity .23s,translate .26s;white-space:nowrap}
-#qing.riding .qing-bubble b{display:none}
-#qing.riding:is(.speak-now,:hover,:focus-visible) .qing-bubble{opacity:1;translate:0 0}
-#qing.riding:is(:hover,:focus-visible) .qing-bubble b{display:block}
+#qing.riding:not(.speak-now,:hover,:focus-visible) .qing-bubble{opacity:0}
 #qing.riding.boarding .qing-puppet {animation:boarding .7s cubic-bezier(.23,.7,.23,1) both}
 #qing.riding.landed .qing-puppet {animation:landed .72s ease-out both}
-#qing.riding.boarding .qing-bubble {animation:dialogue 1.85s backwards}
-#qing.riding.landed .qing-bubble {transition-delay:.32s}
 @keyframes boarding{0%{scale:.8 .5;opacity:0}20%{opacity:1}45%{scale:.98 1.05;rotate:-7deg;translate:0 -8px}72%{scale:1.04 .93;rotate:2deg}100%{scale:1;rotate:0deg;translate:0 0}}
 @keyframes landed{0%{scale:1}18%{scale:1.07 .9}48%{scale:1;translate:0 -10px;rotate:7deg}78%{translate:0 0;rotate:-2deg;scale:1.05 .92}100%{scale:1;rotate:0deg}}
-@keyframes dialogue {0%,65%{opacity:0;translate:6px 1px}100%{opacity:1;translate:0 0}}
 .pilot-feet,.mast-rest,.spire-rest{pointer-events:none}
 .silk-wake,.skiff-lantern{pointer-events:none;opacity:0}
 [data-river] .skiff-lantern {opacity:1;transform-origin:10% 90%;transition:opacity .2s}
@@ -67,8 +60,5 @@
  .paper-swallow .bird-body{width:29px}
  #qing.riding{width:clamp(29px,7.5vw,42px)}
  #qing.riding:before{content:"";position:absolute;inset:-4px 0 -4px -9px}
- #qing.riding .qing-bubble{position:absolute;top:var(--river-hint-top,-53px);left:calc(50% + var(--river-hint-x,0px));right:auto;transform:translateX(-50%);border-radius:8px;font-size:13px;padding:6px 13px}
- #qing.riding .qing-bubble:after{display:none}
- #qing.riding:is(:hover,:focus-visible) .qing-bubble b{display:none}
 }
 @media(prefers-reduced-motion:reduce){.paper-swallow *,.paper-swallow,#qing.riding *,[data-river] *{animation:none!important;transition:none!important}}

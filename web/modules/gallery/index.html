@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>水火成器 · 制瓷工序｜青花有章</title>
+<title>水火成器 · 制瓷工序｜瓷光集·数字瓷意馆</title>
 <meta name="description" content="跟着一只玉壶春瓶走完八道制瓷工序：揉泥、拉坯、利坯、画坯、施釉、装匣、烧成、开窑——3D 交互演示，可亲手画坯、亲手烧一窑。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="水火成器 · 制瓷工序｜青花有章">
+<meta property="og:title" content="水火成器 · 制瓷工序｜瓷光集·数字瓷意馆">
 <meta property="og:description" content="从一团泥到出窑的八道工序，3D 交互演示：亲手画坯、亲手烧一窑。">
 <link rel="stylesheet" href="../../assets/css/tokens.css">
 <link rel="stylesheet" href="../../assets/css/base.css">
-<link rel="stylesheet" href="../../assets/css/nav.css">
+<link rel="stylesheet" href="../../assets/css/nav.css?v=kiln30">
 <meta name="theme-color" content="#100f0d">
 <script src="libs/three.min.js"></script>
 <style>
@@ -372,7 +372,7 @@ body[data-page="gallery"] .nav.solid{
 body[data-page="gallery"].between-scenes .nav:not(:focus-within){transform:translateY(-102%)}
 body[data-page="gallery"] .nav-in{max-width:none;padding:0 clamp(18px,5vw,72px)}
 body[data-page="gallery"] .brand{gap:9px}
-body[data-page="gallery"] .brand-cn{font-size:17px;letter-spacing:.3em;color:#f4efe7;transition:color .4s ease}
+body[data-page="gallery"] .brand-cn{font-size:17px;letter-spacing:.09em;color:#f4efe7;transition:color .4s ease}
 body[data-page="gallery"] .brand-en{font-size:10px;letter-spacing:.24em;color:rgba(236,230,218,.45)}
 body[data-page="gallery"] .nav-list{gap:clamp(16px,2.6vw,38px)}
 body[data-page="gallery"] .nav-l{padding:6px 0;flex-direction:row}
@@ -561,6 +561,7 @@ footer.foot:last-of-type .foot-s{color:rgba(236,230,218,.5);font-size:13px}
 }
 </style>
   <link rel="stylesheet" href="../../assets/css/assistant.css">
+<link rel="stylesheet" href="../../assets/css/qing-audio.css?v=kiln30">
 </head>
 <body data-page="gallery">
 <div id="backdrop" aria-hidden="true"></div>
@@ -672,7 +673,7 @@ footer.foot:last-of-type .foot-s{color:rgba(236,230,218,.5);font-size:13px}
 </section>
 
 <footer class="foot">
-  <p class="mark">青花有章 · 水火成器</p>
+  <p class="mark">瓷光集·数字瓷意馆 · 水火成器</p>
   <p>本页是一次虚构的开窑记录：器物、工序时长与成败都由页面自建，工艺细节取自景德镇传统手工青花。</p>
   <p class="more"><a href="../../index.html#process">返回立体书</a><a href="../timeline/immersive/walk/index.html">时间长廊</a><a href="../library/index.html">资料库</a></p>
 </footer>
@@ -1654,10 +1655,10 @@ renderPaint();
 tick(performance.now());
 })();
 </script>
-<script src="../../assets/data/site.config.js?v=20261116"></script>
+<script src="../../assets/data/site.config.js?v=kiln30"></script>
 <script>
 // This spread shares the book's destinations without changing other modules' menus.
-if(window.SITE)window.SITE={...window.SITE,name:'青花有章',nav:[
+if(window.SITE)window.SITE={...window.SITE,nav:[
   {id:'home',text:'首页',en:'Home',href:'index.html'},
   {id:'gallery',text:'制瓷工序',en:'Craft',href:'modules/gallery/index.html?v=porcelain29'},
   {id:'hall',text:'3D展馆',en:'Museum',href:'modules/exhibitions/index.html'},
@@ -1687,6 +1688,8 @@ if(window.SITE)window.SITE={...window.SITE,name:'青花有章',nav:[
   else bind();
 })();
 </script>
-<script src="../../assets/js/assistant.js?v=porcelain29"></script>
+<script src="../../assets/js/qing-lines.js?v=kiln31"></script>
+<script src="../../assets/js/qing-audio.js?v=kiln31"></script>
+<script src="../../assets/js/assistant.js?v=kiln31"></script>
 </body>
 </html>

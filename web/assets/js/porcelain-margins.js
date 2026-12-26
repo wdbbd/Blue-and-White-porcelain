@@ -16,7 +16,10 @@ const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.classNa
 
 // An out-of-flow annotation: the cover's measured bounds still frame the book
 // exactly as before, including on a short phone.
-const coverMeaning=make('p','margin-preface','小青要画一只青花瓶。和她一起乘船、看窑火、选青料，亲手把喜欢的花纹留在瓶上。');
+const coverMeaning=make('p','margin-preface');
+for(const line of ['缠枝莲绕过碗沿，回到起笔处。','景德镇的师父把这一笔教给徒弟，','花枝便又往前长了一代。']){
+ coverMeaning.append(make('span','',line));
+}
 cover.insertBefore(coverMeaning,cover.querySelector(':scope > span'));
 
 const head=make('div','margin-notes-head'), count=make('span','margin-count','三则'), instruction=make('span','margin-note-hint','点题展开');

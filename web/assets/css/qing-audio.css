@@ -1,0 +1,38 @@
+/* A small porcelain sound key. Keep this independent from module-level
+   button rules (exhibition, archive, workshop and the book have their own). */
+#qing-sound{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:9997;display:flex;flex:none;color:#20465a;text-align:left;line-height:1.4;letter-spacing:0}
+#qing-sound,#qing-sound *{box-sizing:border-box}
+#qing-sound [hidden]{display:none!important}
+#qing-sound button{appearance:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:0;height:auto;width:100%;margin:0;padding:9px 0;gap:10px;border:0;border-radius:0;color:inherit;background:none;box-shadow:none;line-height:1.5;letter-spacing:.04em;font:500 14px/1.5 'Microsoft YaHei',sans-serif;white-space:nowrap;touch-action:manipulation}
+#qing-sound button::after,#qing-sound button::before{content:none}
+#qing-sound button:focus-visible{outline:2px solid #b36d33;outline-offset:3px}
+#qing-sound .qs-key{display:flex;justify-content:center;align-items:center;width:38px;height:38px;padding:0;gap:0;border:1px solid #a89b77aa;background:#fff9edec;box-shadow:0 2px 7px #091d3124;border-radius:50%;transition:background .18s,color .18s}
+#qing-sound .qs-key:is(:hover,[aria-expanded=true]),.header-inner #qing-sound .qs-key:is(:hover,[aria-expanded=true]){background:#224b5c;color:#fff8e7}
+#qing-sound svg{display:block;flex:none;margin:0;width:21px;height:21px;pointer-events:none}
+#qing-sound:not(.qs-muted) .qs-off{display:none}
+#qing-sound #qs-menu{position:absolute;bottom:calc(100% + 10px);left:0;width:182px;background:#fffaf0;color:#1b4258;padding:6px 16px 5px;box-shadow:0 8px 30px #122b4126;border-radius:14px;border:1px solid #c6b58d;white-space:normal}
+#qing-sound i{position:relative;display:block;width:32px;height:18px;border-radius:10px;background:#b5b6af;transition:background .18s}
+#qing-sound i::before{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#fffdf9;transition:transform .18s}
+#qing-sound [aria-checked=true] i{background:#22637a}
+#qing-sound [aria-checked=true] i::before{transform:translateX(14px)}
+#qing-sound .qs-replay{border-top:1px solid #c7b79985;justify-content:center;color:#895039;font-size:13px;gap:6px;margin-top:3px}
+#qing-sound .qs-replay:disabled{cursor:default;opacity:.5}
+#qing-sound .qs-replay svg{width:15px;height:15px}
+#qing-sound small:not(:empty){display:block;padding:0 0 6px;font:12px/1.55 sans-serif}
+.header-inner #qing-sound{position:relative;inset:auto;align-self:center;color:inherit;z-index:auto}
+.header-inner #qing-sound .qs-key{border-color:#87989c99;background:none;box-shadow:none;width:35px;height:35px}
+.header-inner #qing-sound #qs-menu{inset:calc(100% + 10px) 0 auto auto}
+body[data-page=timeline] #dbg.on{left:64px}
+body[data-page=ai] .nav .brand-cn{letter-spacing:.09em}
+@media(max-width:760px){
+ #qing-sound{left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
+ #qing-sound .qs-key{width:34px;height:34px}
+ .header-inner #qing-sound .qs-key{width:30px;height:30px}
+ .header-inner #qing-sound svg{width:18px;height:18px}
+ body[data-page=main] #qing-sound{bottom:10px}
+ body[data-page=main] .topbar .brand{flex-direction:column;align-items:flex-start;gap:3px}
+ body[data-page=main] .topbar .brand span{font-size:10px;letter-spacing:.04em}
+ body[data-page=main] .topbar{padding:10px 12px;gap:4px}
+ body:is([data-page=home],[data-page=special]) header{gap:8px}
+ body:is([data-page=home],[data-page=special]) header b{font-size:14px;letter-spacing:0}
+}

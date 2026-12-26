@@ -6,7 +6,9 @@
  const base=new URL('../',document.currentScript.src),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const root=document.getElementById('xq-assistant'),trigger=document.getElementById('xq-fab');
  if(!root||!trigger)return;
- const page=document.getElementById('book-guide')?'book':document.querySelector('[data-room]')?.dataset.room||document.body.dataset.page||(/\/home\//.test(location.pathname)?'home':'timeline');
+ const room=document.body.dataset.page||document.querySelector('[data-room]')?.dataset.room;
+ const patterns=room==='library'&&new URLSearchParams(location.search).get('view')==='patterns';
+ const page=document.getElementById('book-guide')?'book':patterns?'patterns':room||'timeline';
  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
  function make(parent){
   const actor=document.createElement('button');actor.id='qing';actor.type='button';actor.setAttribute('aria-controls','xq-panel');actor.setAttribute('aria-expanded','false');
@@ -48,13 +50,12 @@
   const actor=make(document.body),panel=document.getElementById('xq-panel'),hint=actor.querySelector('[role=status]');
   actor.className='qing-roamer';actor.dataset.at=page;
   trigger.hidden=true;trigger.tabIndex=-1;trigger.setAttribute('aria-hidden','true');root.classList.add('has-qing');
-  const lines={home:'跟我沿昌江，看看御窑。',gallery:'陪你走一遍制瓷工序。',main:'拖动展厅，看看不同的藏品。',special:'看看旧址的窗，怎么变成了盘边纹。',library:'找纹样或器物，都可以问我。',ai:'从挑选一只瓶子开始吧。',timeline:'一起逛逛青花的时间长廊。'};
-  const title=document.title.split(/[｜·]/)[0].trim();
+  const title=patterns?'纹样库':document.title.split(/[｜·]/)[0].trim();
   root.querySelector('.xq-title small').textContent=title+' · 青花问答';
   actor.setAttribute('aria-label','问小青，可拖动换位置');
   let stop=0,quiet=0,wander=0,place=null;
   try{const pos=JSON.parse(localStorage.getItem('qing:rest'));if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))place=pos;}catch{}
-  function say(text){hint.textContent=text;actor.classList.add('speaking');clearTimeout(quiet);quiet=setTimeout(()=>actor.classList.remove('speaking'),4000);}
+  function say(text,ms=4000){hint.textContent=text;actor.classList.add('speaking');clearTimeout(quiet);quiet=setTimeout(()=>actor.classList.remove('speaking'),ms);}
   function move(x,y,walk=false){
    const w=actor.offsetWidth,h=actor.offsetHeight;
    x=clamp(x,9,innerWidth-w-9);y=clamp(y,9,innerHeight-h-10);
@@ -103,6 +104,15 @@
    move(x,innerHeight-actor.offsetHeight-(innerWidth<720?80:36));
   }
   if(page==='gallery')addEventListener('scroll',()=>actor.classList.remove('speaking'),{passive:true});
-  home(!place);sync();if(!besideClay())say(lines[page]||'想了解哪件青花？点我问问吧。');wanderSoon();
+  home(!place);sync();wanderSoon();
+  // The first-visit caption also works in editions without recordings.
+  const intro=window.QingLines?.intros[page];
+  if(intro){
+   const key='qing:shown:'+page,show=()=>say(intro,Math.max(6400,intro.length*300));
+   let first=true;
+   try{first=!localStorage.getItem(key);if(first)localStorage.setItem(key,'yes');}catch{}
+   if(first)show();
+   window.QingAudio?.introduce(page,show);
+  }
  }
 })();

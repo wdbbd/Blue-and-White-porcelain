@@ -12,8 +12,7 @@ const wood=(w,h,base=oak)=>rect(0,0,w,h,base,'#57311e')+
 // One 900 x 600 print space for the live banks, the CSS fallback and the
 // textured mesh. The anniversary insert carries its own moving photograph.
 function papers(id){
- // The index is typeset in its entirety in the base impression.
- if(id==='contents')return Array(2).fill('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221%22 height=%221%22/%3E');
+ if(id==='contents')return window.PorcelainContents.papers();
  const root='assets/img/hall/folio/';
  return [root+`wash-${id}.webp`+(['centenary','glossary'].includes(id)?'?v=craft24':''),root+`press-${id}.webp`+(['hall','centenary','studio','motifs','glossary'].includes(id)?'?v=craft25':'')];
 }
@@ -194,42 +193,6 @@ function install(k){
    move(q=>set(strip,`translateZ(${-1-(1-q.free)*(i%2)*.45}px) rotateZ(${a}rad) rotateX(${-90*q.free}deg)`));
   }
  }
- // Bend one printed stock in strips of fixed width around a vertical axis.
- // All nine strips share one impression: no hard vertical reveal edge.
- function roundPot(mount){
-  const W=180,H=257,n=9,step=W/n;
-  const strips=Array.from({length:n},(_,j)=>{
-   const field=stock(mount,0,0,step+1.1,H,'','body-strip');
-   field.style.backgroundSize=`${W}px ${H}px`;field.style.backgroundPosition=`${-j*step}px 0`;return field;
-  });
-  // Lay the dry print over the wet one on the existing curved gores. Each
-  // edge of the wash is clipped in the same local coordinates as the bottle.
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
-  let previous='',timer=0;
-  function dry(){clearTimeout(timer);mount.classList.remove('taking-ink');mount.style.removeProperty('--dry-ink');}
-  function print(ink,paint=false){
-   dry();const impression=A.url(A.svg(W,H,ink));
-   if(paint&&previous&&!reduce.matches){
-    mount.style.setProperty('--dry-ink',previous);mount.classList.add('taking-ink');
-    timer=setTimeout(dry,1510);
-   }
-   for(const field of strips)field.style.backgroundImage=impression;
-   previous=impression;
-  }
-  function bend(t){
-   const arc=.176*t;
-   let x=W/2,z=18*t;
-   for(let i=0;i<n/2;i++){
-    const a=(i-4)*arc,len=i===4?step/2:step;
-    x-=len*Math.cos(a);z+=len*Math.sin(a);
-   }
-   strips.forEach((field,i)=>{
-    const a=(i-4)*arc;set(field,at(x,0,z)+` rotateY(${a}rad)`);
-    x+=step*Math.cos(a);z-=step*Math.sin(a);
-   });
-  }
-  return {print,bend,dry};
- }
  function surround(){
   switch(k.id){
    case 'intro':
@@ -258,5 +221,46 @@ function install(k){
  }
  Object.assign(k,{vault,roundPot,tree,surround,returns,lid,wheel,lotusPond});
 }
-window.PorcelainGarden={wash,papers,install};
+ // Bend one printed stock in strips of fixed width around a vertical axis.
+ // All nine strips share one impression: no hard vertical reveal edge.
+ function roundPot(mount,W=180,H=257){
+  const n=9,step=W/n;
+  const strips=Array.from({length:n},(_,j)=>{
+   const field=stock(mount,0,0,step+1.1,H,'','body-strip');
+   field.style.backgroundSize=`${W}px ${H}px`;field.style.backgroundPosition=`${-j*step}px 0`;return field;
+  });
+  // Lay the dry print over the wet one on the existing curved gores. Each
+  // edge of the wash is clipped in the same local coordinates as the bottle.
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  let previous='',timer=0;
+  function dry(){clearTimeout(timer);mount.classList.remove('taking-ink');mount.style.removeProperty('--dry-ink');}
+  function print(ink,paint=false){
+   dry();const impression=A.url(A.svg(W,H,ink));
+   if(paint&&previous&&!reduce.matches){
+    mount.style.setProperty('--dry-ink',previous);mount.classList.add('taking-ink');
+    timer=setTimeout(dry,1510);
+   }
+   for(const field of strips)field.style.backgroundImage=impression;
+   previous=impression;
+  }
+  let lastBend=-1;
+  function bend(t){
+   const bow=18*t;
+   if(lastBend===t)return bow;lastBend=t;
+   const arc=.176*t;
+   let x=W/2,z=bow;
+   for(let i=0;i<n/2;i++){
+    const a=(i-4)*arc,len=i===4?step/2:step;
+    x-=len*Math.cos(a);z+=len*Math.sin(a);
+   }
+   strips.forEach((field,i)=>{
+    const a=(i-4)*arc;
+    field.style.transform=`translate3d(${x}px,0px,${z}px) rotateY(${a}rad)`;
+    x+=step*Math.cos(a);z-=step*Math.sin(a);
+   });
+   return bow;
+  }
+  return {print,bend,dry};
+ }
+window.PorcelainGarden={wash,papers,install,roundPot,wood};
 })();

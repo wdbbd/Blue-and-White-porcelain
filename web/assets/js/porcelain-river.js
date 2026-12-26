@@ -62,11 +62,11 @@
    flight=bird.animate(keys,{duration:fresh?1670:1230,easing:'cubic-bezier(.29,.24,.35,1)'});
    flight.onfinish=land;
   }
-  function place(parked,compact){
+  function place(parked){
    const isNew=!deck;
    if(isNew){
     const hull=stage.querySelector('.fin-junk');
-    if(!hull||hull.closest('[inert]'))return !parked;
+    if(!hull||hull.closest('[inert]'))return;
     deck=hull.querySelector('.pilot-feet');mast=hull.querySelector('.mast-rest');spire=stage.querySelector('.spire-rest');key=hull.querySelector('.boat-key');
     observer.observe(hull,{attributes:true,attributeFilter:['style']});
     stage.dataset.river='';
@@ -79,24 +79,21 @@
    else bird.style.transform=pos(x,y);
    const change=night!==lit;
    if(change){night=lit;img.src=lit?nightSrc:daySrc;img.classList.toggle('has-lamp',lit);}
-   if(parked){detach();return false;}
+   if(parked){detach();return;}
    actor.classList.remove('on-cover');
-   actor.classList.add('riding','speak-left');
+   actor.classList.add('riding');
    const p=deck.getBoundingClientRect();
-   if(compact){
-    const top=spire.getBoundingClientRect().top,copy=stage.querySelector('.stage-caption').getBoundingClientRect().bottom;
-    actor.style.setProperty('--river-hint-top',Math.round(Math.max(copy+5,top-85)-p.y+actor.offsetHeight*.96)+'px');
-    actor.style.setProperty('--river-hint-x',Math.round(origin.width*.5-(p.x-origin.x))+'px');
-   }
-   actor.style.transform=pos(Math.round(p.x-origin.x),Math.round(p.y-origin.y))+' translate(-50%,-96%)';
+   const px=Math.round(p.x-origin.x),py=Math.round(p.y-origin.y);
+   actor.style.transform=pos(px,py)+' translate(-50%,-96%)';
    if(isNew){actor.classList.add('boarding');cue();}
    if(leg==='crossing'){
-    actor.classList.remove('landed','speak-now','boarding');
+    actor.classList.remove('landed','boarding');
+    if(leg!==moored)cue();
    } else if(leg!==moored||change){
     actor.classList.toggle('landed',!isNew);cue();
    }
    moored=leg;
-   return true;
+   return {x:px-actor.offsetWidth/2,y:py-actor.offsetHeight*.96};
   }
   return {place,stop,detach};
  };

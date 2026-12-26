@@ -2,7 +2,7 @@
 #qing{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #qing.held{cursor:grabbing;transition:none!important}
 #qing.held .qing-puppet{rotate:-9deg;translate:0 -5px}
-#qing.held .qing-bubble{opacity:0!important}
+#qing.qing-roamer.held .qing-bubble{opacity:0!important}
 #qing .qing-puppet img{filter:drop-shadow(1px 0 #fff6d9) drop-shadow(-1px 0 #fff6d9) drop-shadow(0 1px #fff6d9) drop-shadow(0 -1px #fff6d9)}
 #qing .qing-puppet:after{content:'✦';position:absolute;right:-7%;top:10%;color:#f6b651;font:700 18px/1 serif;opacity:0;text-shadow:0 0 2px #fff}
 #qing:is(:hover,:focus-visible,.talking) .qing-puppet:after{animation:qing-glint 1.5s ease-in-out infinite}

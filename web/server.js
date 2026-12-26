@@ -118,7 +118,7 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, () => {
   console.log('');
-  console.log('  青瓷白 · AI 问答服务已启动');
+  console.log('  瓷光集·数字瓷意馆 · AI 问答服务已启动');
   console.log(`  地址：http://127.0.0.1:${PORT}`);
   console.log(`  模型：${MODEL}　配置：${KEY ? '已就绪' : '未配置（将退回本地检索）'}`);
   console.log('');

@@ -26,6 +26,7 @@ const visit=i=>{
 // Only a short name and a gesture belong on the leaf. The three entries
 // stay in the outside rail and the accessible reading edition.
 const cues={
+ contents:'一卷瓷都 · 七章青花',
  intro:'拖船靠岸 · 点灯入夜',
  process:'下拉纸签 · 开窑见青',
  hall:'推开双扉 · 点选藏品',
@@ -35,7 +36,6 @@ const cues={
  glossary:'拖回瓷片 · 金线合瓷'
 };
 function print(s,leaf,right,{sleeve,raised}){
- if(s.id==='contents')return window.PorcelainContents.print(right);
  const i=leaf-1; // The frontispiece is a physical leaf, never a numbered chapter.
  const accent=s.gallery?'#8f382e':'#984432',ink=s.gallery?'#743331':'#143d5e';
  const g=window.PorcelainGalleryPrint,half=right?450:0;
@@ -47,11 +47,15 @@ function print(s,leaf,right,{sleeve,raised}){
   if(right){if(sleeve)body+=g.plate(true);}
   else body+=g.dragCue(raised);
  }
- const title=s.lines[0];
- body+=pos(-half,s.gallery?25:0,path('M72 527H202M698 527H828','none','#a68a5d',1.3)+A.scroll(139,530,.56,'#8d7654')+A.scroll(760,530,.56,'#8d7654')+
-  text(403,538,30,title,ink,'end',700)+text(497,535,19,cues[s.id],accent,'start',600)+
-  rect(221,504,27,47,'none',accent,2)+rect(224,507,21,41,'none',accent)+text(235,523,14,s.mark[0],accent)+text(235,542,14,s.mark[1],accent)+
-  text(845,s.gallery?541:566,13,num(i)+'  /  07',ink,'end'));
+ // Keep the paths off the other half of the sheet: only one copy of each impression.
+ const lettering=window.PaperTitle;
+ const caption=right?
+  lettering(497,535,20,cues[s.id],accent,'start','note')+
+  (leaf?text(845,s.gallery?541:566,13,num(i)+'  /  07',ink,'end'):''):
+  lettering(403,539,35,leaf?s.lines[0]:document.querySelector('#book').dataset.bookTitle,ink,'end')+
+  rect(221,504,27,47,'none',accent,2)+rect(224,507,21,41,'none',accent)+
+  lettering(235,523,15,s.mark[0],accent,'middle','note')+lettering(235,542,15,s.mark[1],accent,'middle','note');
+ body+=pos(-half,s.gallery?25:0,path('M72 527H202M698 527H828','none','#a68a5d',1.3)+A.scroll(139,530,.56,'#8d7654')+A.scroll(760,530,.56,'#8d7654')+caption);
  return svg(450,600,body);
 }
 function clasp(face){

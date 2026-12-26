@@ -1,0 +1,64 @@
+/* A hand-lettered heading and a lighter reading face. Both are local subsets.
+   Keep the book's type case separate from the museum's masthead and navigation. */
+@font-face{font-family:KilnBrush;src:url('../fonts/paper/mashanzheng.woff2?v=kiln33') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:KilnKai;src:url('../fonts/paper/wenkai.woff2') format('woff2');font-weight:400;font-display:swap}
+:is(.exhibition,.book-nav,.margin-shelf,#gallery-invitation,.invitation-imprint,#qing){
+ --serif:KilnKai,'Kaiti SC',STKaiti,KaiTi,'Songti SC',STSong,SimSun,serif;
+ font-family:var(--serif);
+}
+.scene-edition .cover-intro h1,.scene-edition .binding-ticket,
+.scene-edition .stage-caption > strong,.scene-edition .open-volume,
+.scene-edition .contents-log small,.scene-edition .margin-entries .margin-note-title,
+.scene-edition .leaf :is(h2,.folio-question),.scene-edition .xq-title b,
+.scene-edition #invitation-title,.scene-edition .invitation-imprint h2,.scene-edition .invitation-sign b{
+ font-family:KilnBrush,var(--serif);font-style:normal;font-weight:400;font-synthesis:none;
+}
+.scene-edition .binding-ticket{font-size:48px;padding:14px 4px 20px;line-height:1;color:#153a50}
+.scene-edition .cover-intro h1,.scene-edition .stage-caption > strong{letter-spacing:.06em}
+.scene-edition .cover-intro>span{font:400 1.1em/1.65 var(--serif);letter-spacing:.08em}
+.scene-edition .open-volume{letter-spacing:.12em;font-size:clamp(15px,4.7vw,18px);white-space:nowrap}
+.scene-edition .stage-caption > .chapter-folio{font-weight:400;font-size:clamp(16px,1.34vw,23px);letter-spacing:.07em}
+.scene-edition .chapter-folio .chapter-divider{font-size:0;margin:0 8px;width:3px;height:3px;border-radius:50%;background:currentColor;vertical-align:middle}
+.scene-edition .margin-note-title::before{content:counter(entry,cjk-ideographic);font:400 .75em/1 var(--serif)}
+.scene-edition .margin-entries .margin-note-title{letter-spacing:.05em}
+.scene-edition .chapter-numbers a em,.scene-edition .plate-label i{font:400 1em/1 var(--serif);font-variant-numeric:tabular-nums}
+.scene-edition .book-nav .page-arrow,.scene-edition .folio-help summary,.scene-edition .gesture-list{font-family:var(--serif)}
+.scene-edition #qing .qing-bubble,.scene-edition .contents-log,.scene-edition .stage-caption .margin-copy{font-weight:400}
+@media(min-width:1024px) and (min-height:720px){
+ .scene-edition .stage-caption > strong{font-size:clamp(30px,2.55vw,47px)}
+ .scene-edition .margin-entries .margin-note-title{font-size:clamp(18px,1.42vw,24px)}
+ .scene-edition .margin-copy,.scene-edition .margin-entries p{font-size:clamp(15px,1.06vw,18px)}
+ .scene-edition .cover-intro h1{font-size:clamp(42px,3.65vw,68px)}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:740px){
+ .scene-edition .cover-intro > span{line-height:1}
+ .scene-edition .open-volume{line-height:1.15;padding-block:10px}
+ #qing.on-cover .qing-bubble{padding-block:4px;line-height:1.35}
+}
+.scene-edition .brand b{white-space:nowrap;letter-spacing:.09em}
+.scene-edition .brand b i{font-style:normal}
+.scene-edition .brand b span{font-size:.74em;letter-spacing:.085em}
+.scene-edition .brand small{letter-spacing:.34em}
+.scene-edition .site-nav{margin-inline-start:auto}
+.scene-edition .header-inner{gap:clamp(10px,2vw,28px)}
+@media (max-width:760px){
+ .scene-edition .header-inner{gap:8px}
+ .scene-edition .brand small{display:none}
+ .scene-edition .brand b span{display:block;margin-top:2px;font-size:10px;line-height:1.2;letter-spacing:.02em}
+ .scene-edition .brand b{line-height:1}
+ .scene-edition .brand b i{display:none}
+ .scene-edition .site-nav{gap:clamp(6px,2vw,13px);letter-spacing:0}
+ .scene-edition .site-nav .studio-link{padding:0;border:0}
+ .scene-edition .site-nav .studio-link svg{display:none}
+ .invitation-letterhead,.invitation-sign b{letter-spacing:.015em}
+}
+@media(max-width:420px){
+ .scene-edition .header-inner{padding-inline:10px;gap:4px}
+ .scene-edition .site-nav{font-size:11px;gap:7px}
+ .scene-edition .brand{gap:4px}
+}
+@media(max-width:362px){
+ .scene-edition .brand>svg{display:none}
+ .scene-edition .site-nav{font-size:10px;gap:5px}
+ .scene-edition .header-inner{padding-inline:7px}
+}

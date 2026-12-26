@@ -181,7 +181,7 @@
     if (to !== -1 || !location.hash) turn(Math.max(0, to), {fromHistory:true});
   });
   addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.repeat || document.querySelector('dialog[open]') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.('input,textarea,select,[contenteditable],#xq-assistant')) return;
+    if (event.defaultPrevented || event.repeat || document.querySelector('dialog[open]') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.('input,textarea,select,[contenteditable],#xq-assistant,#qing-sound')) return;
     if(window.inkStage?.binding==='closed' && event.key==='ArrowRight'){
       event.preventDefault();window.inkStage.openVolume();return;
     }

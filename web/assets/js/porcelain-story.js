@@ -67,14 +67,9 @@ window.QingStory=(stage,actor)=>{
   const sw=actor.offsetWidth,sh=actor.offsetHeight;
   let x,y;
   if(page==='contents'){
-   const edge=mark(0,0);
-   if(compact){
-    x=15;y=mark(0,600).bottom-box.top+3;
-   }else if(h<580){
-    const side=mark(900,300);x=side.x-box.left+15;y=h*.32;
-   }else{
-    x=edge.x-box.x-sw*.66;y=Math.max(top+4,edge.y-box.y-sh*.69);
-   }
+   // The reader stands on the near bank, clear of the hinged chapter roll.
+   const shore=compact?mark(80,600):mark(83,486);
+   x=shore.x-box.x-sw*.5;y=shore.y-box.y-sh*(compact?.15:.97);
   }else if(page==='centenary'&&stage.hasAttribute('data-envelope-view')){
    // Stay at the top of the close-up, clear of both the flap and the draw path.
    x=compact?19:w*.5-sw*2.55;y=Math.max(top+3,h*.21-sh);
@@ -83,16 +78,7 @@ window.QingStory=(stage,actor)=>{
   }
   x=clamp(x,6,w-sw-7);y=clamp(y,top+3,h-sh-58);
   actor.style.transform=move(x,y);
-  const voice=actor.querySelector('.qing-bubble');
-  const caption=$('.stage-caption')?.getBoundingClientRect();
-  let tx=(w-voice.offsetWidth)/2,ty=top+Math.min(h*.058,58);
-  if(compact&&caption)ty=Math.max(ty,caption.bottom-box.y+10);
-  if(page==='contents'||(page==='centenary'&&stage.hasAttribute('data-envelope-view'))){
-   tx=x+sw+8;ty=y+(sh-voice.offsetHeight)*.34;
-   if(page==='contents'&&!compact&&h<580){tx=x;ty=y+sh+6;}
-  }
-  actor.style.setProperty('--line-x',Math.round(clamp(tx,6,w-voice.offsetWidth-6)-x)+'px');
-  actor.style.setProperty('--line-y',Math.round(Math.max(top+1,ty)-y)+'px');
+  return {x,y};
  }
  function cinders(){
   const kiln=$('.lift-door');if(!kiln)return;
@@ -183,7 +169,7 @@ window.QingStory=(stage,actor)=>{
   // Do not interrupt the falling blossom between opening the flap and drawing the letter.
   const sameLetter=!arrive&&['opening','open','extracting'].includes(beat)&&['open','extracting','reading'].includes(next);
   if(!sameLetter)clear();page=id;beat=next;actor.dataset.sceneAction=beat;
-  actor.classList.remove('on-cover','speak-left');actor.classList.add('on-leaf');
+  actor.classList.remove('on-cover');actor.classList.add('on-leaf');
   if(parked)return false;
   if(!reduced.matches){
    if(arrive){

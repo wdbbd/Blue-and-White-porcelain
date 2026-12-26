@@ -39,7 +39,7 @@
       f.type = '纹样';
       document.querySelector('.lib-head h1').textContent = '纹样库';
       document.querySelector('.lib-head .lead').textContent = '想画一池水，先找鱼藻纹；想沿杯壁画一圈花，试试缠枝莲纹。下面已为你选出纹样，可继续按朝代筛选。';
-      document.title = '纹样参考 · 青花有章';
+      document.title = '纹样库｜瓷光集·数字瓷意馆';
       run(true);
       return;
     }

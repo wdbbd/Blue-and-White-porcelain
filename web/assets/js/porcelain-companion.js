@@ -11,7 +11,7 @@ const page=()=>binding.dataset.binding==='closed'?null:document.getElementById(s
 const original=document.querySelector('#book-guide');
 const river=window.RiverPilot(stage,actor,queue,'assets/img/hall/qing-light.svg?v=paper-story27');
 const story=window.QingStory(stage,actor);
-const title=()=>page()?.dataset.title||'青花有章 · 封面';
+const title=()=>page()?.dataset.title||$('#book').dataset.bookTitle+' · 封面';
 const notes=p=>[...p.querySelectorAll('.folio-terms li')].map(li=>({title:li.firstElementChild.textContent,meta:li.lastElementChild.textContent,desc:p.dataset.title}));
 const terms=[...document.querySelectorAll('#book-deck>.spread')].flatMap(notes);
 const guide=()=>page()?.dataset.prompt||'我是小青！点瓷瓶书扣，陪我去找一抹蓝。';
@@ -21,36 +21,93 @@ function instruction(){
  if(page().id==='intro')return stage.classList.contains('river-night')?'我提灯，你点龙珠阁看日出。':$('.boat-key')?.dataset.leg==='end'?'到岸了！向左拖船返航。':'向右拖船，陪我去点灯。';
  return story.line()||guide();
 }
-const speak='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-let sound=false,voice;
-function announce(){if(!sound||!speak)return;if(voice)speechSynthesis.cancel();voice=new SpeechSynthesisUtterance(hint.textContent);voice.lang='zh-CN';voice.rate=1;speechSynthesis.speak(voice);}
-if(speak){
- const key=document.createElement('button');key.type='button';key.className='read-hints';key.textContent='小青语音提示：关';key.setAttribute('aria-pressed','false');
- key.onclick=()=>{sound=!sound;key.setAttribute('aria-pressed',String(sound));key.textContent='小青语音提示：'+(sound?'开':'关');if(sound)announce();else if(voice)speechSynthesis.cancel();};$('.folio-help').append(key);
+const sound=window.QingAudio;
+const chatting=()=>assistant.classList.contains('open');
+function announce(){
+ if(actor.inert||chatting())return;
+ // The camera, flap and card move faster than a sentence. Let the adjacent
+ // lines of that gesture finish, but never carry a cue to another leaf.
+ const follow=['opening','open','reading'].includes(actor.dataset.sceneAction);
+ sound?.say(hint.textContent,{follow});
 }
 // Only the settled spread supplies prompts. Half-turned leaves can reverse
 // without changing the conversation, awarding a stamp or speaking twice.
-let parked=null,last='',raf=0,end=0,walkTimer=0;
+let parked=null,last='',raf=0,walkTimer=0;
+// The balloon lives inside the moving button, never in the page mesh. Only
+// choose its local side here; the existing walk/boat transforms carry both.
+const balloon=hint.parentElement,header=$('.site-header'),nav=$('.book-nav');
+const caption=$('.stage-caption'),notesRail=$('.field-note'),log=$('.contents-log');
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+actor.title='点我提问，按住可以拖动';
+function speakAt({x,y}){
+ const w=stage.clientWidth,h=stage.clientHeight,origin=stage.getBoundingClientRect();
+ const sw=actor.offsetWidth,sh=actor.offsetHeight,bw=balloon.offsetWidth,bh=balloon.offsetHeight;
+ const scene=actor.dataset.at,compact=w<=760&&w<h,gap=compact?8:10;
+ // Only a long walk needs the intermediate anchor. Reuse the existing frame
+ // queue until the step ends; no polling when she stands still or turns a page.
+ const walking=actor.classList.contains('walking');
+ if(walking){const r=actor.getBoundingClientRect();x=r.x-origin.x;y=r.y-origin.y;queue();}
+ const head=x+sw*.5,mouth=y+sh*.42;
+ const cap=caption.getBoundingClientRect(),rail=(scene==='contents'?log:notesRail).getBoundingClientRect();
+ const sides=scene!=='cover'&&scene!=='contents'&&!compact&&cap.width<w*.4;
+ const left=sides&&cap.width?cap.right-origin.left+8:8;
+ const right=sides&&rail.width?rail.left-origin.left-8:w-8;
+ const top=header.getBoundingClientRect().bottom-origin.top+4;
+ const foot=nav.getBoundingClientRect();
+ const bottom=compact&&rail.height&&scene!=='cover'?rail.top-origin.top-5:
+  foot.height&&scene!=='cover'?foot.top-origin.top-6:h-7;
+ const closeUp=stage.hasAttribute('data-envelope-view');
+ const toLeft=parked||scene==='glossary'?head>w/2:
+  scene==='cover'?!compact:['process','motifs','hall','intro'].includes(scene);
+ const room=toLeft?x-left:right-x-sw;
+ // Put the text below both faces of the exhibition insert, never on the
+ // printed pull direction, and below the tools on a narrow portrait screen.
+ const low=!parked&&!closeUp&&scene!=='contents'&&scene!=='cover'&&
+  (compact||scene==='centenary'||walking&&['motifs','glossary'].includes(scene));
+ let direction,tx,ty,pin;
+ if(low||room<bw+gap){
+  const distance=scene==='intro'&&!parked?Math.max(gap,sh*.43):gap;
+  const below=(low&&compact)||y+sh+distance+bh<=bottom||y-bh-gap<top;
+  direction=below?'below':'above';
+  const start=scene==='contents'&&h<580?x:head-bw/2;
+  const inset=clamp(start,left,right-bw);
+  tx=clamp(inset,Math.max(6,head-bw+16),Math.min(w-bw-6,head-16));
+  ty=below?Math.max(y+sh+4,Math.min(y+sh+distance,bottom-bh)):y-bh-gap;
+  pin=head-tx;
+ }else{
+  direction=toLeft?'left':'right';tx=toLeft?x-bw-gap:x+sw+gap;
+  const lineY=scene==='contents'&&!parked?y+sh*(compact?.46:.81)-bh*.5:scene==='intro'&&!parked?y+sh*(h<520?.85:.75):mouth-bh*.55;
+  ty=clamp(lineY,top,Math.max(top,bottom-bh));
+  pin=clamp(mouth-ty,13,bh-13);
+ }
+ if(balloon.dataset.side!==direction)balloon.dataset.side=direction;
+ balloon.style.left=Math.round(tx-x)+'px';balloon.style.top=Math.round(ty-y)+'px';
+ balloon.style.setProperty('--pin',Math.round(pin)+'px');
+}
 function position(){
  raf=0;if(actor.hidden||actor.inert)return;
  const w=stage.clientWidth,h=stage.clientHeight,sw=actor.offsetWidth,sh=actor.offsetHeight;
  const compact=w<=760&&w<h,cover=!page();
  if(!w||!sw)return;
- if(page()?.id==='intro'&&river.place(parked,compact))return;
+ if(page()?.id==='intro'){
+  const deck=river.place(parked);
+  if(!parked){if(deck)speakAt(deck);return;}
+ }
  if(parked){park(parked.x,parked.y);return;}
- if(!cover){story.place(compact);return;}
+ if(!cover){speakAt(story.place(compact));return;}
  const origin=stage.getBoundingClientRect(),f=$('.front-board .underboard').getBoundingClientRect();
- const top=$('.site-header').getBoundingClientRect().bottom-origin.top;
- const x=compact?12:f.left-origin.left-sw*.28,y=compact?h*.61:f.bottom-origin.top-sh*.97;
- const px=Math.round(Math.max(9,Math.min(w-sw-8,x))),py=Math.round(Math.max(top+4,Math.min(h-sh-62,y)));
- actor.classList.toggle('speak-left',!compact);actor.classList.add('on-cover');actor.style.transform=`translate3d(${px}px,${py}px,0)`;
+ const top=header.getBoundingClientRect().bottom-origin.top;
+ const x=compact?12:f.left-origin.left-sw*.28,y=compact?f.bottom-origin.top-sh*.3:f.bottom-origin.top-sh*.97;
+ const px=Math.round(clamp(x,9,w-sw-8)),py=Math.round(clamp(y,top+4,h-sh-62));
+ actor.classList.add('on-cover');actor.style.transform=`translate3d(${px}px,${py}px,0)`;
+ speakAt({x:px,y:py});
 }
 function queue(){if(!raf&&!actor.inert)raf=requestAnimationFrame(position);}
 function update(){
  const closed=binding.dataset.binding==='closed';
  const busy=!!stage.dataset.phase||(!closed&&binding.dataset.binding!=='open');
  if(busy){
-  if(!actor.inert){river.stop();story.leave();clearTimeout(walkTimer);clearTimeout(end);
+  if(!actor.inert){river.stop();story.leave();clearTimeout(walkTimer);sound?.stop();
    actor.classList.remove('walking');actor.classList.add('departing');actor.inert=true;}
   return;
  }
@@ -60,24 +117,31 @@ function update(){
  if(changed||actor.inert||step){
   clearTimeout(walkTimer);const walk=step&&!motion.matches&&!parked;
   actor.classList.toggle('walking',walk);actor.classList.remove('departing');actor.inert=false;
-  if(walk)walkTimer=setTimeout(()=>actor.classList.remove('walking'),740);
+  if(walk)walkTimer=setTimeout(()=>{actor.classList.remove('walking');queue();},740);
   last=scene;actor.dataset.at=scene;
  }
  const current=instruction();
  if(changed||hint.textContent!==current){
-  hint.textContent=current;actor.setAttribute('aria-label','问小青。'+current);
+  // Break at punctuation without adding whitespace to the live region or voice cue.
+  const parts=current.split(/(?<=[，。！？])/);
+  hint.replaceChildren(...parts.flatMap((part,i)=>i?[document.createElement('wbr'),part]:[part]));
+  if(!motion.matches)balloon.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:195,easing:'ease-out'});
+  actor.setAttribute('aria-label','问小青。'+current);
   const list=page()?notes(page()).map(n=>n.title):['青花瓷','景德镇'];
   quick.replaceChildren(...['这一页怎么玩？',...list.slice(0,2)].map((s,i)=>{const b=document.createElement('button');b.type='button';b.dataset.q=i?`请讲讲${s}`:s;b.textContent=s;return b;}));
-  $('.xq-title small').textContent=title();clearTimeout(end);end=setTimeout(announce,750);
+  $('.xq-title small').textContent=title();announce();
  }
  queue();
 }
 function talk(){original.click();}
 function park(x,y){
  const w=stage.clientWidth,h=stage.clientHeight;
- x=Math.max(5,Math.min(x,w-actor.offsetWidth-5));y=Math.max(5,Math.min(y,h-actor.offsetHeight-6));
- parked={x,y};actor.classList.toggle('speak-left',x+actor.offsetWidth/2>w/2);
- actor.style.transform=`translate3d(${x}px,${y}px,0)`;
+ const origin=stage.getBoundingClientRect(),top=header.getBoundingClientRect().bottom-origin.top;
+ const end=(w<=760&&w<h?(page()?.id==='contents'?log:notesRail):nav).getBoundingClientRect();
+ const bottom=page()&&end.height?end.top-origin.top:h;
+ x=clamp(x,6,w-actor.offsetWidth-6);y=clamp(y,top+4,bottom-actor.offsetHeight-8);
+ parked={x,y};
+ actor.style.transform=`translate3d(${x}px,${y}px,0)`;speakAt(parked);
 }
 window.QingPuppet.hold(actor,{
  position(x,y){river.detach();story.park();actor.classList.remove('walking');const box=stage.getBoundingClientRect();park(x-box.x,y-box.y);},
@@ -86,13 +150,31 @@ window.QingPuppet.hold(actor,{
 const monitor=new MutationObserver(update);
 monitor.observe(stage,{attributes:true,attributeFilter:['data-phase','data-chapter','data-tip','data-leg','data-kiln','data-gate','data-joined','data-done','data-pose','data-state','data-envelope-view'],subtree:true});
 monitor.observe(binding,{attributes:true,attributeFilter:['data-binding']});
+new MutationObserver(update).observe(stage,{attributes:true,attributeFilter:['class']});
 new MutationObserver(queue).observe($('.theatre-world'),{attributes:true,attributeFilter:['style']});
-new ResizeObserver(queue).observe(stage);
+const layout=new ResizeObserver(queue);layout.observe(stage);layout.observe(balloon);
 stage.addEventListener('paper-settled',queue);
 new MutationObserver(()=>{
- const open=assistant.classList.contains('open');actor.setAttribute('aria-expanded',String(open));
+ const open=chatting();
+ if(open===(actor.getAttribute('aria-expanded')==='true'))return;
+ actor.setAttribute('aria-expanded',String(open));sound?.stop();
+ if(open&&chat.childElementCount===1)sound?.say(chat.firstElementChild.textContent);
+ if(!open&&!actor.inert)sound?.remember(hint.textContent);
  if(!open&&document.activeElement===document.body)actor.focus({preventScroll:true});
 }).observe(assistant,{attributes:true,attributeFilter:['class']});
+// The shared chat, fallback search and the book's own local answers all
+// insert one completed node. Never narrate the question, typing dots or source.
+if(sound)new MutationObserver(records=>{
+ if(!chatting())return;
+ for(const record of records)for(const node of record.addedNodes){
+  if(node.nodeType!==1)continue;
+  if(node.matches('.xq-msg.me'))sound?.stop();
+  if(node.matches('.xq-msg.ai')&&!node.querySelector('.xq-typing')){
+   const reply=node.cloneNode(true);reply.querySelector('.xq-src')?.remove();
+   sound?.say(reply.textContent.trim());
+  }
+ }
+}).observe(chat,{childList:true});
 update();
 // Use the site's existing chat panel, model configuration and transport. Give
 // the model the currently visible controls, not future or hidden chapters.
@@ -110,7 +192,7 @@ function localAnswer(q){
   const c=window.PorcelainCraft.choice;return `我们的${c.shape}用的是${c.colour}。`+(c.motif?`卷心拓下了${c.motif}。`:'还可以去第五章，拓一幅喜欢的纹样。');
  }
  if(/目录|从哪开始|怎么选章/.test(q))return '从封面翻开就是目录。点章名直达，也可以用书下方的「目录」随时翻回来。';
- if(/怎么玩|这[个一]?[页章]|怎么(操作|打开|玩|翻|拉|推|触发|用)|如何(操作|打开|翻|使用)|机关|提示/.test(q))return `${title()}。${[...new Set([guide(),otherGuide(),instruction()])].join(' ')}`;
+ if(/怎么玩|这[个一]?[页章]|怎么(操作|打开|玩|翻|拉|推|触发|用)|如何(操作|打开|翻|使用)|机关|提示/.test(q))return `${title()}。${[...new Set([guide(),otherGuide(),instruction()].filter(Boolean))].join(' ')}`;
  if(/百年|邀请函|特展|信封/.test(q))return '第 03 跨页是《山河入瓷》预告。点红色信封，等封口打开后向右抽出邀请函，信末可以直达百年特展厅。';
  if(/展馆|主厅/.test(q))return '第 06 跨页是主展馆，推开青花门就能看到展柜。第 03 跨页的邀请函则通往百年特展厅。';
  const found=terms.map(n=>{let score=q.includes(n.title)?100:0;for(let i=1;i<q.length;i++){const pair=q.slice(i-1,i+1);if(n.title.includes(pair))score+=4;else if(n.meta.includes(pair))score++;}return {...n,score};}).sort((a,b)=>b.score-a.score)[0];

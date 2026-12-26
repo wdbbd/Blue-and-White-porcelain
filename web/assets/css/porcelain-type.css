@@ -1,6 +1,6 @@
 /* A hand-lettered heading and a lighter reading face. Both are local subsets.
    Keep the book's type case separate from the museum's masthead and navigation. */
-@font-face{font-family:KilnBrush;src:url('../fonts/paper/mashanzheng.woff2?v=kiln33') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:KilnBrush;src:url('../fonts/paper/mashanzheng.woff2?v=kiln37') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:KilnKai;src:url('../fonts/paper/wenkai.woff2') format('woff2');font-weight:400;font-display:swap}
 :is(.exhibition,.book-nav,.margin-shelf,#gallery-invitation,.invitation-imprint,#qing){
  --serif:KilnKai,'Kaiti SC',STKaiti,KaiTi,'Songti SC',STSong,SimSun,serif;

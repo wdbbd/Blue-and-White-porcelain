@@ -20,7 +20,7 @@ const wing=`<svg viewBox="0 0 40 55" xmlns="http://www.w3.org/2000/svg" stroke="
 window.QingStory=(stage,actor)=>{
  const $=s=>stage.querySelector(s),img=actor.querySelector('img'),doll=actor.querySelector('.qing-puppet'),plain=img.src;
  const fx=document.createElement('div');fx.className='story-effects';fx.setAttribute('aria-hidden','true');stage.append(fx);
- let page='',beat='',pose='',parked=false;
+ let page='',beat='',pose='';
  const running=new Set(),clock=new Set();
  function play(node,keys,ms,delay=0,easing='ease-in-out'){
   if(reduced.matches)return;
@@ -40,7 +40,7 @@ window.QingStory=(stage,actor)=>{
   for(const anim of running)anim.cancel();running.clear();fx.replaceChildren();dress();
  }
  function leave(){
-  clear();beat=page='';delete actor.dataset.sceneAction;actor.classList.remove('on-leaf','story-parked');
+  clear();beat=page='';delete actor.dataset.sceneAction;actor.classList.remove('on-leaf');
  }
  // These are positions on the stock, not percentages of the application window.
  function mark(x,y){
@@ -100,8 +100,8 @@ window.QingStory=(stage,actor)=>{
   }
  }
  function takeLetter(){
-  if(parked)return;dress('letter');
-  play(doll,[{scale:'1'},{translate:'0 -7%',rotate:'-10deg',offset:.46},{translate:'0 2%',rotate:'4deg',offset:.79},{scale:'1'}],490);
+  dress('letter');
+  play(doll,[{translate:'0 0'},{translate:'0 -7%',rotate:'-10deg',offset:.46},{translate:'0 2%',rotate:'4deg',offset:.79},{translate:'0 0'}],490);
  }
  function butterfly(){
   const r=$('.ink-rub').getBoundingClientRect(),base=stage.getBoundingClientRect(),p=centre(r,base),a=centre(mark(718,458),base);
@@ -111,7 +111,7 @@ window.QingStory=(stage,actor)=>{
    {transform:move(p.x+w*.57,p.y-w*.8,29),offset:.5},{transform:move(a.x+w*.17,a.y-b*1.33,35),offset:.76},
    {transform:move(a.x+w*.035,a.y-b*.92,-12)+' scale(.63)',opacity:1}],1850);
   const a0=centre(mark(718,458),base);n.style.transform=move(a0.x+w*.035,a0.y-b*.92,-12)+' scale(.63)';
-  later(()=>{n.remove();if(!parked)dress('wave');},2470);
+  later(()=>{n.remove();dress('wave');},2470);
   later(()=>dress(),3850);
  }
  function salute(){
@@ -122,14 +122,14 @@ window.QingStory=(stage,actor)=>{
     {opacity:1,translate:'0 0',scale:'.9',rotate:'2deg',offset:.7},{opacity:1,scale:'1'}],read?325:185,145*i+90);
   });
   later(()=>{
-   if(parked)return;dress('bow');
-   play(doll,[{transform:'none'},{transform:'perspective(210px) rotateX(-32deg) scaleY(.79)',offset:.36},
-    {transform:'perspective(210px) rotateX(-32deg) scaleY(.79)',offset:.63},{transform:'none'}],1260);
+   dress('bow');
+   play(doll,[{translate:'0 0'},{translate:'0 5%',rotate:'-8deg',offset:.36},
+    {translate:'0 5%',rotate:'-8deg',offset:.63},{translate:'0 0'}],1260);
   },1110);
-  later(()=>{if(!parked)dress('wave');},2430);later(()=>dress(),4760);
+  later(()=>dress('wave'),2430);later(()=>dress(),4760);
  }
  function brush({index,ink}){
-  if(reduced.matches||parked||page!=='studio'||stage.dataset.phase||actor.inert)return;
+  if(reduced.matches||page!=='studio'||stage.dataset.phase||actor.inert)return;
   clear();dress('brush');
   const base=stage.getBoundingClientRect(),b=actor.getBoundingClientRect();
   const hand=centre(b,base,.81,.48),well=centre(stage.querySelectorAll('.swatch')[index].getBoundingClientRect(),base);
@@ -161,16 +161,14 @@ window.QingStory=(stage,actor)=>{
    default:return 'ready';
   }
  }
- function sync(id,moved){
-  parked=moved;
+ function sync(id){
   if(id==='cover'||id==='intro'){if(page)leave();return false;}
   const next=state(id),arrive=page!==id;
   if(!arrive&&beat===next)return false;
   // Do not interrupt the falling blossom between opening the flap and drawing the letter.
   const sameLetter=!arrive&&['opening','open','extracting'].includes(beat)&&['open','extracting','reading'].includes(next);
   if(!sameLetter)clear();page=id;beat=next;actor.dataset.sceneAction=beat;
-  actor.classList.remove('on-cover');actor.classList.add('on-leaf');
-  if(parked)return false;
+  actor.classList.add('on-leaf');
   if(!reduced.matches){
    if(arrive){
     play(doll,[{translate:'-42% 0',opacity:0},{translate:'-20% -8%',opacity:1,offset:.4},{translate:'-11% 0',offset:.6},{translate:'-5% -4%',offset:.78},{translate:'0 0'}],610);
@@ -179,7 +177,7 @@ window.QingStory=(stage,actor)=>{
     play(doll,[{rotate:'0deg'},{rotate:'-17deg',translate:'0 -13%',offset:.33},{rotate:'-7deg',offset:.64},{rotate:'0deg'}],690);
     later(()=>dress(),2160);
    }else if(beat==='inside'){
-    play(img,[{scale:'1 1'},{scale:'.12 .92',offset:.49},{scale:'-1 1',offset:.72},{scale:'1 1'}],820);
+    play(doll,[{translate:'0 0'},{translate:'0 -8%',rotate:'6deg',offset:.49},{translate:'0 0'}],820);
     later(()=>dress('wave'),620);later(()=>dress(),2750);
    }else if(beat==='opening')blossom();
    else if(beat==='open')takeLetter();
@@ -208,6 +206,6 @@ window.QingStory=(stage,actor)=>{
     beat==='half'?tip:`我扶住${choice.shape}，你把左边的瓶肩、右边的瓶足拖回来。`;
   }
  }
- return {sync,leave,place,line,park(){parked=true;clear();actor.classList.add('story-parked');}};
+ return {sync,leave,place,line};
 };
 })();

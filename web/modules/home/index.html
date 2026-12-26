@@ -3,25 +3,29 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>产地溯源 · 景德镇御窑｜瓷光集·数字瓷意馆</title>
-<style>
-*{box-sizing:border-box}body{background:linear-gradient(150deg,#dfede4,#f4e7cc 88%);margin:0;color:#1c3d50;font:17px/1.9 STSong,SimSun,serif;min-height:100vh}header,main,footer{width:min(1160px,89%);margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34545f55;padding:19px 0}header b{font-size:21px;letter-spacing:.12em}a{color:inherit;text-underline-offset:5px;font-size:15px}main{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:6%;min-height:77vh;padding:6vh 0}figure{position:relative;margin:0;aspect-ratio:1.23;isolation:isolate}figure img{position:absolute;width:100%;bottom:13%;filter:drop-shadow(2px 8px 6px #23343736);transition:transform .62s,filter .5s}figure img:nth-child(1){bottom:26%}figure img:nth-child(2){width:66%;left:17%}figure img:nth-child(3){bottom:1%}figure img.on{transform:translateY(-6%);filter:drop-shadow(2px 14px 8px #21374e47)}small{color:#8b3b30;letter-spacing:.2em}h1{font-size:clamp(43px,5vw,76px);line-height:1.35;margin:.25em 0}p{margin:12px 0}nav{display:flex;gap:1em;flex-wrap:wrap;margin-top:24px}button{color:#173a50;border:none;border-bottom:1px solid #12345655;background:none;font:inherit;cursor:pointer;padding:5px 2px}button[aria-pressed=true]{border-color:#993d2f;color:#993d2f;font-weight:700}#stop{min-height:7.8em}footer{font-size:13px;border-top:1px solid #34545f55;padding:18px 0}footer a{font:inherit}@media(max-width:760px){main{grid-template-columns:1fr;gap:26px;padding:32px 0}figure{width:min(88%,430px);margin:auto}body{font-size:16px}}@media(prefers-reduced-motion:reduce){figure img{transition:none}}
-</style>
+<link rel="stylesheet" href="origins.css?v=kiln43">
 <link rel="stylesheet" href="../../assets/css/assistant.css">
 <link rel="stylesheet" href="../../assets/css/qing-audio.css?v=kiln30">
 <script defer src="../library/ai.js"></script>
 <script defer src="../../assets/js/qing-lines.js?v=kiln31"></script>
 <script defer src="../../assets/js/qing-audio.js?v=kiln31"></script>
-<script defer src="../../assets/js/assistant.js?v=kiln31"></script>
+<script defer src="../../assets/js/assistant.js?v=kiln36"></script>
+<link rel="stylesheet" href="../../assets/css/nav.css?v=kiln36">
 </head>
-<body data-page="home"><header><b>瓷光集·数字瓷意馆</b><a href="../../index.html#intro">← 回到御窑之门</a></header>
-<main><figure aria-label="景德镇纸景，珠山上的龙珠阁与昌江舟楫"></figure>
-<article><small>产地溯源　/　江西 · 景德镇</small><h1>珠山望瓷都</h1><p>在景德镇，从珠山望向昌江，可以沿着一团瓷泥的来路，读懂一座城。</p>
-<nav aria-label="探访三处地标"><button>珠山御窑</button><button>昌江水路</button><button>窑火与瓷土</button></nav><p id="stop" aria-live="polite"></p></article></main>
-<footer>纸雕为地标意象，并非遗址复原图。延伸阅读：<a href="https://www.dpm.org.cn/journal/246860.html">故宫博物院 · 景德镇御窑遗址考古发掘</a></footer>
+<body data-page="home">
+<script src="../../assets/data/site.config.js?v=kiln36"></script>
+<script src="../../assets/js/site.js?v=kiln36"></script>
+<div class="chapter-back"><a href="../../index.html#intro">← 回到御窑之门</a></div>
+<main>
+ <figure id="scenery" role="img" aria-label="珠山上的龙珠阁"></figure>
+ <article>
+  <small>产地溯源　/　江西 · 景德镇</small>
+  <div aria-live="polite" aria-atomic="true"><h1 id="place">珠山望瓷都</h1><p id="lead"></p></div>
+  <nav aria-label="探访瓷都三景"><button aria-pressed="true">珠山御窑</button><button aria-pressed="false">昌江水路</button><button aria-pressed="false">窑火与瓷土</button></nav>
+  <p id="stop" aria-live="polite"></p>
+ </article>
+</main>
+<footer>纸景取意，并非遗址复原图。<span>延伸阅读：<a id="source" href="https://www.dpm.org.cn/journal/246860.html">故宫博物院 · 景德镇御窑遗址考古发掘</a></span></footer>
 <script src="../../assets/js/porcelain-plates.js?v=seven-folio16"></script>
-<script>
-const A=window.FolioArt, buttons=[...document.querySelectorAll('button')];
-const layers=[[346,199,A.mountains()],[260,260,A.pavilion(true)],[346,104,A.river(true)]].map(args=>{const im=new Image();im.alt='';im.src='data:image/svg+xml,'+encodeURIComponent(A.svg(...args));document.querySelector('figure').append(im);return im;});
-const stops=['龙珠阁立在珠山上，是辨认御窑遗址的地标。明清时期，这一带的御窑为宫廷烧造瓷器。想象山下的作坊：从拉坯、绘制到入窑，一件瓷器要经过许多双手。','昌江穿城而过。载着原料的船靠岸，出窑的瓷器则被仔细包好、装船远行。山上的楼阁与江上的舟楫，正好标出了烧造和流通这两端。','瓷石与高岭土搭配，坯体在高温下不易变形。画工在白坯上用钴料运笔，罩上透明釉。等窑火退去，原先灰暗的笔迹显出深浅不同的蓝。'];
-buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach((k,j)=>k.setAttribute('aria-pressed',String(i===j)));layers.forEach((n,j)=>n.classList.toggle('on',j===[1,2,0][i]));document.querySelector('#stop').textContent=stops[i];});buttons[0].click();
-</script></body></html>
+<script src="origins.js?v=kiln43"></script>
+</body></html>

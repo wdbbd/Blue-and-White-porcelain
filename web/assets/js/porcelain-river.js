@@ -62,7 +62,7 @@
    flight=bird.animate(keys,{duration:fresh?1670:1230,easing:'cubic-bezier(.29,.24,.35,1)'});
    flight.onfinish=land;
   }
-  function place(parked){
+  function place(){
    const isNew=!deck;
    if(isNew){
     const hull=stage.querySelector('.fin-junk');
@@ -79,8 +79,6 @@
    else bird.style.transform=pos(x,y);
    const change=night!==lit;
    if(change){night=lit;img.src=lit?nightSrc:daySrc;img.classList.toggle('has-lamp',lit);}
-   if(parked){detach();return;}
-   actor.classList.remove('on-cover');
    actor.classList.add('riding');
    const p=deck.getBoundingClientRect();
    const px=Math.round(p.x-origin.x),py=Math.round(p.y-origin.y);
@@ -95,6 +93,6 @@
    moored=leg;
    return {x:px-actor.offsetWidth/2,y:py-actor.offsetHeight*.96};
   }
-  return {place,stop,detach};
+  return {place,stop};
  };
 })();

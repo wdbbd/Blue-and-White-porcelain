@@ -158,7 +158,8 @@
 
 /* Desk furniture, outside the book: one figure legend and one navigation rail.
    The complete figure credit stays in the reader, under 资料与图注. */
-.scene-edition .caption-actions[inert] {visibility:hidden; pointer-events:none}
+/* Page turns lock the shortcuts, not their ink. Keep both labels with the chapter caption. */
+.scene-edition .caption-actions[inert] :is(.read-chapter,.chapter-portal) {pointer-events:none}
 .scene-edition .paper-theatre {--legend-base:calc(clamp(44px,5.7vh,70px) + 64px)}
 .scene-edition .plate-credit {align-items:center}
 .scene-edition .plate-legend {display:flex; align-items:baseline; gap:12px; min-width:0; padding-inline-end:10.5rem}

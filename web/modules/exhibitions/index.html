@@ -54,15 +54,15 @@
   @media (pointer:coarse){ #pad{display:grid} #hints{display:none} }
   @media (max-width:760px){ #hints{display:none} #jumps button{font-size:12px;padding:9px 10px} #zone{top:58px;font-size:12px;padding:7px 14px} #jumps{left:12px;right:12px;transform:none;bottom:56px} }
 </style>
+<link rel="stylesheet" href="../../assets/css/nav.css?v=kiln36">
+<link rel="stylesheet" href="community.css?v=kiln37">
 </head>
 <body data-page="main">
+<script src="../../assets/data/site.config.js?v=kiln36"></script>
+<script src="../../assets/js/site.js?v=kiln36"></script>
+
 <canvas id="stage" aria-label="第一视角云游展厅 3D 画面"></canvas>
 <div id="dot"></div>
-
-<header class="topbar">
-  <div class="brand"><b>3D 展馆</b><span>瓷光集·数字瓷意馆</span></div>
-  <a href="../../index.html#hall">← 回到展馆之门</a>
-</header>
 
 <div id="zone">大厅 · 中庭</div>
 
@@ -73,9 +73,11 @@
 </div>
 
 <nav class="panel" id="jumps" aria-label="机位">
+  <a class="hall-return" href="../../index.html#hall">返回书页</a>
   <button data-jump="hall">大厅</button>
   <button data-jump="tsy">唐宋元厅</button>
   <button data-jump="gate">东门</button>
+  <button id="communityOpen">用户共创区</button>
   <button data-jump="full">全屏</button>
 </nav>
 
@@ -86,6 +88,19 @@
   <button data-move="d" style="grid-column:3;grid-row:2">▶</button>
 </div>
 
+<dialog id="community" aria-labelledby="communityTitle">
+ <header><div><small>瓷光集　/　云游展馆</small><h2 id="communityTitle">用户共创区</h2></div><button id="communityClose">返回展厅　×</button></header>
+ <div id="communityStatus" role="status"></div>
+ <section id="communityBody" hidden>
+  <div class="community-view"><div id="communityStage" aria-label="可拖动环视的展品"></div><div id="measure" hidden><span></span></div><button id="zoomRead" title="重置视角">100%</button></div>
+  <article><small id="artist"></small><h3 id="pieceName"></h3><p id="pieceDetails"></p><p id="pieceComment"></p>
+   <div><button id="pieceSvg">剖面图纸 · SVG</button><button id="pieceGlb">带纹样模型 · GLB</button></div>
+   <small>拖动看四周，滚轮看细节。GLB 可导入 Blender。</small>
+  </article>
+ </section>
+ <div id="communityList"></div><button id="loadMore" hidden>更多作品</button>
+ <footer><span>开窑成功，且 AI 评审超过 90 分的作品可自愿展出。</span><a href="../ai/index.html?v=kiln43">去制瓷工坊 ↗</a></footer>
+</dialog>
 <div id="loading">
   <h1>瓷光集·数字瓷意馆</h1>
   <p>正在进入 3D 展馆…</p>
@@ -98,9 +113,10 @@
 <script defer src="../library/ai.js"></script>
 <script defer src="../../assets/js/qing-lines.js?v=kiln31"></script>
 <script defer src="../../assets/js/qing-audio.js?v=kiln31"></script>
-<script defer src="../../assets/js/assistant.js?v=kiln31"></script>
+<script defer src="../../assets/js/assistant.js?v=kiln36"></script>
 <script src="three_bundle.js"></script>
 <script src="museum_data.js"></script>
 <script src="walkthrough.js"></script>
+<script defer src="community.js?v=kiln43"></script>
 </body>
 </html>

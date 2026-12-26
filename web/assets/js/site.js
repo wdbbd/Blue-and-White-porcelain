@@ -1,62 +1,57 @@
-/* ============================================================
-   共用模块· 导航栏 + 页脚 + 工具函数
-   ------------------------------------------------------------
-   ⚠️ 三位成员都不要改这个文件。
-   页面只需一行：<script src=".../assets/js/site.js"></script>
-   它会自动读取 site.config.js 画出导航。
-   ============================================================ */
+/* 共用馆标、导航和页面工具；栏目顺序与文字统一取自 site.config.js。 */
 (function () {
   'use strict';
-
-  // 自动判断当前页面在第几层，用来算相对路径
-  function depth() {
-    var p = location.pathname;
-    return (p.match(/\/modules\/[^/]+\//) || ['']).length ? 2 : 1;
-  }
-  function root() { return depth() === 2 ? '../../' : './'; }
-
-  /* ---------------- 导航栏 ---------------- */
+  const siteRoot = new URL('../../', document.currentScript.src);
+  const room = document.body.dataset.page;
+  const current = ({book:'home', main:'hall', special:'hall', timeline:'hall'})[room] || room;
+  function root() { return siteRoot.href; }
   function buildNav() {
-    var cfg = window.SITE; if (!cfg) return;
-    var R = root();
-    var cur = document.body.dataset.page || '';
-
-    var links = cfg.nav.map(function (n) {
-      var on = n.id === cur;
-      return '<a class="nav-l' + (on ? ' on' : '') + '" href="' + R + n.href.replace(/^\.\.\//, '') + '"' +
-        (on ? ' aria-current="page"' : '') + '>' +
-        '<span class="nav-cn">' + n.text + '</span>' +
-        '<span class="nav-en">' + n.en + '</span>' +
-        '</a>';
+    const cfg = window.SITE;
+    if (!cfg || document.getElementById('nav')) return;
+    const header = document.createElement('header');
+    header.id = 'nav';
+    header.className = 'site-header museum-nav';
+    const links = cfg.nav.map(item => {
+      const label = item.id === 'home' ? '首页 · '+item.text : item.text;
+      return `<a href="${new URL(item.href,siteRoot).href}" data-section="${item.id}" aria-label="${label}"${item.id === current ? ' aria-current="page"' : ''}>
+        <span>${item.text}</span><small lang="en" aria-hidden="true">${item.en}</small></a>`;
     }).join('');
-
-    var html =
-      '<header class="nav" id="nav">' +
-        '<div class="nav-in wrap">' +
-          '<a class="brand" href="' + R + 'index.html">' +
-            '<span class="brand-cn">' + cfg.name + '</span>' +
-            '<span class="brand-en">' + cfg.sub + '</span>' +
-          '</a>' +
-          '<nav class="nav-list">' + links + '</nav>' +
-          '<button class="burger" id="burger" aria-label="菜单" aria-expanded="false"><span></span><span></span><span></span></button>' +
-        '</div>' +
-      '</header>';
-
-    document.body.insertAdjacentHTML('afterbegin', html);
-
-    // 移动端折叠
-    var b = document.getElementById('burger'), list = document.querySelector('.nav-list');
-    if (b) b.addEventListener('click', function () {
-      var open = list.classList.toggle('open');
-      b.classList.toggle('on', open);
-      b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
+    const [name, hall] = cfg.name.split('·');
+    header.innerHTML = `<div class="header-inner">
+      <a class="brand" href="${new URL('index.html',siteRoot).href}" aria-label="${cfg.name} · 返回首页">
+        <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="22" cy="22" r="20.7"/><circle cx="22" cy="22" r="18.2" stroke-dasharray="1 2.2" stroke-width="1.5"/>
+          <path d="M22 6Q25 15 22 22Q19 15 22 6M38 22Q29 25 22 22Q29 19 38 22M22 38Q19 29 22 22Q25 29 22 38M6 22Q15 19 22 22Q15 25 6 22Z" fill="currentColor" stroke-width=".4"/>
+          <path d="M12 12Q22 23 32 12Q21 22 32 32Q22 21 12 32Q23 22 12 12Z"/><circle cx="22" cy="22" r="2.8" fill="currentColor"/>
+        </svg><span><b>${name}<i>·</i>${hall}</b><small lang="en">${cfg.sub} &nbsp; / &nbsp; Porcelain</small></span>
+      </a>
+      <nav id="museum-links" aria-label="网站导航">${links}</nav>
+      <button type="button" class="museum-toggle" aria-expanded="false" aria-label="展开网站导航" aria-controls="museum-links"><i></i><i></i></button>
+    </div>`;
+    document.body.prepend(header);
+    const toggle=header.querySelector('.museum-toggle');
+    function menu(open) {
+      if(header.classList.contains('menu-open')===open)return;
+      header.classList.toggle('menu-open',open);
+      toggle.setAttribute('aria-expanded',String(open));
+      toggle.setAttribute('aria-label',open?'收起网站导航':'展开网站导航');
+    }
+    toggle.addEventListener('click',()=>menu(!header.classList.contains('menu-open')));
+    header.querySelector('nav').addEventListener('click',()=>menu(false));
+    document.addEventListener('pointerdown',e=>{if(header.classList.contains('menu-open')&&!header.contains(e.target))menu(false);});
+    document.addEventListener('focusin',e=>{if(!header.contains(e.target))menu(false);});
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&header.classList.contains('menu-open')){menu(false);toggle.focus();e.stopPropagation();}
+    },true);
+    matchMedia('(max-width: 920px)').addEventListener('change',()=>menu(false));
   }
+  buildNav();
+  // Only the long-form archive and craft pages need the footer, reveals and lightbox.
+  if(room!=='library'&&room!=='gallery')return;
 
   /* ---------------- 页脚 ---------------- */
   function buildFoot() {
     var cfg = window.SITE; if (!cfg) return;
-    var R = root();
     var html =
       '<footer class="foot"><div class="wrap foot-in">' +
         '<div>' +
@@ -133,10 +128,9 @@
     });
   };
   window.ROOT = root;
-  window.esc;
 
   /* ---------------- 启动 ---------------- */
-  function boot() { buildNav(); buildFoot(); navScroll(); reveal(); lightbox(); }
+  function boot() { buildFoot(); navScroll(); reveal(); lightbox(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

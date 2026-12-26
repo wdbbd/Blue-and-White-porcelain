@@ -7,6 +7,18 @@
   <meta name="description" content="翻开《纸上窑火》，从景德镇御窑出发，翻阅七个跨页，跟着小青看制瓷、逛展厅、画青花。">
   <title>瓷光集·数字瓷意馆｜纸上窑火·青花立体书</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23132d53'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='%23eee9d8'/%3E%3Cpath d='M24 12q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12' fill='%23eee9d8'/%3E%3C/svg%3E">
+  <script>
+    // Use the cover layout from the first paint, not the text-only reading edition.
+    if (window.CSS && CSS.supports('transform-style', 'preserve-3d')) {
+      const root = document.documentElement;
+      root.classList.add('scene-edition');
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!root.hasAttribute('data-binding')) root.classList.remove('scene-edition');
+      }, {once: true});
+    }
+  </script>
+  <link rel="preload" as="image" href="assets/img/hall/porcelain-binding.svg?v=folio23">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/paper/mashanzheng.woff2?v=kiln33">
   <link rel="stylesheet" href="assets/css/porcelain-book.css?v=paper-glide22">
   <link rel="stylesheet" href="assets/css/porcelain-stage.css?v=paper-glide22">
   <link rel="stylesheet" href="assets/css/porcelain-editorial.css?v=paper-glide22">
@@ -16,44 +28,49 @@
   <script defer src="modules/library/ai.js"></script>
   <script defer src="assets/js/qing-lines.js?v=kiln31"></script>
   <script defer src="assets/js/qing-audio.js?v=kiln31"></script>
-  <script defer src="assets/js/assistant.js?v=kiln31"></script>
+  <script defer src="assets/js/assistant.js?v=kiln36"></script>
   <script defer src="assets/js/porcelain-gallery-print.js?v=paper-craft24"></script>
   <script defer src="assets/js/porcelain-gallery-packet.js?v=paper-glide22"></script>
   <script defer src="assets/js/porcelain-gallery-sleeve.js?v=paper-glide22"></script>
   <script defer src="assets/js/porcelain-invitation.js?v=porcelain29"></script>
   <script defer src="assets/img/hall/folio/museum-cuts.js?v=paper-craft25"></script>
   <script defer src="assets/img/hall/folio/garden-cuts.js?v=paper-glide22"></script>
-  <script defer src="assets/img/hall/folio/porcelain-dies.js?v=paper-craft25"></script>
+  <!-- Pre-rendered cutouts are optional; the book can draw them from the original artwork. -->
+  <script async fetchpriority="low" src="assets/img/hall/folio/porcelain-dies.js?v=paper-craft25"></script>
   <script defer src="assets/js/porcelain-plates.js?v=paper-craft25"></script>
-  <script defer src="assets/js/porcelain-lettering.js?v=kiln34"></script>
-  <script defer src="assets/js/porcelain-folio.js?v=kiln34"></script>
+  <script defer src="assets/js/porcelain-lettering.js?v=kiln37"></script>
+  <script defer src="assets/js/porcelain-folio.js?v=kiln37"></script>
   <script defer src="assets/js/porcelain-theatres.js?v=paper-craft25"></script>
   <script defer src="assets/js/porcelain-village.js?v=porcelain28"></script>
   <script defer src="assets/js/porcelain-garden.js?v=kiln34"></script>
   <script defer src="assets/js/porcelain-craft.js?v=porcelain28"></script>
-  <script defer src="assets/js/porcelain-spreads.js?v=porcelain29"></script>
+  <script defer src="assets/js/porcelain-spreads.js?v=kiln43"></script>
   <script defer src="assets/js/porcelain-paper.js?v=porcelain28"></script>
   <script defer src="assets/js/porcelain-proof.js?v=paper-glide22"></script>
   <script defer src="assets/js/porcelain-banks.js?v=paper-glide22"></script>
   <script defer src="assets/js/porcelain-raster.js?v=paper-glide22"></script>
   <script defer src="assets/js/porcelain-sheet.js?v=porcelain29"></script>
   <script defer src="assets/img/hall/folio/contents-wash.js?v=kiln34"></script>
-  <script defer src="assets/js/porcelain-contents.js?v=kiln34"></script>
+  <script defer src="assets/js/porcelain-contents.js?v=kiln37"></script>
   <script defer src="assets/js/porcelain-stage.js?v=kiln34"></script>
   <script defer src="assets/js/porcelain-book.js?v=kiln30"></script>
-  <link rel="stylesheet" href="assets/css/porcelain-margins.css?v=kiln32">
+  <link rel="stylesheet" href="assets/css/porcelain-margins.css?v=kiln40">
   <script defer src="assets/js/porcelain-margins.js?v=kiln32"></script>
-  <link rel="stylesheet" href="assets/css/porcelain-folio.css?v=kiln32">
-  <link rel="stylesheet" href="assets/css/qing-puppet.css?v=kiln32">
-  <script defer src="assets/js/qing-puppet.js?v=kiln31"></script>
-  <link rel="stylesheet" href="assets/css/porcelain-river.css?v=kiln32">
-  <link rel="stylesheet" href="assets/css/porcelain-story.css?v=kiln34">
-  <script defer src="assets/js/porcelain-river.js?v=kiln32"></script>
-  <script defer src="assets/js/porcelain-story.js?v=kiln34"></script>
-  <script defer src="assets/js/porcelain-companion.js?v=kiln34"></script>
-  <link rel="stylesheet" href="assets/css/porcelain-type.css?v=kiln33">
+  <link rel="stylesheet" href="assets/css/porcelain-folio.css?v=kiln37">
+  <link rel="stylesheet" href="assets/css/qing-puppet.css?v=kiln36">
+  <script defer src="assets/js/qing-puppet.js?v=kiln36"></script>
+  <link rel="stylesheet" href="assets/css/porcelain-river.css?v=kiln36">
+  <link rel="stylesheet" href="assets/css/porcelain-story.css?v=kiln36">
+  <script defer src="assets/js/porcelain-river.js?v=kiln36"></script>
+  <script defer src="assets/js/porcelain-story.js?v=kiln36"></script>
+  <script defer src="assets/js/porcelain-companion.js?v=kiln37"></script>
+  <link rel="stylesheet" href="assets/css/porcelain-type.css?v=kiln37">
+<link rel="stylesheet" href="assets/css/nav.css?v=kiln36">
 </head>
-<body>
+<body data-page="book">
+<script src="assets/data/site.config.js?v=kiln36"></script>
+<script src="assets/js/site.js?v=kiln36"></script>
+
 <a class="skip-link" href="#main">跳到正文</a>
 <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="icon-mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="14.5" stroke-dasharray="1 2.1"/><path d="M20 9q.4 10.6 11 11-10.6.4-11 11-.4-10.6-11-11 10.6-.4 11-11Z"/><circle cx="20" cy="20" r="2.5"/></symbol>
@@ -65,17 +82,6 @@
   <symbol id="icon-cobalt" viewBox="0 0 48 48"><path d="M8 28 16 12l15-4 10 17-7 14-18 1Zm8-16 5 15-5 13m5-13 20-2M31 8l-4 15 7 16M8 28l13-1"/></symbol>
   <symbol id="icon-glaze" viewBox="0 0 48 48"><path d="M24 7c-4 8-12 15-12 22a12 12 0 0 0 24 0c0-7-8-14-12-22ZM17 29c0 4 2 7 6 8"/><path d="M36 8v10m-5-5h10"/></symbol>
 </svg>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="#contents" data-turn="0"><svg><use href="#icon-mark"/></svg><span><b>瓷光集<span><i>·</i>数字瓷意馆</span></b><small>BLUE &amp; WHITE</small></span></a>
-    <nav class="site-nav" aria-label="网站导航">
-      <a href="modules/gallery/index.html?v=porcelain29">制瓷工序</a>
-      <a href="modules/exhibitions/index.html">3D展馆</a>
-      <a href="modules/library/index.html?view=patterns#filters">纹样库</a>
-      <a class="studio-link" href="modules/ai/index.html">创作工坊 <svg><use href="#icon-out"/></svg></a>
-    </nav>
-  </div>
-</header>
 <main id="main" tabindex="-1" class="exhibition">
   <div class="book-mast"><span><svg><use href="#icon-book"/></svg> 纸上窑火 · 青花立体书</span><div class="mast-tools"><span class="mast-edition">BLUE &amp; WHITE <i></i> DIGITAL EXHIBITION</span><button class="guide-button" type="button" id="book-guide" aria-controls="xq-panel" aria-expanded="false" hidden>问小青 <svg><use href="#icon-out"/></svg></button></div></div>
   <div class="book" id="book" data-book-title="纸上窑火" aria-label="纸上窑火：封面、卷首目录与七个跨页的青花立体书">
@@ -131,23 +137,23 @@
           <div class="leaf-foot"><span>纸上窑火</span><span>02</span></div>
         </div>
       </section>
-      <section class="spread" id="centenary" data-gallery="folding-stage" data-title="百年瓷光·百年特展" data-short="特展" data-role="百年瓷光" data-en="1927 — 2027" data-color="#d9bbad" data-floor="wares" data-mark="百年" data-toc-note="掀起旧址纸景，抽出百年特展邀请函。" data-prompt="点纪念章或上拖照片，展开百年长卷。" data-pieces="[]" aria-labelledby="title-centenary">
+      <section class="spread" id="centenary" data-gallery="folding-stage" data-title="山河入瓷·建军百年特展" data-short="特展" data-role="山河入瓷" data-en="1927 — 2027" data-color="#d9bbad" data-floor="wares" data-mark="百年" data-toc-note="掀起旧址纸景，抽出建军百年特展邀请函。" data-prompt="点纪念章或上拖照片，展开百年长卷。" data-pieces="[]" aria-labelledby="title-centenary">
         <div class="leaf leaf--left">
           <div class="leaf-head"><span>纸上窑火</span><span>03 / 07</span></div>
-          <div class="leaf-body"><p class="eyebrow">百年瓷光</p><h2 id="title-centenary">百年特展</h2>
-            <p class="folio-question"><span>百年特展</span></p><p class="lead left-copy">2027 年是建军百年。拉起江西大旅社的纸景，看看一扇窗怎样化成纪念盘的边纹。右页的邀请函可直达特展预展厅。</p>
+          <div class="leaf-body"><p class="eyebrow">山河入瓷</p><h2 id="title-centenary">建军百年特展</h2>
+            <p class="folio-question"><span>建军百年特展</span></p><p class="lead left-copy">2027 年 8 月 1 日，中国人民解放军将迎来建军一百周年。掀开江西大旅社的纸景，看南昌起义旧址的一扇窗如何化作青花盘的边纹。</p>
             <aside class="folio-margin-note"><b>小青提示</b><p>点纪念章或上拖照片，展开旧址和长卷。点红信封，向右抽出邀请函。</p></aside><details class="folio-sources"><summary>资料与图注</summary><p>建筑剪片取自旧址的当代实景，远山和行人是叙事剪影；瓷盘、边纹为本站设计，并非历史藏品。</p><p>封面照片：<a href="https://commons.wikimedia.org/wiki/File:Nanchang_Bayi_Qiyi_Jinianguan_20120712-03.jpg">Zhangzhugang 摄《南昌八一起义纪念馆》（2012 年 7 月 12 日）</a>。封面裁取建筑立面，保留实景色彩，将照片渐隐至纸色并排入展览题签；照片及封面图按 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 共享。</p><p>建筑剪片改编自 <a href="https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E8%A5%BF%E5%A4%A7%E6%97%85%E7%A4%BE_20191016_145345.jpg">Zcm171918 摄《江西大旅社》（2019）</a>，经去背景、裁切及暖色套印；照片与剪片均按 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 共享。</p><p><a href="https://wgxj.nc.gov.cn/wgxlj/zwdt/202408/4282390a13224473b2d9991ab8625751.shtml" target="_blank" rel="noopener noreferrer">南昌市文旅局：江西大旅社旧址</a>；<a href="https://www.mod.gov.cn/gfbw/jmsd/16476893.html" target="_blank" rel="noopener noreferrer">国防部：建军百年纪念日</a></p></details>
-            <div class="actions"><a class="ink-link spread-portal" data-entry-label="直达百年特展厅" href="modules/exhibitions/centenary.html">直达百年特展厅 <span aria-hidden="true">↗</span></a><button type="button" hidden class="invitation-fallback" aria-haspopup="dialog" aria-controls="gallery-invitation">阅读邀请函</button></div>
+            <div class="actions"><a class="ink-link spread-portal" data-entry-label="直达建军百年特展厅" href="modules/exhibitions/centenary.html">直达建军百年特展厅 <span aria-hidden="true">↗</span></a><button type="button" hidden class="invitation-fallback" aria-haspopup="dialog" aria-controls="gallery-invitation">阅读邀请函</button></div>
           </div><div class="leaf-foot"><span>1927 — 2027</span><span>03</span></div>
         </div>
         <div class="leaf leaf--right visual-leaf">
           <div class="leaf-head"><span>页边笔记 / 03 ｜ 三则</span></div>
           <ol class="folio-terms">
-              <li><b>百年为尺</b><p>以百年为线索，把不同时期的青花放在一起，比较器形与纹样的变化。</p></li>
-              <li><b>青料流转</b><p>回看历代青料，从苏麻离青到国产钴料，铁锈斑与翠毛蓝各有来历。</p></li>
-              <li><b>纪年成款</b><p>纪念器常把时间写进款识。翻看器底，一行小字便标出了它的年代。</p></li>
+              <li><b>八一南昌</b><p>1927 年 8 月 1 日，南昌起义爆发。此后，八月一日成为人民军队的建军节。</p></li>
+              <li><b>旧址入画</b><p>江西大旅社曾是南昌起义总指挥部。纪念盘的设计把建筑画在盘心，把窗格排成一圈边饰。</p></li>
+              <li><b>纪年成款</b><p>纸带两端的 1927 与 2027，标出人民军队走过的百年。纪念盘是本馆的设计稿，并非历史藏品。</p></li>
           </ol>
-          <figure class="folio-figure"><figcaption><b>山河入瓷 · 百年特展预告</b><span>纸景用的是旧址实景剪片。纪念器为本站创作的设计稿，并非馆藏文物。</span></figcaption></figure>
+          <figure class="folio-figure"><figcaption><b>山河入瓷 · 建军百年特展预告</b><span>纸景用的是旧址实景剪片。纪念器为本站创作的设计稿，并非馆藏文物。</span></figcaption></figure>
           <div class="leaf-foot"><span>纸上窑火</span><span>03</span></div>
         </div>
       </section>
@@ -158,7 +164,7 @@
             <p class="folio-question"><span>3D工坊</span></p><p class="lead left-copy">梅瓶的肩宽，玉壶春瓶的腹低。拨动陶轮，选一只合心意的瓶子，蘸一点青料，下一页再为它拓花。</p>
             <aside class="folio-margin-note"><b>小青提示</b><p>横拨瓶身或陶轮，点颜料碟给整只瓶子试色。</p></aside>
             <details class="folio-sources"><summary>馆藏图源</summary><p>器形取自馆藏实物剪片。三种青料为试色效果，并非原器色彩。</p><p>克利夫兰艺术博物馆 · 1954.575.a、1942.728、1939.205、1919.1021（CC0）</p></details>
-            <div class="actions"><a class="ink-link spread-portal" data-entry-label="进入3D创作工坊" href="modules/ai/index.html">进入3D创作工坊 <span aria-hidden="true">↗</span></a></div>
+            <div class="actions"><a class="ink-link spread-portal" data-entry-label="进入AI制瓷工坊" href="modules/ai/index.html">进入AI制瓷工坊 <span aria-hidden="true">↗</span></a></div>
           </div><div class="leaf-foot"><span>POTTER’S DESK</span><span>04</span></div>
         </div>
         <div class="leaf leaf--right visual-leaf">
@@ -197,7 +203,7 @@
         <div class="leaf leaf--left">
           <div class="leaf-head"><span>纸上窑火</span><span>06 / 07</span></div>
           <div class="leaf-body"><p class="eyebrow">展馆之门</p><h2 id="title-hall">3D展馆</h2>
-            <p class="folio-question"><span>3D展馆</span></p><p class="lead left-copy">选好器形、拓好花纹，推开青花门。看看展柜里的花枝如何沿着瓶肩舒展。从主展厅可以沿年代看器物，也可以转入百年特展厅。</p>
+            <p class="folio-question"><span>3D展馆</span></p><p class="lead left-copy">选好器形、拓好花纹，推开青花门。看看展柜里的花枝如何沿着瓶肩舒展。从主展厅可以沿年代看器物，也可以转入建军百年特展厅。</p>
             <aside class="folio-margin-note"><b>小青提示</b><p>点两扇青花门，或从门缝向外推开。</p></aside>
             <details class="folio-sources"><summary>馆藏图源</summary><p>展托上依次为康熙花鸟纹瓶、乾隆青花釉里红海水龙纹瓶和康熙花觚。</p><p>克利夫兰艺术博物馆 · 1954.575.a、1939.205、1954.577、1942.728（CC0）</p></details>
             <div class="actions"><a class="ink-link spread-portal" data-entry-label="推开大门·进入3D展馆" href="modules/exhibitions/index.html">推开大门·进入3D展馆 <span aria-hidden="true">↗</span></a></div>
@@ -247,7 +253,7 @@
       <a href="#contents" data-turn="0" class="contents-link" aria-label="回到卷首目录" title="卷首目录">目录</a>
       <a href="#intro" data-turn="1" aria-label="第1跨页：产地地标·御窑之门" title="产地地标·御窑之门"><em>01</em><span>御窑</span></a>
       <a href="#process" data-turn="2" aria-label="第2跨页：水火成器·制瓷工序" title="水火成器·制瓷工序"><em>02</em><span>制瓷</span></a>
-      <a href="#centenary" data-turn="3" aria-label="第3跨页：百年瓷光·百年特展" title="百年瓷光·百年特展"><em>03</em><span>特展</span></a>
+      <a href="#centenary" data-turn="3" aria-label="第3跨页：山河入瓷·建军百年特展" title="山河入瓷·建军百年特展"><em>03</em><span>特展</span></a>
       <a href="#studio" data-turn="4" aria-label="第4跨页：指尖造物·3D工坊" title="指尖造物·3D工坊"><em>04</em><span>工坊</span></a>
       <a href="#motifs" data-turn="5" aria-label="第5跨页：蓝白图式·纹样库" title="蓝白图式·纹样库"><em>05</em><span>纹样</span></a>
       <a href="#hall" data-turn="6" aria-label="第6跨页：展馆之门·3D展馆" title="展馆之门·3D展馆"><em>06</em><span>展馆</span></a>
@@ -261,13 +267,13 @@
   <article class="invitation-sheet">
     <div class="invitation-letterhead"><span>瓷光集·数字瓷意馆 <i>/</i> 策展来信</span><span aria-hidden="true">函字第 〇三 号</span></div>
     <div class="invitation-scroll">
-      <p class="invitation-kicker" id="invitation-exhibition">山河入瓷 <i></i> 百年特展 · 预告</p>
-      <h2 id="invitation-title" tabindex="-1" autofocus>百年特展邀请函</h2>
+      <p class="invitation-kicker" id="invitation-exhibition">山河入瓷 <i></i> 1927 — 2027</p>
+      <h2 id="invitation-title" tabindex="-1" autofocus>建军百年特展邀请函</h2>
       <div class="invitation-rule" aria-hidden="true"><i></i><b>◇</b><i></i></div>
       <div class="invitation-prose"><p class="invitation-salute">亲爱的观展人：</p>
         <p>想请你和我们一起，从一扇窗看起。</p>
         <p>摊开纪念盘的设计稿，盘心是南昌起义总指挥部旧址的轮廓。我们从楼上借了一扇窗，让它沿着盘边一格格转过去，直到首尾相接。它从哪里来，又是怎样变成青花边纹的？</p>
-        <p>2027 年建军百年特展《山河入瓷》正在筹备。先随这封信走进 3D 预展厅，对照旧址的剪片与瓷盘的草图，找一找属于你的那扇窗。</p>
+        <p>为纪念中国人民解放军建军一百周年，我们正在筹备《山河入瓷》特展。请随这封信走进预展厅，对照旧址剪影和瓷盘草图，找一找那扇窗。</p>
         <figure class="invitation-vignette">
           <figcaption>画在信边 <i aria-hidden="true"></i> 从一扇窗到一只盘</figcaption>
           <ol class="invitation-sketches">
@@ -279,7 +285,7 @@
         <div class="invitation-sign"><span>候你展卷，纸上相见。<br><b>「瓷光集·数字瓷意馆」策展组</b></span><i aria-hidden="true">山河<br>入瓷</i></div>
       </div>
     </div>
-    <footer class="invitation-foot"><button type="button" class="invitation-close">收起信纸</button><a class="invitation-entry" href="modules/exhibitions/centenary.html">直达百年特展厅 <span aria-hidden="true">↗</span></a></footer>
+    <footer class="invitation-foot"><button type="button" class="invitation-close">收起信纸</button><a class="invitation-entry" href="modules/exhibitions/centenary.html">直达建军百年特展厅 <span aria-hidden="true">↗</span></a></footer>
   </article>
 </dialog>
 </body>

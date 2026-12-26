@@ -36,14 +36,13 @@
 /* Little Qing walks in the desk plane. The speech balloon never intercepts a
    pull, a door handle or a sheet-turn gesture. */
 .qing-anchor{position:absolute;top:3px;pointer-events:none;width:1px;height:1px}
-#qing{position:absolute;z-index:4;top:0;left:0;display:block;width:clamp(58px,5.7vw,94px);aspect-ratio:.75;background:none;border:0;margin:0;padding:0;cursor:pointer;transition:opacity .22s;text-align:left;color:#1b4458;touch-action:manipulation;outline-offset:4px}
+#qing{position:absolute;z-index:4;top:0;left:0;display:block;background:none;border:0;margin:0;padding:0;cursor:pointer;transition:opacity .22s;text-align:left;color:#1b4458;outline-offset:4px}
 .qing-puppet,.qing-shadow,.qing-puppet>i{display:block;position:absolute}
 .qing-puppet{inset:0;transform-origin:50% 100%;filter:drop-shadow(0 2px 1.5px #2744523a);transition:transform .24s}
 .qing-puppet img{position:absolute;inset:0;width:100%;height:94%;pointer-events:none}
 .qing-puppet>i{background:#173e68;border-radius:55% 40% 50% 25%;width:17%;height:13%;bottom:3%;left:32%;border-bottom:2px solid #e9cf9c;transform-origin:50% 0}
 .qing-puppet>i+i{left:54%;transform:rotate(-9deg)}
 .qing-shadow{bottom:-1%;left:12%;width:77%;height:12%;background:radial-gradient(ellipse closest-side,#172f474a,transparent)}
-#qing:is(:hover,:focus-visible) .qing-puppet{transform:rotate(4deg) translateY(-4px)}
 #qing.walking{transition:transform .81s cubic-bezier(.3,.4,.3,1),opacity .15s}
 #qing.walking i{animation:qing-step .28s ease-in-out infinite alternate}#qing.walking i+i{animation-direction:alternate-reverse}
 #qing.walking .qing-puppet{animation:qing-bob .28s ease-in-out infinite}
@@ -54,8 +53,6 @@
 #xq-panel .xq-body{font-family:var(--serif)}#xq-panel .xq-quick{flex-wrap:wrap}#xq-panel .xq-src{color:#456a79}
 @keyframes qing-step{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
 @keyframes qing-bob{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -5px;rotate:3deg}}
-@media(max-height:720px){#qing{width:52px}}
-@media(max-width:759px) and (orientation:portrait){#qing{width:50px}}
 @media(prefers-reduced-motion:reduce){#qing,#qing *{animation:none!important;transition:none!important}}
 
 .concertina-cover{transform:translateZ(.25px)}
@@ -66,11 +63,9 @@
 .m-process .slot-shadow{height:24%;bottom:22%}.m-process .scored-fin:before,.m-motifs .scored-fin:before{content:'';position:absolute;left:5%;right:5%;bottom:-1px;border-bottom:3px double #92704f66}
 @media (max-width:760px) and (orientation:portrait) and (max-height:735px){
  .scene-edition .stage-caption .margin-copy{display:none}
- #qing{width:43px}
  .scene-edition .stage-caption strong{margin-top:2px;font-size:21px}
 }
 @media (max-height:520px) and (orientation:landscape){
- #qing{width:40px}
  .scene-edition .caption-actions .entry-label{font-size:12px}
 }
 @media (max-width:390px) and (orientation:portrait){
@@ -131,7 +126,10 @@
  .fin-pivot:has(.mark-key:hover) .turn-axle>.cut-stock{box-shadow:0 0 0 3px #f2c46c}
 }
 /* A warm drawing desk with a side light, not a coloured card around the book. */
-.scene-edition .paper-theatre::after{background:radial-gradient(ellipse at 38% 21%,#fffdf5ef,#fffaf0c9 48%,#f6eedec2 76%,#eadfcdad)}
+.scene-edition:not([data-binding]) :is(.book-mast,.book-nav,.gesture-hint,#xq-assistant){display:none}
+.scene-edition:not([data-binding]) body{background-color:#d9d2c1}
+.scene-edition:not([data-binding]) body,
+.scene-edition .paper-theatre::after{background-image:radial-gradient(ellipse at 38% 21%,#fffdf5ef,#fffaf0c9 48%,#f6eedec2 76%,#eadfcdad)}
 .scene-edition .paper-theatre::before{background:url('../img/hall/folio/rag.webp') 0 0/256px;opacity:.075;mix-blend-mode:multiply}
 .front-board .underboard::after{content:'';position:absolute;inset:0;pointer-events:none;background:url('../img/hall/folio/rag.webp') 0 0/178px;mix-blend-mode:soft-light;opacity:.45;box-shadow:inset 2px 2px 3px #e2d7aa80,inset -6px -5px 8px #10232e99}
 .scene-edition .board-contact{box-shadow:1px 3px 3px #3827198c,5px 9px 10px #51351d54,10px 19px 26px #7048203b,26px 24px 42px #3920091c}
@@ -338,3 +336,5 @@ html[data-binding=open]:has(.river-night:not([data-phase])) .book-nav a[aria-cur
 /* Night falls on the printed paper too, without flattening the live lanterns. */
 .paper-theatre[data-bed][data-chapter=intro]:not([data-phase]) .sheet-canvas{transition:filter .58s}
 .paper-theatre[data-bed].river-night[data-chapter=intro]:not([data-phase]) .sheet-canvas{filter:brightness(.70) saturate(.88) hue-rotate(8deg)}
+
+.scene-edition [data-chapter="centenary"] .stage-caption > strong{font-size:clamp(21px,1.76vw,38px);letter-spacing:.035em;white-space:nowrap}

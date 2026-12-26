@@ -380,21 +380,29 @@ function hall(k){
 // reading camera. The full-width time ribbon is driven by that same Z-crease.
 const ribbonWidth=111;
 function ribbon(j){
- const word=['1927','山 河','','','入 瓷','2027'][j];
+ // Leave the central 100 units clear: the two halves of the raised seal cover the fold.
+ const word=['1927','建 军','','','一百周年','2027'][j];
+ const ears=group(j===2?'translate(6 21)':'translate(105 21) scale(-1 1)',
+  path('M2 4 Q16 22 53 28','none',gold,1.7)+path('M10 13Q0 11 0 0Q10 2 10 13Z','#f6d595')+
+  times(5,i=>group(`translate(${11+i*8} ${13+4*i-.33*i*i}) rotate(${33-6*i})`,
+   path('M0 0 Q-8 -4 -9 -11 Q0 -9 0 0 M0 1 Q-9 -2 -13 4 Q-5 8 0 1','#edc17b'))));
  const bg=['#883128','#a74632','#7c2c26','#852f28','#a74632','#883128'][j];
  return rect(0,0,111,72,bg)+rect(0,2,111,2,'#d6ab71')+rect(0,66,111,2,'#edca8d')+
   rect(0,0,111,72,'url(#weft)')+path('M1 3V68','none','#5d281f',1.5)+path('M3 5V65','none','#f2be7466',1.4)+
-  text(55,44,j===0||j===5?24:21,word,'#ffe6b5','middle',700)+path('M38 54H73','none',gold,1.3);
+  (word?text(55.5,44,j===4?22:24,word,'#ffe6b5','middle',700)+path('M38.5 54h34','none',gold,1.3):ears);
 }
 function timelinePrint(right){
  const traces=pos(right?-450:0,0,path('M167 99v69Q168 246 282 246H583Q643 246 647 318V327','none','#ac4736',6)+path('M167 99v69Q168 246 282 246H583Q643 246 647 318V327','none','#e2bd81',1.4));
- return traces+(right?text(148,128,20,'百年特展 · 预告','#8b3429'):'');
+ return traces+(right?text(148,128,17,'建军百年特展 · 预告','#8b3429'):'');
 }
 const ribbonBanks=[];let ribbonState=[0,0];
+function medalType(){
+ return text(65,46,17,'建 军',cream,'middle',700)+text(65,79,36,'100','#ffe9b4','middle',700)+text(65,99,15,'周 年',cream,'middle',700);
+}
 function medal(){
  const rings=times(22,j=>group(`rotate(${j*360/22} 65 66)`,path('M61 18L65 2L69 18Z','#edc77b','#a34a2f',.7)));
  return rect(41,112,48,37,'#a64131',gold)+circle(65,66,61,'#832e23',gold)+rings+circle(65,66,50,'#f9ddb2',gold)+circle(65,66,46,'#902c1e','#b5853f')+
-  text(65,72,35,'100','#ffdfa0','middle',700)+text(65,94,12,'周 年',cream)+rect(15,143,100,11,'#852c20',gold);
+  medalType()+rect(15,143,100,11,'#852c20',gold);
 }
 // The little commemorative vase and cut plum bough sit behind the mouth
 // of the invitation, on the same throw as the photograph and rosette.
@@ -431,10 +439,10 @@ function timeline(panel,j){
  const disk=stock(mount,j?0:385,358,65,154,clip(j?65:0,65,154,medal()),'century-medal');
  disk.style.transformOrigin=j?'0 100%':'100% 100%';
  // A single operable rosette across the seam, not a pair of half-buttons.
- if(!j)stock(disk,5,5,120,120,'','medal-key','展开或合上百年长卷与旧址纸景');
+ if(!j)stock(disk,5,5,120,120,'','medal-key','建军一百周年，展开或合上百年长卷与旧址纸景');
  const tie=stock(mount,j?0:397,417,53,95,fixed(53,95,'#a64d39'),'medal-tie');
  const rosette=stock(disk,0,0,65,129,clip(j?65:0,65,129,circle(65,66,52,'#f0c079','#5c251f')+circle(65,66,49,'#942c1b','#efd39b')+
-  circle(65,66,45,'none','#c88742')+text(65,72,37,'100','#ffe9b4','middle',700)+text(65,94,12,'周 年',cream)),'rosette');
+  circle(65,66,45,'none','#c88742')+medalType()),'rosette');
  const leg=stock(mount,j?0:412,511,38,35,
   group(j?'':'translate(38 0) scale(-1 1)',path('M0 1H38L7 34H0Z','#86372a',gold)+path('M0 2L7 31L8 2Z','#b87445')),'medal-fold');
  const lift=j?keepsake(panel):null;

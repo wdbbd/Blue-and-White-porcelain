@@ -52,7 +52,7 @@ function print(s,leaf,right,{sleeve,raised}){
  const caption=right?
   lettering(497,535,20,cues[s.id],accent,'start','note')+
   (leaf?text(845,s.gallery?541:566,13,num(i)+'  /  07',ink,'end'):''):
-  lettering(403,539,35,leaf?s.lines[0]:document.querySelector('#book').dataset.bookTitle,ink,'end')+
+  lettering(403,539,s.gallery?23:35,leaf?s.lines[0]:document.querySelector('#book').dataset.bookTitle,ink,'end')+
   rect(221,504,27,47,'none',accent,2)+rect(224,507,21,41,'none',accent)+
   lettering(235,523,15,s.mark[0],accent,'middle','note')+lettering(235,542,15,s.mark[1],accent,'middle','note');
  body+=pos(-half,s.gallery?25:0,path('M72 527H202M698 527H828','none','#a68a5d',1.3)+A.scroll(139,530,.56,'#8d7654')+A.scroll(760,530,.56,'#8d7654')+caption);

@@ -1,0 +1,7 @@
+{
+  "name": "porcelain-workshop",
+  "private": true,
+  "optionalDependencies": {
+    "undici": "8.14.1"
+  }
+}

@@ -1,0 +1,15 @@
+#jumps #communityOpen{background:#793c2a;border-color:#f5cf93;color:#fff8e4}
+#community{font:16px/1.6 KaiTi,STKaiti,serif;background:radial-gradient(ellipse at 28% 40%,#fdf9ed,#e9e4d6);color:#193c51;width:min(1030px,94vw);max-height:90dvh;overflow:auto;padding:clamp(18px,3vw,42px);border:1px solid #ba955c;border-radius:7px;box-shadow:0 18px 80px #0008}
+#community::backdrop{background:#081829a6;backdrop-filter:blur(5px)}#community [hidden]{display:none!important}
+#community header,#community footer,#communityList{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#community h2,#community h3{font-weight:500;line-height:1.3;font-size:clamp(24px,3.2vw,39px);letter-spacing:.05em;margin:5px 0 12px}
+#community h3{font-size:clamp(24px,2.6vw,34px);margin-top:12px;overflow-wrap:anywhere}
+#community header{border-bottom:1px solid #96724966}#community footer{border-top:1px solid #96724966;margin-top:18px;padding-top:15px;font-size:14px}
+#community :is(a,small){color:#88472f}#community button{background:none;color:inherit;border:1px solid #314e6055;padding:8px 12px;font:inherit;border-radius:5px;cursor:pointer}
+#community small{display:block;margin-top:9px}#community button:is(:hover,[aria-pressed=true]),#community #pieceGlb{background:#193c51;color:#fff9eb}
+#communityBody{display:grid;grid-template-columns:1.24fr 1fr;align-items:center;gap:18px;margin:20px 0}
+#communityStage{width:100%;height:clamp(290px,49vh,510px);touch-action:none;cursor:grab;position:relative}#communityStage:active{cursor:grabbing}#communityStage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.community-view{position:relative}#community #zoomRead{position:absolute;top:0;right:0;font:13px Georgia}
+#pieceDetails{white-space:pre-line;line-height:1.95}#pieceComment{border-left:2px solid #a17144;padding-left:14px;color:#5d4537;overflow-wrap:anywhere}
+#communityList{justify-content:flex-start;margin:18px 0 8px}#communityList button{max-width:100%;overflow-wrap:anywhere}#communityStatus:not(:empty){padding:48px 0;text-align:center}
+@media(max-width:720px){#communityBody{display:block}#communityStage{height:33vh}#community footer{display:grid}#community article{font-size:14px}#community small{font-size:13px}}

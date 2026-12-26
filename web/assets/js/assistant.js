@@ -196,7 +196,8 @@
   /* ---------- 提问：优先复用 LIB_AI，保证同一模型 ---------- */
   function ask(q) {
     if (window.LIB_AI && typeof window.LIB_AI.ask === 'function') {
-      return window.LIB_AI.ask(q, CORPUS);
+      const work = window.KilnContext?.();
+      return window.LIB_AI.ask(q, work ? [work, ...CORPUS] : CORPUS);
     }
     if (state === 'offline') return Promise.resolve({ text: localAnswer(q), source: '本地检索（AI 暂不可用）' });
     return fetch(ENDPOINT, {
@@ -275,6 +276,6 @@
 // even in the deeply nested time corridor; the book loads its guide inline.
 if(!document.getElementById('book-guide')&&!window.QingPuppet){
   const puppet=document.createElement('script');
-  puppet.src=new URL('qing-puppet.js?v=kiln31',document.currentScript.src).href;
+  puppet.src=new URL('qing-puppet.js?v=kiln37',document.currentScript.src).href;
   document.head.append(puppet);
 }

@@ -87,8 +87,10 @@ function register(){
  let rows='';
  titles.forEach((title,i)=>{
   const y=first+i*row;
+  // Center longer captions between the numeral and the diamond on the scroll.
+  const count=Array.from(title).length, pitch=Math.min(39,162/count), size=Math.min(34,pitch);
   rows+=pos(0,y,path('M68 0H316','none','#c4a875',.92)+brush(89,31,21,'壹贰叁肆伍陆柒'[i],verm,'middle')+
-    Array.from(title,(c,j)=>brush(135+j*39,35,34,c,blue,'middle')).join('')+
+    Array.from(title,(c,j)=>brush(193.5+(j-(count-1)/2)*pitch,35-(34-size)*.35,size,c,blue,'middle')).join('')+
     path('M295 19l4 4-4 4-4-4Z','#b7925d'));
  });
  return grain+stock+rect(46,19,292,378,'url(#turn-in)')+heading+rows+stave()+pos(0,rollHeight-20,stave());

@@ -48,9 +48,9 @@
         '<div class="xq-msg ai">你好，我是小青。关于青花瓷，你想问点什么？</div>' +
       '</div>' +
       '<div class="xq-quick" id="xq-quick">' +
+        '<button data-q="这一步怎么玩？">这一步怎么玩？</button>' +
+        '<button data-map>游览指南</button>' +
         '<button data-q="青花瓷是什么？">青花瓷是什么？</button>' +
-        '<button data-q="苏麻离青有什么特点？">苏麻离青的特点</button>' +
-        '<button data-q="制瓷有哪几道工序？">制瓷八道工序</button>' +
       '</div>' +
       '<form class="xq-input" id="xq-form">' +
         '<input id="xq-input" type="text" autocomplete="off" placeholder="问问小青…" aria-label="输入问题">' +
@@ -122,7 +122,7 @@
   function savePos() { try { localStorage.setItem(STORE_KEY, JSON.stringify(pos)); } catch (e) {} }
 
   /* ---------------- 打开 / 关闭 ---------------- */
-  function open() { root.classList.add('open'); placePanel(); setTimeout(function(){ input.focus(); }, 120); }
+  function open() { root.classList.add('open'); placePanel(); setTimeout(function(){ if(root.classList.contains('open'))input.focus(); }, 120); }
   function close() { root.classList.remove('open'); }
 
   /* ---------------- 拖拽：按住移动=拖动，单击=开/关 ---------------- */
@@ -195,15 +195,21 @@
 
   /* ---------- 提问：优先复用 LIB_AI，保证同一模型 ---------- */
   function ask(q) {
+    const step = window.QingPuppet?.nextStep?.();
+    if (step && (q === '这一步怎么玩？' || state !== 'ready' && /怎么开始|从哪开始|下一步怎么|这个页面怎么玩/.test(q))) {
+      return Promise.resolve({text:step,source:'小青 · 游览指南'});
+    }
+    const context = [...CORPUS];
+    if (step) context.unshift({title:'本页玩法',meta:step});
     if (window.LIB_AI && typeof window.LIB_AI.ask === 'function') {
       const work = window.KilnContext?.();
-      return window.LIB_AI.ask(q, work ? [work, ...CORPUS] : CORPUS);
+      return window.LIB_AI.ask(q, work ? [work, ...context] : context);
     }
     if (state === 'offline') return Promise.resolve({ text: localAnswer(q), source: '本地检索（AI 暂不可用）' });
     return fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q, system: SYSTEM_PROMPT, context: CORPUS.map(function (c) { return c.title + '（' + c.meta + '）'; }) }),
+      body: JSON.stringify({ question: q, system: SYSTEM_PROMPT, context: context.map(function (c) { return c.title + '（' + c.meta + '）'; }) }),
     })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -266,7 +272,8 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); submit(input.value); });
   document.getElementById('xq-quick').addEventListener('click', function (e) {
     var b = e.target.closest('button');
-    if (b) submit(b.getAttribute('data-q'));
+    if (b?.hasAttribute('data-map')) document.getElementById('qing-map-key')?.click();
+    else if (b) submit(b.getAttribute('data-q'));
   });
 
   probe();
@@ -276,6 +283,6 @@
 // even in the deeply nested time corridor; the book loads its guide inline.
 if(!document.getElementById('book-guide')&&!window.QingPuppet){
   const puppet=document.createElement('script');
-  puppet.src=new URL('qing-puppet.js?v=kiln37',document.currentScript.src).href;
+  puppet.src=new URL('qing-puppet.js?v=kiln45',document.currentScript.src).href;
   document.head.append(puppet);
 }

@@ -47,6 +47,7 @@ function speakAt({x,y}){
  // queue until the step ends; no polling when she stands still or turns a page.
  const walking=actor.classList.contains('walking');
  if(walking){const r=actor.getBoundingClientRect();x=r.x-origin.x;y=r.y-origin.y;queue();}
+ window.QingPuppet.labelAt(actor,origin.left+x,origin.top+y);
  const head=x+sw*.5,mouth=y+sh*.42;
  const cap=caption.getBoundingClientRect(),rail=(scene==='contents'?log:notesRail).getBoundingClientRect();
  const sides=scene!=='cover'&&scene!=='contents'&&!compact&&cap.width<w*.4;
@@ -108,7 +109,7 @@ function update(){
  const closed=binding.dataset.binding==='closed';
  const busy=!!stage.dataset.phase||(!closed&&binding.dataset.binding!=='open');
  if(busy){
-  if(!actor.inert){river.stop();story.leave();clearTimeout(walkTimer);sound?.stop();
+  if(!actor.inert){window.QingPuppet.clearNudge?.();river.stop();story.leave();clearTimeout(walkTimer);sound?.stop();
    actor.classList.remove('walking');actor.classList.add('departing');actor.inert=true;}
   return;
  }
@@ -118,18 +119,19 @@ function update(){
  if(changed||actor.inert||step){
   clearTimeout(walkTimer);const walk=step&&!motion.matches;
   actor.classList.toggle('on-cover',closed);
-  actor.title=closed?'点我提问，按住可以拖动':'点我提问';
+  actor.title='双击小青唤起 AI'+(closed?'，按住可以拖动':'');
   actor.classList.toggle('walking',walk);actor.classList.remove('departing');actor.inert=false;
   if(walk)walkTimer=setTimeout(()=>{actor.classList.remove('walking');queue();},740);
   last=scene;actor.dataset.at=scene;
  }
  const current=instruction();
  if(changed||hint.textContent!==current){
+  window.QingPuppet.clearNudge?.();
   // Break at punctuation without adding whitespace to the live region or voice cue.
   const parts=current.split(/(?<=[，。！？])/);
   hint.replaceChildren(...parts.flatMap((part,i)=>i?[document.createElement('wbr'),part]:[part]));
   if(!motion.matches)balloon.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:195,easing:'ease-out'});
-  actor.setAttribute('aria-label','问小青。'+current);
+  actor.setAttribute('aria-label',actor.title+'。'+current);
   const list=page()?notes(page()).map(n=>n.title):['青花瓷','景德镇'];
   quick.replaceChildren(...['这一页怎么玩？',...list.slice(0,2)].map((s,i)=>{const b=document.createElement('button');b.type='button';b.dataset.q=i?`请讲讲${s}`:s;b.textContent=s;return b;}));
   $('.xq-title small').textContent=title();announce();

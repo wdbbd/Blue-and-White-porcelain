@@ -6,15 +6,67 @@
  const clone=m=>structuredClone(m),icon=name=>`<svg aria-hidden="true"><use href="#${name}"/></svg>`;
  const labels=['拉坯','绘青','施釉','烧制','落款'],chapters=['SHAPING','UNDERGLAZE','GLAZING','FIRING','SIGNATURE'];
  const prompts=['','画两尾追逐的小鱼，在水草间穿梭……','想要雨后青石般的颜色，光泽柔和一点……','希望烧出偏淡、清透的蓝……'];
- const suggestions=[[],['双鱼戏水','月下兰草','竹影疏枝'],['温润如玉','水色影青','月白透亮'],['淡雅浅蓝','浓青发色']];
- const names=['','生成纹样图片','推荐釉色','推荐试烧方案'];
- const help={shape:'按住坯身，向外推宽、向内收细，向上提拉增高。',outline:'沿网格画一侧轮廓，另一侧会同步成形。切回推拉查看立体效果。',smooth:'在器身上下轻擦，逐圈抹去轮纹。反复擦过可修顺凹凸。',wall:'在剖面上拖动内壁，向内压厚、向外推薄。外轮廓保持不变。',draw:'在器身勾线。滚轮或双指缩放，拖空白处转动。',select:'点选器身纹样，拖动换位置。也可以从下方或小青的试样拖入。',erase:'在纹样、手绘和填色处擦过，露出底坯。',fill:'选一种青色，点封闭轮廓内部填色。',glaze:'按住器身局部施釉，或开轮自动淋釉。釉水会沿曲面流动。',fire:'按住鼓风，松开降温。注意峰值与封窑温度，过火也会损坏胎体。',turn:'拖动旋转器物、调整俯仰，滚轮或双指放大细节。'};
+ const suggestions=[[],['双鱼戏水','月下兰草','竹影疏枝'],['柔和少反光','衬出笔触','温润如玉'],['淡雅浅蓝','浓青发色']];
+ const names=['','生成纹样图片','请小青给建议','推荐试烧方案'];
+ const help={shape:'按住坯身，向外推宽、向内收细，向上提拉增高。',outline:'沿网格画一侧轮廓，另一侧会同步成形。切回推拉查看立体效果。',smooth:'在器身上下轻擦，逐圈抹去轮纹。反复擦过可修顺凹凸。',wall:'在剖面上拖动内壁，向内压厚、向外推薄。外轮廓保持不变。',draw:'在器身勾线。滚轮或双指缩放，拖空白处转动。',select:'拖动纹样换位置，用滑杆调整大小和角度。也可以复制、粘贴或移除。',erase:'在纹样、手绘和填色处擦过，露出底坯。',fill:'选一种青色，点封闭轮廓内部填色。',glaze:'按住器物局部淋釉，拖动空白处转向。也可开轮自动淋釉。',fire:'按住鼓风，松开降温。注意峰值与封窑温度，过火也会损坏胎体。',turn:'拖动旋转器物、调整俯仰，滚轮或双指放大细节。'};
  let model=D.initial(),step=0,mode='shape',size=8,tone=2,spin=false,changed=false,active=null;
  let undo=[],redo=[],base,brief=null,request=null,notice,previewing=false,intent=[],selected=-1,clipboard=null,station=7,orbit=false;
  let heat=20,peak=20,firing=false,blowing=false,locked=false,lastTick=0,fireFrame=0,hotSince=0;
  let pour=null,flowFrame=0;
  const review=KilnReview({$,wheel,edit:n=>go(n),notify:send});
- window.KilnContext=()=>({title:titles[step],meta:`${D.formTitle(model)}，器高 ${model.height} cm，最大直径 ${round(Math.max(...model.radii)*2)} cm；${D.artTitle(model)} ${model.glaze}。${model.result?.issues.map(i=>i.label).join('、')||''}`});
+ window.KilnContext=()=>({title:titles[step],meta:`${D.formTitle(model)}，器高 ${model.height} cm，最大直径 ${round(Math.max(...model.radii)*2)} cm；${D.artTitle(model)} ${D.glazeTitle(model)}。${model.result?.issues.map(i=>i.label).join('、')||''}`});
+ // Read the actual tool/state when the map opens or an idle timer fires, not on every animation frame.
+ window.KilnGuide=()=>{
+  const compact=innerWidth<=860,other=compact&&app.classList.contains('co-create');
+  if(brief)return ['对比原作和试样，喜欢就点「借用器形」。','把新图拖到器身上，或点「贴上纹样」。','对比原作和试样，点「采用建议」后亲手淋釉，或让陶轮自动淋釉。','点「手动微调」自己控火，或直接用试样模拟烧成。'][step];
+  if(orbit&&step<3)return '现在只会转动器物。再点一次「360° 环视」，就能继续动手了。';
+  if(step===0){
+   if(mode!=='shape')return help[mode];
+   if(model.solid)return model.opening?'继续从泥顶向下压，开口到 100% 就能去绘青。':'按住泥顶的虚线圈往下拖，给泥团开口。也可以直接选一只梅瓶。';
+   if(D.hasHandle(model)&&!focus)return '拖动把手上的圆环调粗细，或选「调弯曲」。满意后点「定形，去绘青」。';
+   return changed?'在器身上左右推拉调整轮廓，满意就点「定形，去绘青」。':'试着把瓶腹往外推一点，或选个现成器形，再去绘青。';
+  }
+  if(step===1){
+   if(changed&&hasPaint())return '拖空白处检查背面，满意就点「绘好，去施釉」。';
+   if(other)return '写下想画的主题，点「生成纹样图片」。也能切回手作工具自己画。';
+   if(mode!=='draw')return help[mode];
+   if(hasPaint())return `点「${$('confirmPrint').textContent}」继续，或在器身上再添几笔。`;
+   return '点「从纹样库选择」，按朝代挑一张贴到器身。也可以自己画，或试试「'+(compact?'AI 生成纹样':'小青绘纹')+'」。';
+  }
+  if(step===2){
+   if(other)return '写下想要的釉面效果，点「请小青给建议」。切回「手作工具」就能亲手淋釉。';
+   if(model.dose<.42||model.dose>.9)return '模拟釉层有点'+(model.dose<.42?'薄':'厚')+'，把厚度调到 0.45–0.90 mm 再烧吧。';
+   if(model.coated>=.96)return '转一圈检查釉色，满意就点「施釉，去烧制」。';
+   return model.coated?'拖动空白处检查背面，按住露胎处补釉。覆盖至少 96% 再烧。':D.pot(model)?'按住壶盖、壶嘴、把手或壶身分别上釉，也可以点「开轮淋釉」。':'选好釉色后，按住器物淋釉。想听搭配建议，可以问小青。';
+  }
+  if(step===3){
+   const b=G.band(model);
+   if(peak>b.max+18)return '峰值过高，有变形风险。可重置当前工序，再试一次。';
+   if(inRange())return '温度合适，现在点「封窑烧成」。';
+   if(heat>b.max)return '先松开鼓风，降到适烧区间再封窑。';
+   return (other?'切回「手作工具」，':'')+`按住鼓风升温，接近 ${b.min}–${b.max} ℃ 时松手，再点「封窑烧成」。`;
+  }
+  if(model.result?.passed===false)return $('explain')?'点「查看原因」看看器物发生了什么，再回到对应工序修正。':'点「'+$('retryStep').textContent+'」沿用原稿再试一次。';
+  if($('venues')?.querySelector('a[href]'))return '点展馆旁的「查看」，就能在共享展馆中找到你的作品。';
+  if($('venues')?.querySelector('button:enabled'))return '在「申请入展」下选大厅或建军百年共享展馆，确认署名后再公开。';
+  if($('grade')&&!$('grade').hidden)return `点「${$('grade').textContent}」，满 ${D.exhibitScore} 分可申请入展。`;
+  return model.name?'点「收入作品集」保存到本机，也可以下载图纸和 3D 模型。':'在「作品题名」写下名字，再收入作品集。';
+ };
+ window.KilnGuide.target=()=>{
+  if(brief)return $('adopt');
+  if(orbit&&step<3)return $('orbit');
+  if(step===0)return mode!=='shape'?null:model.solid?tools.querySelector('[data-value="梅瓶"]'):$('next');
+  if(step===1)return changed&&hasPaint()?$('next'):hasPaint()?$('confirmPrint'):$('openPatterns');
+  if(step===2){
+   if(innerWidth<=860&&app.classList.contains('co-create'))return $('wish');
+   if(model.dose<.42||model.dose>.9)return $('dose');
+   if(model.coated>=.96)return $('next');
+   return $('pour');
+  }
+  if(step===3)return peak>G.band(model).max+18?$('resetStep'):inRange()?$('next'):$('bellows');
+  if(step===4)return $('explain')||$('retryStep')||tools.querySelector('#venues a[href]')||tools.querySelector('#venues button:enabled:not([hidden])')||$('verdict').querySelector('#grade:not([hidden])')||(model.name?tools.querySelector('[data-action=save]'):$('artName'));
+ };
+ window.KilnGuide.busy=()=>!!(active||locked||request||pour||blowing||$('grade')?.disabled);
  const storageKey='porcelain:atelier:collection:1';
  function send(text){clearTimeout(notice);$('workMessage').textContent=text;notice=setTimeout(()=>$('workMessage').textContent='',3100)}
  function setSpin(on){spin=on;wheel.spinning(on);$('spin').setAttribute('aria-pressed',on);$('spin').querySelector('span').textContent=on?'暂停':'旋转预览'}
@@ -46,7 +98,7 @@
   if(request||brief)resetAI();
   undo.push({model:clone(model),changed});if(undo.length>24)undo.shift();redo=[];
  }
- function clearCoat(){model.coated=0;delete model.coatGrid}
+ function clearCoat(){model.coated=0;delete model.coatGrid;delete model.partCoat}
  function mark(){changed=true;if(step<2)clearCoat();if(step<4){model.name='';model.meaning=''}refresh()}
  function history(backward){
   const from=backward?undo:redo,to=backward?redo:undo;
@@ -145,7 +197,8 @@
     <div class="shape-settings"><div data-modes="shape outline smooth">${slider('height','器身高度',3,36,model.height,' cm',.1)+slider('diameter','最宽处直径',3.3,25,18,' cm',.1)}<button data-action="smooth" class="minor" data-modes="smooth">均匀抚平整坯</button></div>
     <div data-modes="wall"><div class="controls">${[14,11,7,1].map((i,k)=>`<button data-station="${i}">${['口沿','上部','腹部','近足'][k]}</button>`).join('')}</div>${slider('wall','<span><b id="wallLabel"></b> · 壁厚</span>',2,10,5,' mm',.1)}<button class="minor" data-action="uniform">全器同厚</button></div></div>`;break;
    case 1:
-    tools.innerHTML=`<h3>手作 · 馆藏贴花<button id="confirmPrint" data-action="keep" hidden>沿用配纹</button></h3><div class="prints">${motifs.map(n=>`<button data-key="motif" data-value="${n}"><img draggable="false" alt="" src="${KilnPrints[n].src}">${n}</button>`).join('')}</div>
+    tools.innerHTML=`<div class="print-heading"><h3>馆藏贴花</h3><button id="confirmPrint" data-action="keep" hidden>沿用配纹</button><button type="button" id="openPatterns" data-action="patterns" aria-haspopup="dialog" aria-controls="patternLibrary">${icon('album')}从纹样库选择</button></div>
+     <div class="prints">${motifs.map(n=>`<button data-key="motif" data-value="${n}"><img draggable="false" alt="" src="${KilnPrints[n].src}">${n}</button>`).join('')}</div>
      <div class="controls ink-tools"><button data-mode="select">选纹</button><button data-mode="draw">画笔</button><button data-mode="fill">填色</button><button data-mode="erase">擦除</button><button data-action="blank">清空</button></div>
      <div class="toneRow" data-modes="draw fill">${I.palette.slice(1).map((c,i)=>`<button title="${['浓靛','钴蓝','群青','浅青','水青','瓷白'][i]}" data-tone="${i+1}" style="--tone:${c}"></button>`).join('')}</div>
      <div data-modes="select"><div class="controls"><button id="copy" data-action="copy">复制</button><button id="paste" data-action="paste">粘贴</button><button id="removeStamp" data-action="delete">移除</button></div><div id="stampActions">${slider('stampSize','纹样大小',45,560,260,' px')+slider('twist','旋转纹样',-180,180,0,'°')}</div></div>
@@ -174,7 +227,7 @@
     }else if(s.id==='wall')setWall(model.walls,station,n);
     else if(s.id==='stampSize'||s.id==='twist'){if(current())current()[s.id==='twist'?'rotation':'size']=n;}
     else model[s.id]=n;
-    wheel.update(step===0?'form':'print');mark();
+    wheel.update(step===0?'form':step===2?'tint':'print');mark();
    };
    s.onchange=()=>{started=false};
   }
@@ -182,13 +235,13 @@
  function refresh(){
   readings();$('insight').textContent=D.describe(model,step);
   const clayHelp=model.opening?'继续从泥顶往下压，逐渐挖深内腔。松手保留进度。':'拖动侧面揉泥、提拉。要开口，从泥顶的虚线圈向下压。';
-  $('lesson').textContent=previewing&&step===0?'拖动查看器形，再调整借形程度。':step===0&&mode==='shape'&&D.hasHandle(model)?'拖器身塑形，拖空白处转向。放大后，可逐圈细修'+(model.spout?'把手和壶嘴。':'把手。'):step===4?model.result?.passed===false?'这一窑没能烧成。你的器形和画稿还在，可以修正后再试。':'给这件作品题名。在线 AI 评分超过 90 分，可申请在云游展馆展出。':step===0&&model.solid&&mode==='shape'?clayHelp:step===1&&mode==='draw'?'可以亲手勾画、选用馆藏贴花，或请小青按描述生成新图。':help[mode];
+  $('lesson').textContent=step===2&&D.pot(model)?'按住壶盖、壶嘴、把手或壶身分别上釉。拖动空白处转向。':previewing&&step===0?'拖动查看器形，再调整借形程度。':step===0&&mode==='shape'&&D.hasHandle(model)?'拖器身塑形，拖空白处转向。放大后，可逐圈细修'+(model.spout?'把手和壶嘴。':'把手。'):step===4?model.result?.passed===false?'这一窑没能烧成。你的器形和画稿还在，可以修正后再试。':`为作品题名。AI 评分满 ${D.exhibitScore} 分即可申请入展，每个展馆单独确认。`:step===0&&model.solid&&mode==='shape'?clayHelp:step===1&&mode==='draw'?'可以亲手勾画、选用馆藏贴花，或请小青按描述生成新图。':help[mode];
   $('undoKey').disabled=!undo.length||locked;$('redoKey').disabled=!redo.length||locked;$('resetStep').disabled=step===4||locked;
   if(step===1){$('patternFit').hidden=!model.motif;$('confirmPrint').hidden=changed||!hasPaint();$('confirmPrint').textContent=D.artTitle(model)==='素面'?'保留素面':'沿用配纹';}
   if(step===2)coatUI();
   const ready=step===0?changed&&!model.solid:step===1?changed&&hasPaint():step===2?model.coated>=.75&&!pour:true;
   $('next').disabled=!ready||!!brief||locked;
-  $('instruction').textContent=brief?(step===0?'对比轮廓，确认后借用器形':step===1?'拖动新图贴到器身，或点击「贴上纹样」':'对照原作与试样，选「手动微调」或直接使用'):orbit?help.turn:step===0&&mode==='shape'?(model.solid?'拖动侧面揉泥，按住顶部向下开口':D.hasHandle(model)?(bend?'按住高亮圈，顺着想弯的方向拖动':'按住任意一圈，上拖加粗、下拖收细'):'左右推拉、向上提拉，拖空白处转向'):step===1&&!changed&&hasPaint()?'可沿用现有纹样，也可添加自己的笔触':step===2&&ready?'转动检查釉层，覆盖不均会影响烧成':step===4&&model.result?.passed===false?'让小青帮你找出原因，保留原稿再烧一次':help[mode];
+  $('instruction').textContent=brief?(step===0?'对比轮廓，确认后借用器形':step===1?'拖动新图贴到器身，或点击「贴上纹样」':step===2?'试样仅供预览，采用建议后需重新淋釉':'对照原作与试样，选「手动微调」或直接使用'):orbit?help.turn:step===0&&mode==='shape'?(model.solid?'拖动侧面揉泥，按住顶部向下开口':D.hasHandle(model)?(bend?'按住高亮圈，顺着想弯的方向拖动':'按住任意一圈，上拖加粗、下拖收细'):'左右推拉、向上提拉，拖空白处转向'):step===1&&!changed&&hasPaint()?'可沿用现有纹样，也可添加自己的笔触':step===2&&ready?'转动检查釉层，覆盖不均会影响烧成':step===4&&model.result?.passed===false?'让小青帮你找出原因，保留原稿再烧一次':help[mode];
   if(step===3)fireUI();
  }
  const hasPaint=()=>model.plain||model.motif||model.strokes.some(l=>!l.erase);
@@ -206,8 +259,8 @@
   $('previous').querySelector('span').textContent=step?'返回'+labels[step-1]:'重新起坯';
   $('next').querySelector('span').textContent=['定形，去绘青','绘好，去施釉','施釉，去烧制','封窑烧成','再做一件'][step];
   zone.setAttribute('aria-label','互动陶轮，拖动空白处或按方向键环视，滚轮或双指缩放。泥团从顶部向下拖动开口，也可按空格逐步开口。');
-  $('mentorTitle').textContent=step===1?'小青绘纹':step===4?(model.result?.passed===false?'小青看窑':'小青评瓷'):'小青共创';
-  $('coCreate').lastChild.textContent=step===1?'AI 生成纹样':'小青共创';
+  $('mentorTitle').textContent=step===2?'小青建议':step===1?'小青绘纹':step===4?(model.result?.passed===false?'小青看窑':'小青评瓷'):'小青共创';
+  $('coCreate').lastChild.textContent=step===2?'小青建议':step===1?'AI 生成纹样':'小青共创';
   $('amend').placeholder=['','再添两片荷叶','光泽再柔和些','再清淡一些',''][step];
   $('wish').value='';$('wish').placeholder=prompts[step]||'';$('inspire').innerHTML=(suggestions[step]||[]).map(s=>`<button type="button">${s}</button>`).join('');
   $('workMessage').textContent='';resetAI();wheel.set(model,step);drawTools();wheel.homeView();refresh();
@@ -248,6 +301,12 @@
   checkpoint();layer.u=I.wrap(p?.u??front());layer.v=clamp(p?.v??.5,.02,.98);delete layer.trial;
   selected=model.strokes.push(layer)-1;workspace(false);setMode('select');wheel.update('print');mark();
  }
+ function placePattern(art){
+  // A square on the curved belly does not occupy a square in the unfolded texture.
+  const aspect=clamp(model.height*I.W/(2*Math.PI*D.radius(model.radii,.5)*I.H),.25,2.5);
+  place({...I.stamp(art,front(),.5,Math.round(Math.min(365,385/aspect))),aspect});
+  send(`已贴上${art.name}，拖动纹样可调整位置`);
+ }
  function editStamp(action){
   if(action==='paste'){if(clipboard)place(clone(clipboard),{u:(current()?.u??front())+.13,v:current()?.v??.52});return;}
   if(!current())return;
@@ -259,10 +318,11 @@
   const {key,value,mode:next,action}=b.dataset;
   if(key){
    if(key==='motif'&&mode==='select')return place(I.stamp(value,front(),.5));
+   if(key==='glaze'&&model.glaze===value&&!model.glazeMix)return;
    stopFlow();checkpoint();
    if(key==='form'){focus=null;Object.assign(model,D.preset(value));setMode('shape');}
    if(key==='motif'){model.motif=value;model.trim=false;setMode('draw');}
-   if(key==='glaze'){model.glaze=value;clearCoat();}
+   if(key==='glaze'){model.glaze=value;delete model.glazeMix;clearCoat();}
    wheel.update('all');mark();
   }else if(next){
    resetAI();if(next==='wall'&&model.solid)return showCrown();
@@ -270,6 +330,7 @@
   }else if(b.dataset.station){station=+b.dataset.station;readings();}
   else if(b.dataset.tone){tone=+b.dataset.tone;readings();}
   else if(action==='reference')openReferences();
+  else if(action==='patterns'&&!request&&!active)KilnPatterns(placePattern);
   else if(action==='open')showCrown();
   else if(action==='uniform'){checkpoint();model.walls.fill(model.walls[station]);wheel.update('form');mark();}
   else if(action==='smooth'){checkpoint();smooth(0,0,true);send('已抚平整圈轮纹，保留口沿与器足');}
@@ -367,7 +428,7 @@
    if(!orbit&&!previewing&&['wall','outline'].includes(mode)){orbit=true;syncView();refresh();}
    wheel.rotate(a.angle+dx*.014);wheel.view(a.pitch+dy*.008);return;
   }
-  if(a.tool==='glaze'){if(pour&&!pour.auto&&p.inside)pour.at=p;return;}
+  if(a.tool==='glaze'){if(pour&&!pour.auto)pour.at=p.inside?p:null;return;}
   if(a.tool==='fill')return;
   if(!a.started){
    if(Math.hypot(dx,dy)<2)return;
@@ -470,24 +531,28 @@
  document.addEventListener('pointerup',endDrop);document.addEventListener('pointercancel',endDrop);
  function stopFlow(){cancelAnimationFrame(flowFrame);flowFrame=0;pour=null;}
  function coatUI(){
-  const n=model.coated===1?100:Math.floor(model.coated*100);
-  $('coat').value=n;$('coverage').textContent=n+'%';$('pour').disabled=n===100;
+  const n=model.coated===1?100:Math.floor(model.coated*1000)/10;
+  $('coat').value=n;$('coverage').textContent=n===0&&model.coated>0?'<0.1%':n+'%';$('pour').disabled=n===100;
   $('pour').textContent=n===100?'已覆满':pour?'停止淋釉':'开轮淋釉';
-  $('coatTip').textContent=model.dose<.42?'釉层薄，烧后可能发涩。':model.dose>.9?'釉层偏厚，窑中可能流挂。':n>=96?'釉面已基本均匀，可试烧。':'覆盖率按曲面面积计算。开轮淋釉会自动转一周，留意未覆釉的地方。';
+  const tip=D.describe(model,step);
+  if(!$('insight').hidden&&$('insight').textContent!==tip)$('insight').textContent=tip;
+  $('coatTip').textContent=model.dose<.42?'釉层薄，烧后可能发涩。':model.dose>.9?'釉层偏厚，窑中可能流挂。':n>=96?'釉面已基本均匀，可试烧。':D.hasParts(model)?'覆盖率按外表面积计算。按住单个部位让釉水铺开，或开轮淋遍整件器物。':'覆盖率按曲面面积计算。开轮淋釉会自动转一周，留意未覆釉的地方。';
  }
  function startFlow(auto,p){
   if(model.coated===1)return;
-  stopFlow();checkpoint();setSpin(false);const field=G.create(model);
+  stopFlow();checkpoint();setSpin(false);const field=G.create(model,wheel.fittings());
   const run=pour={auto,at:p,down:true,last:performance.now(),total:0};
+  // A quick tap can be released before the next frame, especially on a phone.
+  if(!auto)field.manual(p,1/60);
   function tick(now){
    if(run!==pour||step!==2)return;
    const dt=clamp((now-run.last)/1000,.001,.1);run.last=now;run.total+=dt;
-   if(auto)wheel.rotate(wheel.angle()+dt*1.53);
+   if(auto)wheel.rotate(wheel.angle()+dt*G.turnSpeed);
    let moving=false;
    const steps=Math.ceil(dt*60);
    for(let j=0;j<steps;j++){
-    if(auto&&run.total<4.65)field.add(front(),0,dt/steps);
-    else if(!auto&&run.down)field.add(run.at.u,run.at.v,dt/steps);
+    if(auto&&run.total<4.65)field.turn(front(),dt/steps);
+    else if(!auto&&run.down)field.manual(run.at,dt/steps);
     moving=field.tick(dt/steps);if(model.coated===1)break;
    }
    changed=true;wheel.update('coat');coatUI();
@@ -590,19 +655,19 @@
  $('preview').onclick=()=>compare(true);$('original').onclick=()=>compare(false);
  function present(result){
   brief=result.design;
-  if(!result.borrowed){
-   online('live');
-   // A firing suggestion cannot repair bare patches on a finished glaze layer.
-   if(step===2){brief.coated=1;delete brief.coatGrid;}
-  }
+  if(!result.borrowed)online('live');
+  // Only the separate sample is shown fully glazed. Neither comparing nor
+  // dismissing it can affect the artist's actual wet surfaces.
+  if(step===2){brief.coated=1;delete brief.coatGrid;delete brief.partCoat;}
   $('revise').hidden=!!result.borrowed;$('mixShape').hidden=!result.borrowed;$('origin').textContent=result.source+' · 待采用';
-  $('useSample').hidden=step<2;$('adopt').textContent=result.borrowed?'借用器形':step===1?'贴上纹样':'手动微调';
+  $('useSample').textContent=step===2?'采用并开轮淋釉':'直接使用试样';
+  $('useSample').hidden=step<2;$('adopt').textContent=result.borrowed?'借用器形':step===1?'贴上纹样':step===2?'采用建议':'手动微调';
   const art=step===1?brief.strokes.at(-1).art:null;
   $('ideaTitle').textContent=[D.formTitle(brief)+' · '+(D.hasParts(brief)?'主体 ':'')+brief.height+' cm',result.title,brief.glaze,brief.target+' ℃'][step];
   $('ideaText').textContent=result.reason;$('tile').hidden=!art;
   if(art){const c=$('tile').querySelector('canvas').getContext('2d');c.clearRect(0,0,256,256);c.drawImage(I.bitmap(art),0,0,256,256);}
-  $('swatches').textContent=[`壁厚 ${Math.min(...brief.walls)}–${Math.max(...brief.walls)} mm · ${D.artTitle(brief)} · ${brief.glaze}`,
-   '', `厚度 ${brief.dose} mm · 光泽 ${brief.gloss}%`,'试样按预定火候模拟'][step];
+  $('swatches').textContent=[`壁厚 ${Math.min(...brief.walls)}–${Math.max(...brief.walls)} mm · ${D.artTitle(brief)} · ${D.glazeTitle(brief)}`,
+   '', `厚度 ${brief.dose} mm · 光泽 ${brief.gloss}% · ${brief.target} ℃`,'试样按预定火候模拟'][step];
   $('brief').hidden=$('insight').hidden=true;$('proposal').hidden=false;$('sample').hidden=false;
   $('amend').value='';$('aiMessage').textContent='';compare(true);
  }
@@ -624,6 +689,7 @@
  function busy(on){
   for(const id of ['consult','mixRatio','refine','adopt','tile','useSample'])$(id).disabled=on;
   if($('reference'))$('reference').disabled=on;
+  if($('openPatterns'))$('openPatterns').disabled=on;
   $('inspire').inert=on;$('wish').readOnly=$('amend').readOnly=on;
   if(on)$('proposal').setAttribute('aria-busy','true');else $('proposal').removeAttribute('aria-busy');
   $('consult').querySelector('span').textContent=on?'小青正在创作…':names[step]||'';
@@ -631,7 +697,7 @@
  }
  $('amend').oninput=()=>busy(false);
  async function propose(e){
-  e.preventDefault();if(request||locked||active||step===4||step===0)return;
+  e.preventDefault();if(request||locked||active||![1,2,3].includes(step))return;
   stopFlow();const input=brief?$('amend'):$('wish'),variation=!!brief&&!input.value.trim();
   if(step===1&&!brief&&!input.value.trim()){$('aiMessage').textContent='先描述你想画的图案。';input.focus();return;}
   const q=input.value.trim()||(variation?'请按原来的构想重新设计一版。':'请根据当前作品自由设计。');
@@ -651,12 +717,13 @@
   if(!brief||locked||request)return;
   const result=brief;
   if(step===1){const layer=result.strokes.at(-1);delete layer.trial;if(position){layer.u=position.u;layer.v=position.v;}}
-  if(finish&&step>=2){
+  if(finish&&step===3){
    model=result;model.sample=true;model.firedAt=model.target;model.result=G.assess(model,model.target,model.target);go(4,true);return;
   }
   checkpoint();model=result;if(step<=2)clearCoat();if(step===3)stopFire();changed=true;
   workspace(false);selected=step===1?model.strokes.length-1:-1;mode=['shape','select','glaze','fire'][step];
   wheel.set(model,step);drawTools();if(step!==1)wheel.homeView();refresh();$('wish').value='';
+  if(finish&&step===2)return startFlow(true);
   send(['器形与壁厚可继续调整','贴花已选中，拖动调整位置','釉色已备好，请亲手淋釉','已调整预定火候'][step]);
  }
  $('adopt').onclick=()=>adopt();$('tile').onclick=()=>adopt();$('useSample').onclick=()=>adopt(null,true);

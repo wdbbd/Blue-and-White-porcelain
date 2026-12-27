@@ -1,0 +1,75 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1925;color:#fff4df;font:16px/1.6 'STSong','SimSun',serif}
+#stage{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#stage:active{cursor:grabbing}
+#stage:focus{outline:0}
+body[data-page=main] :is(#err,#loading,#fullscreen,#specialText,#retryRoom,#signHint)[hidden]{display:none}
+#dot{position:fixed;top:50%;left:50%;width:5px;height:5px;translate:-50% -50%;pointer-events:none;background:#fff9ecbb;box-shadow:0 0 5px #000a;border-radius:50%}
+#tour,#jumps,#hints,#pad,#err{position:fixed;z-index:4}
+#tour{display:flex}
+#jumps,#rooms,#hints{display:flex;align-items:center}
+#tour{inset:calc(var(--nav-h) + 14px) 2.6% auto;justify-content:space-between;gap:10px;pointer-events:none}
+#tour a,#tour button,#jumps,#hints,#pad button{background:#0c1d2ce6;border:1px solid #f4d4a04d;box-shadow:0 4px 20px #08101d23;backdrop-filter:blur(12px);color:#f7ebd7}
+#tour a,#tour button,#jumps button,#err button{font:15px/1.3 MuseumKai,KaiTi,serif;letter-spacing:.04em;text-decoration:none;color:inherit;cursor:pointer;white-space:nowrap}
+#tour a,#tour button{padding:9px 14px;border-radius:4px;pointer-events:auto}
+#tour #communityOpen{background:#793722eb;color:#fff0d6;border-color:#eac3849c}
+#tour #zone{position:absolute;top:0;pointer-events:none;left:50%;transform:translateX(-50%);padding:4px 28px 6px;color:#fff5dc;white-space:nowrap;font:21px/1.4 MuseumKai,KaiTi,serif;letter-spacing:.16em;text-shadow:0 1px 5px #020a15;background:linear-gradient(90deg,transparent,#0f2133cc 20% 80%,transparent)}
+#zone::before,#zone::after{content:'◇';color:#e6bd77;font:15px Georgia;margin-inline:10px}
+#jumps{bottom:max(24px,env(safe-area-inset-bottom));max-width:94vw;left:50%;transform:translateX(-50%);gap:10px;padding:7px;border-radius:8px}
+#rooms{gap:3px}#jumps button{border:1px solid transparent;border-radius:4px;background:none;padding:10px clamp(11px,1.2vw,24px);color:#f5e9d7;min-height:40px;font-size:clamp(15px,1.1vw,19px)}
+#rooms button[data-jump=centenary]{color:#ffceb1}#jumps button:hover,#tour a:hover,#tour button:hover{border-color:#ddb569;background-color:#28465a}
+#jumps #rooms button[aria-current]{color:#17364c;background:#efdbb4;box-shadow:0 2px 10px #09162950}
+#jumps #rooms button[data-jump=centenary][aria-current]{background:#943a29;color:#fff0cb;border-color:#e2bb7e}
+#jumps #fullscreen{position:relative;padding:7px 11px;color:#f1cf91;font:13px/1.4 system-ui,sans-serif}#fullscreen::before{content:'';position:absolute;top:15%;bottom:15%;left:-4px;width:1px;background:#e6cc9955}
+#hints{bottom:92px;left:50%;transform:translateX(-50%);font:12px/1.4 system-ui,sans-serif;white-space:nowrap;padding:8px 14px;gap:18px;background:#102031bb;color:#fff9ed;border-radius:4px;pointer-events:none;opacity:.95}
+#hints b{color:#f4d397;font-weight:500}#hints .touch{display:none}
+#pad{bottom:130px;left:15px;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px);gap:3px;display:none}
+#pad button{width:43px;height:43px;border-radius:50%;font-size:17px;touch-action:none;user-select:none}#pad button:active{background:#9e693c}
+#pad [data-move=w]{grid-column:2;grid-row:1}#pad [data-move=a]{grid-column:1;grid-row:2}#pad [data-move=s]{grid-column:2;grid-row:2}#pad [data-move=d]{grid-column:3;grid-row:2}
+#loading{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 40%,#22455e,#0b1926 78%);display:grid;place-content:center;text-align:center}
+#loading small{font:14px/1.6 Georgia,MuseumKai,serif;letter-spacing:.25em;color:#e3c690}#loading h1{font:400 clamp(32px,4vw,64px)/1.3 MuseumKai,KaiTi,serif;margin:12px 0 22px;letter-spacing:.13em}#loading p{margin-top:15px;font-size:14px;color:#dfecf4}
+#loading:after{content:'';height:1px;grid-row:3;width:min(320px,75vw);justify-self:center;background:linear-gradient(90deg,#f6db9c15 25%,#f6db9c,#f6db9c15 75%);background-size:200% 100%;animation:light 1.8s infinite ease-in-out alternate}
+@keyframes light{to{background-position:100% 0}}
+#err{left:50%;top:43%;transform:translate(-50%,-50%);max-width:min(88vw,470px);width:90%;background:#162c3af5;color:#fff7e6;border:1px solid #ac9267;padding:22px;z-index:30}#err button{padding:8px 18px;margin-right:10px;border:1px solid #bea676;background:none;color:inherit}
+:is(#tour,#jumps,#pad) :focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
+@media(pointer:coarse){#pad{display:grid}#hints span{display:none}#hints .touch{display:block}}
+@media(max-width:880px){#tour{top:calc(var(--nav-h) + 9px)}#tour a,#tour button{font-size:14px;padding:8px}#tour #zone{font-size:18px;padding-inline:20px}#jumps{bottom:12px;gap:6px}#hints{bottom:79px}#rooms{gap:1px}#jumps button{padding:9px}}
+@media(max-width:650px){#jumps{gap:0;left:9px;transform:none;width:min(calc(100vw - 98px),420px);padding:5px;justify-content:center}#rooms{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:2px}#rooms [data-jump=centenary]{grid-column:span 2}#jumps button{font-size:clamp(12px,3.55vw,15px);letter-spacing:0;padding:5px 1px;min-height:35px}#jumps #fullscreen{display:none}#hints{display:none}#tour button,#tour a{font-size:13px;padding:7px}#tour #specialText{font-size:12px}}
+@media(max-height:550px){#tour{top:calc(var(--nav-h) + 6px)}#tour a,#tour button{font-size:13px;padding:6px 10px}#jumps{bottom:8px;padding:4px}#hints,#zone{display:none}#jumps button{min-height:32px;padding-block:4px}#pad{bottom:70px}}
+@media(prefers-reduced-motion:reduce){#loading:after{animation:none}}
+
+/* The small plan stays clear of the shared gallery links and never captures a drag
+   elsewhere in the scene. Its full-size counterpart uses the original artwork. */
+#tour{align-items:flex-start}
+#tour .tour-links{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;max-width:calc(50vw - 178px)}
+#tour #openPlan{width:clamp(182px,16vw,236px);padding:0 5px 5px;overflow:hidden;text-align:left;background:#102537ef;border:1px solid #d9bf84a6;box-shadow:0 5px 24px #00121d45;border-radius:7px;cursor:zoom-in}
+#openPlan .plan-label{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 5px;letter-spacing:.12em;color:#f7e9ce;font-size:15px}
+#openPlan .plan-sheet{overflow:visible}
+#openPlan svg{width:15px;height:15px;fill:none;stroke:#ebcc90;stroke-width:1.5}
+#tour #openPlan:hover{background:#1e3d54;border-color:#ffe0a5}
+.plan-sheet{display:block;position:relative;isolation:isolate;overflow:hidden;background:#f7f3eb;border-radius:2px}
+.plan-sheet img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.plan-pin{position:absolute;pointer-events:none;z-index:1;width:18px;height:20px;filter:drop-shadow(0 1px 2px #071928ae)}
+.plan-pin:before,.plan-pin:after{content:'';position:absolute;inset:0;clip-path:polygon(50% 0,100% 100%,50% 79%,0 100%);background:#fff}
+.plan-pin:after{inset:17% 17% 16%;background:#cf301f}
+.plan-pin:not([style]){display:none}
+#planDialog{width:min(94vw,940px,calc(98dvh - 76px));max-width:96vw;max-height:96dvh;background:#102637;color:#fff1d8;margin:auto;border:1px solid #d8b981;border-radius:8px;padding:0;box-shadow:0 12px 80px #06162169;font:16px/1.35 MuseumKai,KaiTi,serif;overflow:hidden}
+#planDialog::backdrop{background:#04121fc2;backdrop-filter:blur(5px)}
+#planDialog header,#planDialog p{display:flex;align-items:center;gap:12px;margin:0;padding:6px 14px}
+#planDialog h2{margin:0 auto 0 0;letter-spacing:.12em;font:inherit;font-size:19px}
+#planDialog header button{border:0;padding:4px 5px;color:#ffe4b2;font:inherit;cursor:pointer;background:transparent;min-height:32px}
+#planDialog #planClose{font:22px/1.1 system-ui;width:32px}
+#planDialog header button:hover{color:#fff;background:#28465a}
+#planScroll{overflow:auto;overscroll-behavior:contain;max-height:calc(94dvh - 82px);background:#f7f3eb}
+#planImage{width:100%;border-radius:0}
+#planImage.actual-size{width:940px}
+#planImage button{cursor:pointer;position:absolute;padding:0;border:0;background:none;touch-action:manipulation}
+#planImage button:hover,#planImage button:focus-visible{background:#ffedac4f;box-shadow:inset 0 0 0 2px #975524;outline:none}
+#fullPin{width:clamp(19px,3.5vw,30px);height:clamp(21px,4vw,34px)}
+#planDialog p{font-size:15px;justify-content:space-between;color:#ebe3d2;padding-block:8px}
+#planLocation:before{content:'';display:inline-block;vertical-align:middle;margin:0 8px 3px 0;width:10px;height:12px;background:#ff785b;clip-path:polygon(50% 0,100% 100%,50% 79%,0 100%)}
+#signHint{position:fixed;transform:translate(-50%,-100%);z-index:3;color:#ffe8ba;background:#122839eb;border:1px solid #e4bf7e;padding:7px 12px;font:15px/1.4 MuseumKai,KaiTi,serif;white-space:nowrap;cursor:pointer;border-radius:4px}
+@media(max-width:1100px){#tour .tour-links{max-width:254px;gap:6px}#tour .tour-links a,#tour .tour-links button{padding-inline:10px}}
+@media(max-width:880px){#tour .tour-links{flex-direction:column}#tour #openPlan{width:158px}#tour #zone{top:0}#openPlan .plan-label{font-size:14px}}
+@media(max-width:650px){#tour #openPlan{width:clamp(112px,34vw,154px);padding:0 3px 3px}#openPlan .plan-label{padding:4px 5px;font-size:13px}#openPlan svg{width:13px;height:13px}#miniPin{width:14px;height:16px}#tour #zone{display:none}#planDialog{width:94vw}#planDialog p,#planScale{font-size:13px}#planDialog p{padding-inline:10px}#planDialog header{padding-inline:10px}#planDialog h2{font-size:17px}}
+@media(max-height:550px){#tour #openPlan{width:122px}#openPlan .plan-label{font-size:13px;padding:4px}#planDialog{width:min(92vw,540px)}#tour .tour-links{max-width:calc(90vw - 124px);flex-direction:row}#planScroll{max-height:calc(94dvh - 92px)}}

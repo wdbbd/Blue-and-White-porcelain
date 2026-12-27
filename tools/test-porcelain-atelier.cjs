@@ -2,12 +2,33 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process');
 const root=process.env.PORCELAIN_BASE||'http://127.0.0.1:31876/index.html',url=new URL('modules/ai/index.html',root).href,dir=fs.mkdtempSync(path.join(os.tmpdir(),'atelier-test-'));
 const key='porcelain:atelier:collection:1',calls=[],errors=[];
-let score=90,service;
+let score=79,service;
 const vision=process.argv.includes('vision');
 // The same measured work must always fire the same way in both clients and gateway.
 const glaze=require('../web/modules/ai/atelier-glaze.js'),design=require('../web/modules/ai/atelier-design.js');
 const base={...design.initial(),...design.preset('宫碗'),coated:1};
 assert.ok(glaze.assess(base,1280,1280).passed);
+// A stroke on a fitting should not wet the body or another fitting, even when
+// their projections overlap. Auto-pour must finish the remaining surfaces.
+for(const form of ['茶壶','水壶','执壶','盖罐','马克杯']){
+ const work={...design.initial(),...design.preset(form)},mesh=design.fittings(work);
+ for(const region of mesh.regions){
+  const m={...work},field=glaze.create(m,mesh),vertex=Math.floor((region.first+region.last)/2);
+  const [x,y,z]=mesh.pos.slice(3*vertex,3*vertex+3);
+  for(let i=0;i<15;i++){field.manual({surface:{name:region.name,x,y,z}},1/60);field.tick(1/60);}
+  assert.ok(m.coated>0&&m.coated<.5);assert.ok(m.partCoat[vertex]>.9);
+  assert.ok(m.partCoat.every((n,i)=>!n||i>=region.start&&i<region.end));assert.ok(!m.coatGrid.some(Boolean));
+ }
+ const field=glaze.create(work,mesh);
+ for(let i=0;i<400&&work.coated<1;i++){
+  if(i<278)field.turn((2.5-i*glaze.turnSpeed/(120*Math.PI))%1,1/60);
+  field.tick(1/60);
+ }
+ assert.equal(work.coated,1);assert.equal(work.partCoat,undefined);assert.equal(work.coatGrid,undefined);
+}
+assert.equal(design.glazeColor(base),design.glazes[base.glaze]);
+assert.ok(design.isWork(base));
+for(const glazeMix of [{s:0,l:101,h:120},{s:'75',l:60,h:30},{h:-41,s:25,l:60},'red'])assert.ok(!design.isWork({...base,glazeMix}));
 for(const [defect,patch,peak=1280] of [
  ['cold',{},960],['crack',{walls:Array(15).fill(2)}],['bare',{coated:.85}],['thin',{dose:.3}],['pool',{dose:1}],['hot',{},1380]
 ]){
@@ -123,7 +144,8 @@ const mock=http.createServer(async(req,res)=>{
     assert.equal(proof.views.length,4);assert.ok(proof.views.every(v=>v.length===24&&v.join('').trim()));
     assert.ok(new Set(proof.views.map(v=>v.join(''))).size>=3);
    }
-   reply={name:'白鹭秋水',scores:[32,36,score-68],reasons:['壶身圆润，手柄曲线连贯','纹样疏密有致，主次分明','胎釉厚度稳定，火候得当'],comment:'壁厚平滑，器足可收些。'};
+   assert.match(system,/达到 80 分/);
+   reply={name:'白鹭秋水',scores:[28,32,score-60],reasons:['壶身圆润，手柄曲线连贯','纹样疏密有致，主次分明','胎釉厚度稳定，火候得当'],comment:'壁厚平滑，器足可收些。'};
   }
  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({choices:[{message:{content:JSON.stringify(reply)}}]}));
 });
@@ -210,10 +232,22 @@ async function manual(b){
  await p.click('[data-mode=shape]');await p.click('#orbit');await drag(p,[[.15,.36],[.8,.57]]);assert.ok(+await p.getAttribute('#clayStage','data-pitch')>25);await p.click('#zoomIn');assert.equal(await p.innerText('#zoomRead'),'128%');await p.click('#zoomRead');
  await p.click('#next');await p.fill('#wish','画一只小鱼');await p.click('#consult');await p.waitForSelector('#consult:enabled');await p.waitForSelector('#aiMessage:not(:empty)');
  assert.match(await p.innerText('#aiMessage'),/图片生成服务/);assert.ok(await p.isHidden('#proposal'));assert.equal(await p.inputValue('#wish'),'画一只小鱼');assert.ok(await p.isDisabled('#next'));
+ // Browse the live archive even when generation is unavailable. Cancelling must not edit the pot.
+ const patterns=require('../web/assets/data/manifest.json').patterns;
+ await p.click('#openPatterns');await p.waitForSelector('#applyPattern:enabled');
+ assert.equal(await p.locator('.prints button').count(),8);
+ assert.deepEqual((await p.locator('[data-pattern]').evaluateAll(cards=>cards.map(b=>b.dataset.pattern))).sort(),patterns.map(p=>p.img).sort());
+ await p.click('[data-era="明"]');await p.fill('#patternSearch','找不到的纹样');assert.ok(await p.isDisabled('#applyPattern'));
+ await p.fill('#patternSearch','云鹤');await p.waitForSelector('#applyPattern:enabled');await shot(p,'patterns');
+ await p.keyboard.press('Escape');assert.ok(await p.isDisabled('#next'));await p.click('#openPatterns');await p.click('#applyPattern');
+ assert.equal(await p.getAttribute('#clayStage','data-tool'),'select');assert.ok(await p.isVisible('#stampSize'));
+ await p.click('#undoKey');assert.ok(await p.isDisabled('#next'));await p.click('#redoKey');assert.ok(await p.isEnabled('#next'));
  assert.equal(paintings.length,0);await p.click('[data-mode=select]');await p.click('[data-value=鱼藻]');await p.keyboard.press('Control+c');await p.keyboard.press('Control+v');await p.click('[data-mode=draw]');await drag(p,[[.48,.44],[.52,.55]]);await p.click('[data-mode=erase]');await drag(p,[[.46,.5],[.49,.53]]);
  await p.click('#next');await p.click('[data-value=影青釉]');await p.click('#pour');await p.waitForFunction(()=>document.querySelector('#coat').value===100);await shot(p,'glaze');await p.click('#next');await fire(p,960);
  await p.click('#explain');assert.match(await p.innerText('#problems'),/欠火/);assert.match(await p.innerText('#symptom'),/灰雾/);assert.match(await p.innerText('#reason'),/℃/);assert.match(await p.innerText('#verdict'),/下一窑/);await shot(p,'failure');await p.click('#retryStep');await fire(p,1256);await p.waitForSelector('#artName');
- await p.fill('#artName','春池');await p.click('[data-action=save]');const item=await p.evaluate(k=>JSON.parse(localStorage.getItem(k))[0],key);assert.equal(item.model.name,'春池');assert.equal(item.model.strokes.length,4);assert.equal(item.model.result.passed,true);
+ await p.fill('#artName','春池');await p.click('[data-action=save]');const item=await p.evaluate(k=>JSON.parse(localStorage.getItem(k))[0],key);assert.equal(item.model.name,'春池');assert.equal(item.model.strokes.length,5);assert.equal(item.model.result.passed,true);
+ assert.match(item.model.strokes[0].art.name,/云鹤纹/);assert.ok(item.model.strokes[0].art.inkMask);
+ assert.ok(await p.evaluate(k=>KilnDesign.isWork(JSON.parse(localStorage.getItem(k))[0].model),key));
  await p.click('#myWorks');assert.ok(await p.isVisible('#cards figure'));await p.click('#closeArchive');
  for(const [action,ext] of [['download','png'],['svg','svg'],['glb','glb'],['obj','obj']]){
   const [download]=await Promise.all([p.waitForEvent('download'),p.click(`[data-action=${action}]`)]);
@@ -280,19 +314,51 @@ async function online(b){
  await p.fill('#amend','无图片');await p.click('#refine');await p.waitForSelector('#refine:enabled');await p.waitForSelector('#aiMessage:not(:empty)');assert.ok(await p.isVisible('#tile'));
  await p.fill('#amend','花瓣改成浅蓝');await p.click('#refine');await p.waitForSelector('#proposal:not([aria-busy])');assert.match(paintings.at(-1),/青鸟衔一枝海棠.*花瓣改成浅蓝/);
  await p.click('#tile');assert.ok(await p.isVisible('#stampSize'));await p.click('#copy');await p.click('#paste');
- await p.click('#next');await ask('想要月白釉');assert.equal(calls.length,1);assert.doesNotMatch(JSON.stringify(calls.at(-1).user),/inkMask/);await p.click('#adopt');
- await p.click('#pour');await p.waitForFunction(()=>document.querySelector('#coat').value===100);await p.click('#next');await fire(p,1273);await p.waitForSelector('#score b');
- assert.match(await p.innerText('#score'),/90 \//);assert.ok(await p.isHidden('#publish'));
- score=93;await p.fill('#artName','青瓷玉兰');await p.click('#grade');await p.waitForSelector('#publish');await shot(p,'success');await p.click('[data-action=save]');
+ await p.click('#next');assert.equal(await p.innerText('#mentorTitle'),'小青建议');assert.ok(await p.isVisible('#wish'));
+ assert.equal(await p.locator('#glazeBench,#mixStatus,#glazeField').count(),0);assert.equal(await p.locator('[data-key=glaze]').count(),3);
+ await p.click('[data-value=影青釉]');assert.equal(await p.innerText('#coverage'),'0%');assert.equal(calls.length,0);
+ // Locate the actual top of the knob from the rendered centre column, not a UI hot zone.
+ const knob=await p.locator('#clayStage canvas').first().evaluate(async c=>{
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const t=Object.assign(document.createElement('canvas'),{width:1,height:c.height}),ctx=t.getContext('2d');
+  ctx.drawImage(c,-Math.floor(c.width/2),0);const pixels=ctx.getImageData(0,0,1,c.height).data;
+  const y=pixels.findIndex((v,i)=>i%4===3&&v>225)/4,r=c.getBoundingClientRect();
+  return [r.x+r.width/2,r.y+r.height*y/c.height+6];
+ });
+ await p.mouse.move(...knob);await p.mouse.down();await p.waitForFunction(()=>document.querySelector('#coat').value>=1);await p.mouse.up();
+ await p.waitForFunction(()=>document.querySelector('#pour').textContent==='开轮淋釉');await shot(p,'lid');
+ const progress=await p.innerText('#coverage');assert.ok(parseFloat(progress)>0&&parseFloat(progress)<20);
+ await p.click('#undoKey');assert.equal(await p.innerText('#coverage'),'0%');await p.click('#redoKey');assert.equal(await p.innerText('#coverage'),progress);
+ const glazeName='月白釉';await ask('想要月白釉，亮度柔和些');assert.equal(calls.length,1);
+ assert.match(calls[0].system,/釉厚/);assert.doesNotMatch(calls[0].user,/partCoat|coatGrid|inkMask/);
+ assert.match(await p.innerText('#swatches'),/0.65 mm.*55%.*1280/);assert.equal(await p.innerText('#ideaTitle'),glazeName);
+ await p.click('#original');assert.equal(await p.innerText('#coverage'),progress);await p.click('#preview');await shot(p,'glaze-suggestion');
+ assert.ok(await p.isDisabled('#next'));await p.click('#adopt');assert.equal(await p.innerText('#coverage'),'0%');
+ assert.equal(await p.inputValue('#gloss'),'55');assert.equal(await p.getAttribute('[data-value=月白釉]','aria-pressed'),'true');
+ await p.click('#pour');await p.waitForFunction(()=>document.querySelector('#coat').value===100);await shot(p,'glazed-pot');
+ await p.click('#next');await ask('想要清透的蓝');assert.equal(calls.length,2);assert.doesNotMatch(JSON.stringify(calls.at(-1).user),/inkMask/);await p.click('#adopt');
+ await fire(p,1273);await p.waitForSelector('#score b');
+ assert.match(await p.innerText('#score'),/79 \//);assert.match(await p.innerText('#eligibility'),/还差 1 分/);
+ assert.equal(await p.locator('#venues button:disabled').count(),2);
+ score=80;await p.fill('#artName','青瓷玉兰');await p.click('#grade');await p.waitForSelector('#venues button:enabled');
+ assert.equal(await p.locator('#venues button:enabled').count(),2);assert.match(await p.innerText('#score'),/80 \//);
+ await shot(p,'success');await p.click('[data-action=save]');
  const m=await p.evaluate(k=>JSON.parse(localStorage.getItem(k))[0].model,key);
+ assert.equal(m.glaze,glazeName);assert.match(await p.innerText('#facts'),/月白釉/);assert.equal(m.glazeMix,undefined);
  assert.equal(m.handleWidth,null);assert.deepEqual(m.radii,design.forms['茶壶'][1]);assert.deepEqual(m.spout,design.newSpout('茶壶'));assert.equal(m.strokes.length,2);
  for(const part of ['handle','spout']){const rows=m.sculpt[part];assert.equal(rows.length,49);assert.ok(rows.some(r=>r[2]!==0));assert.ok(rows.some(r=>r[0]!==0));}
  assert.equal(await p.locator('#score strong').count(),3);
  const community=require('../web/kiln-community.js');
  const blank=' '.repeat(24*24),evidence={views:Array(4).fill(blank),ink:' '.repeat(24*56)};
+ assert.throws(()=>community.prepare({work:{...m,glazeMix:{h:0,l:50,s:101}},evidence}));
+ const legacy={h:200,s:46,l:57};assert.deepEqual(community.prepare({work:{...m,glazeMix:legacy},evidence}).work.glazeMix,legacy);
+ const partial={...m,coated:.99,coatGrid:Array(6400).fill(.99),partCoat:Array(design.fittings(m).pos.length/3).fill(.99)};
+ assert.deepEqual(community.prepare({work:partial,evidence}).work.partCoat,partial.partCoat);
+ assert.throws(()=>community.prepare({work:{...partial,partCoat:[-1]},evidence}));
  const submission=community.prepare({work:m,evidence});
  const high={name:'试样',comment:'测试',scores:[35,40,25],reasons:['器形','纹样','质量']};
- const plain=community.grade(submission,JSON.stringify(high));assert.equal(plain.total,80);assert.ok(!plain.ticket);
+ const low=community.grade(submission,JSON.stringify({...high,scores:[34,40,25]}));assert.equal(low.total,79);assert.ok(!low.ticket);
+ const plain=community.grade(submission,JSON.stringify(high));assert.equal(plain.total,80);assert.ok(plain.ticket);assert.deepEqual(plain.galleries,['hall','centenary']);
  for(const bad of [{scores:[35,40,26]},{scores:[30,30]},{scores:[33,22.5,23]},{reasons:['','','']},{reasons:[]}])assert.throws(()=>community.grade(submission,JSON.stringify({...high,...bad})));
  assert.throws(()=>community.prepare({work:m,evidence:{...evidence,ink:'wrong'}}));
  assert.throws(()=>community.prepare({work:m,evidence},true));
@@ -300,16 +366,57 @@ async function online(b){
  assert.equal(m.strokes[1].art.inkMask,m.strokes[0].art.inkMask);assert.equal(m.motif,'');assert.doesNotMatch(JSON.stringify(calls.at(-1).user),/inkMask/);
  const shape=design.fittings(m);assert.equal(shape.outlines.length,3);
  const [file]=await Promise.all([p.waitForEvent('download'),p.click('[data-action=glb]')]);const data=fs.readFileSync(await file.path());
- const doc=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)));assert.ok(Math.abs(doc.accessors[0].max[0]*100-Math.max(...shape.pos.filter((_,i)=>i%3===0)))<1e-5);
+ const doc=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)));assert.ok(doc.materials[0].name.includes(glazeName));assert.ok(Math.abs(doc.accessors[0].max[0]*100-Math.max(...shape.pos.filter((_,i)=>i%3===0)))<1e-5);
  const minX=Math.min(...shape.pos.filter((_,i)=>i%3===0));
  assert.ok(Math.abs(doc.accessors[0].min[0]*100-minX)<1e-5);
  await p.click('#myWorks');assert.equal(await p.locator('#cards figure').count(),1);await p.click('#closeArchive');
- await p.click('#publish');await p.fill('#author','小陶');await p.click('#share');await p.waitForSelector('#visitHall');
- const link=await p.locator('#visitHall').evaluate(n=>n.href);await p.close();const visitor=await visit(b,true,link);
- await visitor.waitForSelector('#pieceName:visible');assert.equal(await visitor.innerText('#pieceName'),'青瓷玉兰');assert.match(await visitor.innerText('#artist'),/小陶/);await visitor.waitForTimeout(700);await shot(visitor,'hall');await visitor.close();
- const saved=fs.readdirSync(dir).map(f=>JSON.parse(fs.readFileSync(path.join(dir,f)))).find(r=>r.work.form===m.form);
- assert.deepEqual(saved.work.sculpt,m.sculpt);assert.equal(saved.work.handleWidth??null,m.handleWidth);assert.deepEqual(saved.work.spout,m.spout);assert.equal(saved.work.strokes[0].art.inkMask,m.strokes[0].art.inkMask);assert.deepEqual(design.fittings(saved.work).pos,shape.pos);
- console.log('Independent spout, ceramic handle, image API, failure, revision, stamps, GLB, review & gallery: OK');
+ const api='http://127.0.0.1:32768/api/works',getWorks=query=>fetch(api+query),publish=data=>fetch(api,{method:'POST',body:JSON.stringify(data)});
+ const hall='#venues [data-gallery=hall]',centenary='#venues [data-gallery=centenary]';
+ await p.click(hall);assert.ok(await p.isHidden('#themeTip'));await p.click('#cancelShare');
+ assert.equal((await (await getWorks('')).json()).count,0);
+ await p.setViewportSize({width:390,height:844});await shot(p,'success-mobile');
+ await p.click(centenary);assert.match(await p.innerText('#publicTitle'),/建军百年/);assert.ok(await p.isVisible('#themeTip'));
+ assert.ok(await p.locator('#publishDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await p.fill('#author','小瓷');await shot(p,'confirm-mobile');await p.setViewportSize({width:1440,height:820});await shot(p,'confirm');
+ const [request]=await Promise.all([p.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/works')),p.click('#share')]);
+ await p.waitForSelector('#visitCentenary');assert.ok(await p.isEnabled(hall));assert.ok(await p.isHidden('#visitHall'));
+ const special=await p.locator('#visitCentenary').evaluate(n=>n.href),specialId=special.split('/').pop();
+ assert.match(special,/index\.html\?room=centenary#community\//);const payload=request.postDataJSON();
+ assert.equal(payload.gallery,'centenary');assert.equal((await (await publish(payload)).json()).id,specialId);
+ assert.equal((await publish({...payload,gallery:'hall',consent:false})).status,403);
+ assert.equal((await publish({...payload,gallery:'invalid'})).status,400);assert.equal((await getWorks('?gallery=invalid')).status,400);
+ assert.equal((await (await getWorks('')).json()).count,0);assert.equal((await getWorks('?id='+specialId)).status,404);
+ await p.click(hall);assert.match(await p.innerText('#publicTitle'),/大厅/);await p.fill('#author','小陶');await p.click('#share');await p.waitForSelector('#visitHall');
+ const link=await p.locator('#visitHall').evaluate(n=>n.href);assert.match(link,/index\.html#community\//);
+ assert.equal((await getWorks('?gallery=centenary&id='+link.split('/').pop())).status,404);
+ assert.equal(await p.locator('#venues a:visible').count(),2);await shot(p,'shared');
+ await p.fill('#artName','改题');assert.equal(await p.locator('#venues button:disabled').count(),2);assert.ok(await p.isVisible('#grade'));await p.close();
+ for(const [target,room,author] of [[link,'hall','小陶'],[special,'centenary','小瓷']]){
+  const visitor=await visit(b,true,target);await visitor.waitForSelector('#pieceName:visible');
+  assert.equal(await visitor.innerText('#communityTitle'),design.galleries[room].title);
+  assert.equal(await visitor.innerText('#pieceName'),'青瓷玉兰');assert.ok((await visitor.innerText('#artist')).includes(author));
+  assert.equal(await visitor.locator('#communityList button').count(),1);assert.ok((await visitor.innerText('#pieceDetails')).includes(glazeName));
+  assert.match(await visitor.innerText('#communityRule'),/满 80 分/);await visitor.waitForTimeout(700);await shot(visitor,room);
+  await visitor.click('#communityClose');await visitor.click('#communityOpen');await visitor.waitForSelector('#pieceName:visible');
+  if(room==='centenary'){
+   const [model]=await Promise.all([visitor.waitForEvent('download'),visitor.click('#pieceGlb')]);assert.match(model.suggestedFilename(),/\.glb$/);
+   await visitor.setViewportSize({width:390,height:844});await visitor.waitForTimeout(240);await shot(visitor,'centenary-mobile');
+   assert.ok(await visitor.locator('#community').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
+  await visitor.close();
+ }
+ const saved=fs.readdirSync(dir).map(f=>JSON.parse(fs.readFileSync(path.join(dir,f)))).find(r=>r.gallery==='hall');
+ assert.deepEqual(saved.work.glazeMix,m.glazeMix);assert.deepEqual(saved.work.sculpt,m.sculpt);assert.equal(saved.work.handleWidth??null,m.handleWidth);assert.deepEqual(saved.work.spout,m.spout);assert.equal(saved.work.strokes[0].art.inkMask,m.strokes[0].art.inkMask);assert.deepEqual(design.fittings(saved.work).pos,shape.pos);
+ // Old, untagged records count towards hall pagination only, never centenary pages or details.
+ for(let i=0;i<24;i++){
+  const id=`${1000000000000+i}-${require('node:crypto').randomUUID()}`;
+  fs.writeFileSync(path.join(dir,id+'.json'),JSON.stringify({id,author:'旧藏',created:saved.created,work:base,review:saved.review}));
+ }
+ const second=await (await getWorks('?start=24')).json();assert.equal(second.count,25);assert.equal(second.items.length,1);
+ const old=second.items[0].id;assert.equal((await (await getWorks('?id='+old)).json()).gallery,'hall');
+ assert.equal((await getWorks('?gallery=centenary&id='+old)).status,404);
+ const only=await (await getWorks('?gallery=centenary&start=24')).json();assert.equal(only.count,1);assert.equal(only.items.length,0);
+ console.log('Independent spout, ceramic handle, image API, failure, revision, stamps, GLB, 79/80 scoring & independent galleries: OK');
 }
 async function phone(b){const p=await visit(b,false,null,true);await p.tap('[data-value=压手杯]');const fixed=await pedestal(p),rect=await p.locator('#clayStage').boundingBox(),touch=await p.context().newCDPSession(p);
  const gesture=(type,w)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:w?[{x:rect.x+rect.width*.5-w,y:rect.y+rect.height*.4},{x:rect.x+rect.width*.5+w,y:rect.y+rect.height*.4}]:[]});
@@ -323,5 +430,12 @@ async function phone(b){const p=await visit(b,false,null,true);await p.tap('[dat
  // Lift at rest so Chromium does not treat the simulated drag as a fling.
  await pinch('touchStart',0);await pinch('touchMove',20);await p.waitForTimeout(150);await pinch('touchEnd');
  const ring=await p.innerText('#sectionRead');assert.match(ring,/把手.*圈/);assert.ok(+ring.match(/外径\s*([\d.]+)/)[1]<1.3);assert.equal(await p.inputValue('#spout-width'),'1.5');
- await p.tap('[data-value=浅盘]');assert.ok(await p.isHidden('#spoutTools'));await p.tap('[data-mode=wall]');await shot(p,'mobile');for(const width of [320,390,720,900,1024]){await p.setViewportSize({width,height:740});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}await p.close();console.log('Mobile sizes OK')}
+ await p.tap('[data-value=浅盘]');assert.ok(await p.isHidden('#spoutTools'));await p.tap('[data-mode=wall]');await shot(p,'mobile');
+ await p.tap('#next');await p.tap('[data-key=motif]');await p.tap('#openPatterns');await p.tap('[data-era="清"]');
+ await p.waitForSelector('#applyPattern:enabled');await shot(p,'mobile-patterns');await p.tap('#applyPattern');
+ assert.ok(await p.isEnabled('#copy'));assert.equal(await p.getAttribute('[data-key=motif]','aria-pressed'),'true');
+ await p.tap('#next');await p.tap('#coCreate');
+ assert.match(await p.innerText('#coCreate'),/小青建议/);assert.ok(await p.isVisible('#wish'));await shot(p,'mobile-advice');
+ await p.tap('#manual');assert.ok(await p.isVisible('#pour'));assert.ok(await p.isDisabled('#next'));
+ for(const width of [320,390,720,900,1024]){await p.setViewportSize({width,height:740});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}await p.close();console.log('Mobile sizes OK')}
 (async()=>{await setup();const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});try{if(!process.argv.includes('ai'))await manual(b);if(!process.argv.includes('manual')){await online(b);}await phone(b);assert.deepEqual(errors,[])}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{service?.kill();mock.close();for(const f of fs.readdirSync(dir))if(f.endsWith('.json'))fs.unlinkSync(path.join(dir,f));fs.rmdirSync(dir)});

@@ -108,7 +108,7 @@ read.onclick=()=>showRead(read.getAttribute('aria-expanded')!=='true',true);dism
 const tools=el('div','plate-tools',stage),tips=el('details','folio-help',tools),tipsKey=pick('summary','',tips,'操作指南');
 tools.setAttribute('role','group');tools.setAttribute('aria-label','阅读工具');
 const commands=el('dl','gesture-list',tips);
-for(const [key,how,mouse] of [['翻页','点拖机关互动，横拖留白翻页'],['转动','按住书外空白处拖动'],['缩放','滚动鼠标滚轮',true],['复位','双击书外空白处',true]]){
+for(const [key,how,mouse] of [['翻页','点拖机关互动，横拖留白翻页'],['转动','按住书外空白处拖动'],['缩放','滚动鼠标滚轮',true],['复位','双击书外空白处',true],['提问','双击小青唤起 AI']]){
  const row=el('div',mouse?'mouse-gesture':'',commands);pick('dt','',row,key);pick('dd','',row,how);
 }
 const mast=main.querySelector('.book-mast'),mastHome=document.createComment('assistant on the closed desk');mast?.before(mastHome);

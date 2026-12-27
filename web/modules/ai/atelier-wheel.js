@@ -1,8 +1,8 @@
 /* One cross-section drives the lathed mesh, brush coordinates and the non-WebGL renderer. */
 (()=>{
  'use strict';
- const {clamp,radius,glazes,sample,wall}=KilnDesign;
- const tau=2*Math.PI,cols=112,rows=92,W=1280,H=768;
+ const {clamp,radius,glazeColor,sample,wall}=KilnDesign;
+ const G=KilnGlaze,tau=2*Math.PI,cols=112,rows=92,W=1280,H=G.bodyHeight;
  const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 
  function surface(clay,raw=false){
@@ -21,14 +21,15 @@
  }
  const clay=surface(true),earth=surface(true,true),biscuit=surface(false);
  function wheel(host){
-  const T=window.THREE,flat=canvas(W,H),decals=canvas(W,H),ink=decals.getContext('2d'),surfaceCtx=flat.getContext('2d');
+  const T=window.THREE,flat=canvas(W,G.atlasHeight),decals=canvas(W,H),ink=decals.getContext('2d'),surfaceCtx=flat.getContext('2d');
   const glazed=canvas(W,H),g=glazed.getContext('2d'),images=new Map();
+  let canvasPick=null,tintDirty=false;
   let model,step=0,angle=0,heat=0,frame=0,dirty=true,partsDirty=false,paint=true,spin=false,when=0;
   let w=0,h=0,scale=0,benchY=0,viewHeight=46,centerY=15;
   let renderer,camera,scene,vessel,turntable,map,mat,sun,ambient,shape,bump,ctx2,display;
   const maxHeight=36,baseDepth=4.35,plateRadius=16.08;
   const home=.163,mask=KilnGlaze.mask(),guide=canvas(1,1),brush=guide.getContext('2d');
-  const wet=canvas(W,H),wetCtx=wet.getContext('2d'),rag=canvas(W,H),dry=rag.getContext('2d');
+  const wet=canvas(W,G.atlasHeight),wetCtx=wet.getContext('2d'),rag=canvas(W,H),dry=rag.getContext('2d');
   let pitch=home,cos=Math.cos(pitch),sin=Math.sin(pitch),zoom=1,panX=0,panY=0,cx=0,cy=0;
   let tool='shape',selected=null,station=7,hover=null,strokeBefore=null,coatDirty=false,glint,ground,ray,parts,accessories;
   const chart=()=>tool==='wall'||tool==='outline';
@@ -52,19 +53,24 @@
     KilnInk.paint(ink,model,images);
     const alpha=clamp(model.ink/100*(step>=3?.94+((model.firedAt??model.target)-1230)*.002:1),0,1);
     dry.drawImage(biscuit,0,0);dry.globalAlpha=alpha*.74;dry.drawImage(decals,0,0);dry.globalAlpha=1;
-    if(step>=2){
-     g.fillStyle=glazes[model.glaze];g.fillRect(0,0,W,H);g.globalAlpha=alpha;g.drawImage(decals,0,0);g.globalAlpha=1;
-     if(step>=2&&model.dose!==.65){g.fillStyle=model.dose>.65?'#547d8b':'#ac9277';g.globalAlpha=Math.abs(model.dose-.65)*.5;g.fillRect(0,0,W,H);g.globalAlpha=1;}
-     if(step===4&&model.result&&!model.result.passed)KilnGlaze.blemishes(g,model,W,H);
-     if(step>=3&&(model.firedAt??model.target)>1290){g.fillStyle='#15396a0c';g.fillRect(0,0,W,H);}
-    }
+    tintDirty=step>=2;
    }
    coatDirty=true;
   }
+  // Reuse the finished ink layer while adjusting the glaze thickness. Never paint the coverage mask here.
+  function tint(){
+   g.fillStyle=glazeColor(model);g.fillRect(0,0,W,H);
+   g.globalAlpha=clamp(model.ink/100*(step>=3?.94+((model.firedAt??model.target)-1230)*.002:1),0,1);
+   g.drawImage(decals,0,0);g.globalAlpha=1;
+   if(model.dose!==.65){g.fillStyle=model.dose>.65?'#547d8b':'#ac9277';g.globalAlpha=Math.abs(model.dose-.65)*.5;g.fillRect(0,0,W,H);g.globalAlpha=1;}
+   if(step===4&&model.result&&!model.result.passed)KilnGlaze.blemishes(g,model,W,H);
+   if(step>=3&&(model.firedAt??model.target)>1290){g.fillStyle='#15396a0c';g.fillRect(0,0,W,H);}
+  }
   function composite(){
+   if(tintDirty&&step>=2)tint();tintDirty=false;
    const partial=step===2||step>=3&&model.coated<1;
    const matt=step===4&&model.result?.issues.some(i=>i.type==='thin'||i.type==='cold');
-   if(step>0)surfaceCtx.drawImage(step>=3&&!partial?glazed:rag,0,0);
+   if(step>0)surfaceCtx.drawImage(step>=2&&!partial?glazed:rag,0,0);
    wetCtx.clearRect(0,0,W,H);
    if(partial&&model.coated>0){
     wetCtx.drawImage(mask(model),0,0,W,H);
@@ -72,6 +78,20 @@
     surfaceCtx.drawImage(wet,0,0);
    }
    if(matt){surfaceCtx.globalAlpha=.67;surfaceCtx.drawImage(rag,0,0);surfaceCtx.globalAlpha=1;}
+   // Pad the body texture before the separate fitting ramp to prevent colour
+   // bleeding into the foot. Its horizontal coordinate is per-vertex wetness.
+   for(const ctx of [surfaceCtx,wetCtx]){
+    ctx.drawImage(ctx.canvas,0,H-1,W,1,0,H,W,16);
+    if(step<2||!accessories)continue;
+    const ramp=ctx.createLinearGradient(W*.25,0,W*.75,0);
+    ramp.addColorStop(0,ctx===wetCtx?'#000':'#cfc1ac');
+    ramp.addColorStop(1,ctx===wetCtx?'#fff':glazeColor(model));
+    ctx.fillStyle=ramp;ctx.fillRect(0,H+16,W,16);
+   }
+   if(accessories&&step>=2){
+    G.fitUV(model,accessories.uv);
+    if(renderer){const uv=parts.geometry.attributes.uv;uv.array.set(accessories.uv);uv.needsUpdate=true;}
+   }
    if(map){map.needsUpdate=true;glint.needsUpdate=true;}
   }
   function init3D(){
@@ -87,6 +107,7 @@
    sun=directional(0xfff6ea,.50,-45,55,50);directional(0xbbdafa,.17,45,8,20);directional(0xfff5e2,.32,7,25,-37);
    const tex=c=>{const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);return t};
    map=tex(flat);bump=tex(clay);glint=tex(wet);ray=new T.Raycaster();
+   for(const t of [map,glint]){t.repeat.y=G.ratio;t.offset.y=1-G.ratio;}
    mat=new T.MeshPhongMaterial({map,vertexColors:true,side:T.DoubleSide,bumpMap:bump});
    vessel=new T.Mesh(new T.BufferGeometry(),mat);scene.add(vessel);
    parts=new T.Mesh(new T.BufferGeometry(),mat);vessel.add(parts);
@@ -234,13 +255,14 @@
    const edge=sin*Math.sqrt(Math.max(0,plateRadius**2-bx*bx));
    const onStand=step===0&&pitch>=0&&Math.abs(bx)<=plateRadius&&by>=-edge&&by<=edge+(Math.abs(bx)<14?baseDepth:2.45)*cos;
    if(!renderer&&onStand&&(y-bottom)/scale>sin*Math.sqrt(Math.max(0,model.radii[0]**2-dx*dx)))inside=false;
-   let bodyHit=false,partHit=null;
+   let bodyHit=false,partHit=null,surface=null;
+   const glazing=step===2&&tool==='glaze'&&accessories;
    const joints=step===0&&tool==='shape'&&accessories;
    if(renderer&&shape&&!chart()){
     ray.setFromCamera({x:2*x/w-1,y:1-2*y/h},camera);
     const match=ray.intersectObject(vessel,false)[0];
     bodyHit=!!match;
-    if(joints){
+    if(joints||glazing){
      const part=ray.intersectObject(parts,false)[0];
      if(part&&(!match||part.distance<match.distance))partHit=part;
     }
@@ -248,6 +270,18 @@
      inside=step===0||KilnDesign.openForm(model)||match.face.a%(shape.attributes.position.count/(cols+1))<=rows+2;
      u=KilnInk.wrap(match.uv.x);t=clamp(match.uv.y,0,1);
     }else if(step!==0||onStand)inside=false;
+   }
+   if(glazing){
+    // The lid, knob, spout and handle share a mesh. Intersect the nearest
+    // visible triangle before deciding whether this gesture is an orbit.
+    if(partHit){
+     const vertex=partHit.face.a,{x,y,z}=parts.worldToLocal(partHit.point);
+     surface={vertex,x,y,z};
+    }else if(!renderer)surface=canvasPick?.(x-cx,y-bottom);
+    if(surface){
+     surface.name=accessories.regions.find(r=>surface.vertex>=r.start&&surface.vertex<r.end).name;
+     inside=true;
+    }
    }
    const top=crown(bottom),onTop=!!top&&((x-top.x)/top.rx)**2+((y-top.y)/top.ry)**2<=1;
    if(onTop){inside=true;t=1;}
@@ -281,7 +315,7 @@
      }
     }
    }
-   return {t,u,v:1-t,inside,fitting,ring,onStand,onTop,side:dx<0?-1:1,scale,level:clamp(axial,0,1)*14,radial:dx,onGrid:axial>=0&&axial<=1.06&&Math.abs(dx)<13.6};
+   return {t,u,v:1-t,inside,surface,fitting,ring,onStand,onTop,side:dx<0?-1:1,scale,level:clamp(axial,0,1)*14,radial:dx,onGrid:axial>=0&&axial<=1.06&&Math.abs(dx)<13.6};
   }
   function view(tilt,newZoom=zoom,x,y,dx=0,dy=0){
    pitch=clamp(tilt,-1.48,1.54);cos=Math.cos(pitch);sin=Math.sin(pitch);
@@ -316,7 +350,7 @@
    function roundel(r,y,fill){c.beginPath();c.ellipse(0,y*scale,r*scale,Math.max(.01,r*scale*Math.abs(sin)),0,0,tau);c.fillStyle=fill;c.fill()}
    if(pitch>=0)for(const [r,y,t] of [[14,4,'#213236'],[14,3.6,'#bfa06d'],[14,3.25,'#294049'],[16,1.9,'#132e39'],[16,1.4,'#ad8458'],[16,1.15,'#2d4349'],[16,.17,'#b18f62'],[15.8,0,'#766a55'],[14.9,0,'#a78d67'],[14.75,0,'#80735d']])roundel(r,y,t);
    if(chart())return;
-   if(step===0||accessories||step===4&&model.result?.passed===false||Math.abs(pitch-home)>.14){KilnGuides.projected(c,{model,scale,flat,angle,cos,sin,section:section(),lump,accessories,sy:step===4?KilnGlaze.heightFactor(model):1});return;}
+   if(step===0||accessories||step===4&&model.result?.passed===false||Math.abs(pitch-home)>.14){canvasPick=KilnGuides.projected(c,{model,scale,flat,angle,cos,sin,section:section(),lump,accessories,sy:step===4?KilnGlaze.heightFactor(model):1});return;}
    roundel(model.radii[0],0,step?'#c2bcb1':'#965d41');
    const a=(((angle/tau)%1)+1)%1;
    for(let y=0;y<high;y++){
@@ -334,8 +368,8 @@
    frame=0;if(!model||!w||!h)return;
    if(spin){angle+=Math.min(48,time-(when||time))*.00065;when=time;queue()}
    if(paint){texture();paint=false}
-   if(coatDirty){composite();coatDirty=false;}
    if(partsDirty||dirty){fitParts();partsDirty=false;}
+   if(coatDirty){composite();coatDirty=false;}
    if(dirty){if(renderer)lathe();dirty=false;}
    const {bottom,high}=metrics();
    if(!renderer)fallback();
@@ -343,7 +377,7 @@
     const flaws=step===4&&model.result?.issues;
     const shine=flaws&&flaws.some(i=>i.type==='thin'||i.type==='cold')?0:(step>=2?model.gloss/100:0);
     vessel.scale.y=step===4?KilnGlaze.heightFactor(model):1;
-    const spec=step===2?glint:null;
+    const spec=step===2||step>2&&model.coated<1?glint:null;
     if(mat.specularMap!==spec){mat.specularMap=spec;mat.needsUpdate=true;}
     mat.specular.setScalar(step===0?.062:.012+.32*shine);mat.shininess=step===0?12:22+78*shine;
     mat.bumpMap=step===0?map:bump;mat.bumpScale=step===0?.065+.215*(1-model.opening):.008;
@@ -355,7 +389,7 @@
    KilnGuides.draw(brush,{model,tool,crown:crown(bottom),selected,station,hover,strokeBefore,cx,bottom,high,scale,w,h,sin,cos,angle,accessories,project});
   }
   function queue(){if(!frame)frame=requestAnimationFrame(render)}
-  function update(kind){if(kind==='parts')partsDirty=true;if(kind==='all'||kind==='form')dirty=true;if(kind==='all'||kind==='print')paint=true;if(kind==='coat')coatDirty=true;queue()}
+  function update(kind){if(kind==='parts')partsDirty=true;if(kind==='all'||kind==='form')dirty=true;if(kind==='all'||kind==='print')paint=true;if(kind==='tint')tintDirty=coatDirty=true;if(kind==='coat')coatDirty=true;queue()}
   function resize(){
    w=host.clientWidth;h=host.clientHeight;if(!w||!h)return;
    guide.width=w*2;guide.height=h*2;
@@ -418,7 +452,7 @@
    const paper=p.createRadialGradient(400,200,50,500,540,810);paper.addColorStop(0,'#fffdf6');paper.addColorStop(1,'#e9e1d1');p.fillStyle=paper;p.fillRect(0,0,c.width,c.height);
    const reach=accessories?Math.max(...accessories.outlines.flat().map(([x])=>Math.abs(x))):0;
    const size=viewHeight*Math.min(920/46,866/Math.max(33,reach*2),855/viewHeight);p.drawImage(display,(1000-size*w/h)/2,470-size/2,size*w/h,size);
-   p.strokeStyle='#a3926f';p.strokeRect(27,27,946,1046);p.textAlign='center';p.fillStyle='#1a4057';p.font='45px MuseumKai,serif';p.fillText(model.name||'青花习作',500,974,900);p.font='24px MuseumKai,serif';p.fillText(`瓷光集  ·  ${KilnDesign.artTitle(model)}  /  ${model.glaze}  /  ${model.height.toFixed(1)} cm`,500,1025);view(save.pitch,save.zoom);panX=save.panX;panY=save.panY;return c;
+   p.strokeStyle='#a3926f';p.strokeRect(27,27,946,1046);p.textAlign='center';p.fillStyle='#1a4057';p.font='45px MuseumKai,serif';p.fillText(model.name||'青花习作',500,974,900);p.font='24px MuseumKai,serif';p.fillText(`瓷光集  ·  ${KilnDesign.artTitle(model)}  /  ${KilnDesign.glazeTitle(model)}  /  ${model.height.toFixed(1)} cm`,500,1025);view(save.pitch,save.zoom);panX=save.panX;panY=save.panY;return c;
   }
   try{init3D()}catch{renderer=null;}
   if(!renderer){display=canvas(1,1);ctx2=display.getContext('2d')}
@@ -429,7 +463,8 @@
    guide(index,level){selected=index;station=level;queue()},
    cursor(p,before=null){hover=p;strokeBefore=before;queue()},
    angle:()=>angle,rotate(v){angle=v;queue()},spinning(v){spin=v;when=0;queue()},
-   set(m,i){model=m;step=i;heat=0;accessories=null;update('all')},heat(v){heat=v;queue()}};
+   fittings:()=>accessories,
+   set(m,i){model=m;step=i;heat=0;accessories=null;canvasPick=null;update('all')},heat(v){heat=v;queue()}};
  }
  window.KilnWheel=wheel;
 })();

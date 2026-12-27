@@ -41,3 +41,49 @@ body:has(dialog[open]) #qing.qing-roamer{visibility:hidden}
 @media(min-width:861px){#qing.at-wheel.upward.speak-left .qing-bubble{bottom:0;right:105%;max-width:255px}}
 @media(max-width:860px){#qing.at-wheel.upward.speak-left .qing-bubble{top:102%;right:-3px;bottom:auto;max-width:26vw;padding:6px 8px;font-size:12px;line-height:1.45;border-radius:10px 2px 10px 10px}#qing.at-wheel .qing-bubble b{display:none}}
 @media(min-width:861px) and (max-height:780px),(min-width:861px) and (max-width:1160px){#qing.at-wheel.upward.speak-left .qing-bubble{font-size:12px;bottom:-7%;padding-block:6px}#qing.at-wheel .qing-bubble b{display:none}}
+/* A narrow blue nameplate, separate from the moving/occasionally hidden speech balloon. */
+#qing .qing-ask{position:absolute;top:calc(100% + 2px);left:calc(50% + var(--ask-x,0px));transform:translateX(-50%);display:block;box-sizing:border-box;width:70px;padding:3px 0;border-radius:11px;border:1px solid #dfcbaa;color:#fff9eb;background:#183f57;box-shadow:0 2px 5px #16344326;font:500 11px/1.25 'Microsoft YaHei',sans-serif;text-align:center;letter-spacing:.02em;white-space:nowrap;cursor:pointer;pointer-events:auto}
+#qing:is(.ask-above,:has(.qing-bubble[data-side=below])) .qing-ask,#qing.riding .qing-ask{top:auto;bottom:calc(100% + 2px)}
+#qing:is(.held,.departing,[aria-expanded=true]) .qing-ask{visibility:hidden}
+#qing .qing-welcome{display:block;color:#855037;margin-top:4px;padding-top:4px;border-top:1px solid #b59b6e59;font-size:.94em}
+#qing:not(.on-cover) .qing-welcome,#qing.nudging .qing-welcome,#qing.nudging .qing-bubble [role=status],#qing.nudging .qing-bubble>b{display:none}
+#qing.nudging:not(.talking,.walking) .qing-bubble,#qing.riding.nudging:not(.walking) .qing-bubble{opacity:1;border-color:#b48452}
+#qing.nudging .qing-nudge:before{content:'下一步 · ';color:#9b4933;font-weight:600}
+#qing .qing-nudge[hidden]{display:none}
+#qing.qing-roamer .qing-bubble{box-sizing:border-box;max-width:min(43vw,226px)}
+@media(min-width:861px){#qing.at-wheel .qing-ask{top:auto;bottom:calc(100% + 2px)}}
+@media(max-width:860px){#qing.at-wheel.upward.speak-left .qing-bubble{top:0;right:calc(100% + 7px);max-width:min(56vw,228px);border-radius:11px 3px 11px 11px}}
+@media(max-width:600px),(max-height:520px){#qing .qing-ask{font-size:10px;width:60px;padding-block:2px}}
+/* The map opens only on request. It's independent of the museum's five navigation links. */
+#nav #qing-map-key{display:inline-flex;align-items:center;flex:none;white-space:nowrap;margin:0;padding:6px 10px;border:1px solid var(--rule-nav);border-radius:22px;background:none;color:var(--ink-nav);font:500 15px/1.2 MuseumKai,KaiTi,serif;letter-spacing:.02em;cursor:pointer;min-height:34px;box-shadow:none}
+#nav #qing-map-key svg{height:17px;width:17px;margin-right:5px;flex:none}
+#nav #qing-map-key:is(:hover,[aria-expanded=true]){color:var(--mark-nav);border-color:currentColor}
+@media(min-width:921px) and (max-width:1210px){#nav #museum-links{gap:clamp(13px,1.7vw,20px)}#nav .header-inner{gap:14px;padding-inline:18px}}
+@media(min-width:921px) and (max-width:1050px),(max-width:520px){#nav #qing-map-key span{display:none}}
+@media(max-width:420px){#nav #qing-map-key{padding-inline:6px;font-size:14px}#nav #qing-map-key svg{width:15px;margin-right:3px}#nav .header-inner{gap:4px;padding-inline:9px}}
+@media(max-width:356px){#nav #qing-map-key svg{display:none}#nav .brand b{font-size:14px;letter-spacing:.02em}}
+#qing-map[hidden]{display:none}
+#qing-map,#qing-map *{box-sizing:border-box}
+#qing-map{position:fixed;display:block;z-index:10002;top:calc(var(--nav-h,68px) + 6px);right:clamp(10px,4.4vw,88px);width:min(378px,100vw - 20px);max-height:calc(100dvh - var(--nav-h,68px) - 20px);padding:14px 20px;overflow:auto;overscroll-behavior:contain;letter-spacing:normal;color:#173e56;background:linear-gradient(125deg,#fffdf5db,#fbf4e8d9),#fbf5ea;border:1px solid #c4b090;box-shadow:0 12px 40px #09223735,inset 0 0 0 4px #fffbf1,inset 0 0 0 5px #ceb99566;border-radius:5px;font:400 15px/1.55 MuseumKai,KaiTi,serif;text-align:left}
+#qing-map button,#qing-map nav a{color:inherit;background:none;font:inherit;border:0;padding:0;margin:0;cursor:pointer;text-decoration:none;box-shadow:none;letter-spacing:0}
+#qing-map :is(button,a,input):focus-visible{outline:2px solid #aa5136;outline-offset:2px}
+#qing-map .qm-top{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+#qing-map .qm-top button{font:400 23px/1 sans-serif;width:32px;height:32px}
+#qing-map .qm-next{margin:8px 0;background:#ebe7dca6;border-left:2px solid #ad563b;padding:8px 12px}
+#qing-map .qm-next b{color:#9b4933;font-size:13px}
+#qing-map p{margin:2px 0 0;color:#183c51;font:inherit}
+#qing-map nav{display:block;position:static;padding:0;margin:0;width:auto;height:auto}
+#qing-map nav a{position:relative;display:block;padding:8px 18px 8px 3px;border-bottom:1px solid #18465a24;line-height:1.4}
+#qing-map nav a:after{content:'↗';position:absolute;right:4px;top:30%;font-size:16px}
+#qing-map nav a[aria-current] strong:after{content:'当前栏目';margin-left:9px;font:11px sans-serif;color:#994227}
+#qing-map nav small{display:block;color:#506771;font:400 12px/1.6 'Microsoft YaHei',sans-serif}
+#qing-map .qm-chat{display:block;margin:11px 0;padding:8px;width:100%;border-radius:4px;color:#fff8ea;background:#193f56;font-size:14px}
+#qing-map .qm-chat:hover{background:#28617a}
+#qing-map nav a:hover,#qing-map .qm-top button:hover{color:#994227}
+#qing-map label{cursor:pointer;display:flex;align-items:center;gap:6px;margin:0;padding:2px;font:13px/1.6 'Microsoft YaHei',sans-serif;color:#455f69}
+#qing-map input{accent-color:#1f5267;margin:0;width:15px;height:15px}
+@media(max-height:710px),(max-width:450px){#qing-map{right:10px;padding:10px 14px}#qing-map nav a{padding-block:5px}#qing-map .qm-top{font-size:18px}#qing-map .qm-next{margin-block:5px;padding:6px 9px}#qing-map .qm-chat{font-size:13px}}
+
+.qing-next-action:not(:focus-visible){outline:2px solid #b36738;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){.qing-next-action:not(:focus-visible){animation:qing-here 1.3s ease-in-out 3}}
+@keyframes qing-here{50%{outline-offset:8px;outline-color:#b3673880}}

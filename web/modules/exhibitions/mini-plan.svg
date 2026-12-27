@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 70 820 580" width="820" height="580">
+  <!-- Compact rendering of floor-plan.png, same metre grid, cropped to the public rooms. -->
+  <rect x="60" y="70" width="820" height="580" fill="#f7f3eb"/>
+  <path d="M170 80v200m100-200v200m400-200v200m100-200v200M70 120h800M70 220h800" stroke="#dadfdc" stroke-width="2"/>
+  <path fill="#f1dfbc" d="M342 80h256v200H342z"/>
+  <path fill="#e5eff5" d="M342 280h256v40H342z"/>
+  <path fill="#d9eaf5" d="M342 320h256v320H342z"/>
+  <path fill="#b8d4e8" d="M70 280h272v240H70zM598 464h272v176H598z"/>
+  <path fill="#cee2f0" d="M70 520h272v120H70zM598 376h272v88H598z"/>
+  <path fill="#dfeef6" d="M598 280h272v96H598z"/>
+  <g fill="#396883" opacity=".36">
+    <path d="M390 99h50v22h-50zM514 83h76v46h-76zM350 205h22v50h-22zM565 205h22v50h-22zM436 228h68v40h-68zM520 329h73v63h-73zM538 397h37v38h-37zM555 466h10v30h-10zM438 566h65v10h-65zM624 559h34v50h-34zM757 600h60v11h-60zM641 406h60v23h-60zM659 324h150v9H659z"/>
+    <circle cx="170" cy="543" r="14"/><circle cx="250" cy="617" r="14"/><circle cx="152" cy="580" r="17"/><circle cx="263" cy="580" r="17"/>
+  </g>
+  <g fill="none" stroke="#294e69" stroke-width="8">
+    <path d="M70 640V280h272V80h256v200h272v360zM342 280h192m16 0h48M342 320h96m64 0h96M342 280v10m0 20v250m0 48v32M598 280v10m0 20v250m0 48v32M70 520h48m32 0h192M598 376h32m32 0h208M598 464h192m32 0h48"/>
+    <path d="M100 479h80m130 58v80M774 426h64" stroke-width="5"/>
+  </g>
+  <g fill="#e9a83c" stroke="#fffaf1" stroke-width="3">
+    <circle cx="342" cy="300" r="10"/><circle cx="598" cy="300" r="10"/><circle cx="470" cy="320" r="10"/><circle cx="542" cy="280" r="10"/>
+  </g>
+  <g text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="50" fill="#11334c" font-weight="600" stroke="#f2f9fe" stroke-opacity=".72" stroke-width="9" stroke-linejoin="round" paint-order="stroke">
+    <text x="470" y="198" font-size="46" fill="#763919" stroke="#fff3da">建军百年</text>
+    <text x="206" y="412">明</text><text x="196" y="597">唐宋元</text><text x="470" y="462">大厅</text>
+    <text x="733" y="347">现代</text><text x="733" y="438">民国</text><text x="733" y="568">清</text>
+    <text x="810" y="144" font-size="46" font-family="Georgia,serif">N</text>
+  </g>
+  <path d="M810 152l-23 80 23-17 23 17z" fill="#15354c"/>
+</svg>

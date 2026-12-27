@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI 制瓷工坊｜瓷光集·数字瓷意馆</title>
-<meta name="description" content="在数字陶轮上亲手拉坯，请小青协助配纹、上釉、试烧，留下一件自己的青花瓷。">
+<meta name="description" content="在数字陶轮上亲手拉坯，选择釉色、亲手淋釉，请小青协助绘纹、试烧，留下一件自己的青花瓷。">
 <link rel="stylesheet" href="../../assets/css/nav.css?v=kiln36">
 <link rel="stylesheet" href="../../assets/css/assistant.css">
 <link rel="stylesheet" href="../../assets/css/qing-audio.css?v=kiln30">
-<link rel="stylesheet" href="atelier.css?v=kiln43">
+<link rel="stylesheet" href="atelier.css?v=kiln48">
 </head>
 <body data-page="ai">
 <script src="../../assets/data/site.config.js?v=kiln36"></script>
@@ -20,9 +20,12 @@
  <symbol id="turn" viewBox="0 0 24 24"><path d="M9 18c-4-.5-7-2-7-4s3-3.5 6-4M15 10c4 0 7 2 7 4s-4 4-10 4m4-3-4 3 4 3M12 3v9"/></symbol>
  <symbol id="hand" viewBox="0 0 24 24"><path d="M6.5 21C5 18 1 14 2 13s2-1 5 2V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7l-2 6z"/></symbol>
  <symbol id="shelf" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM1 5l3-3h16l3 3M12 5v16M9 12v2m6-2v2"/></symbol>
+ <symbol id="album" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-.6 4 .4M5 12q2-.6 4 .4M15 9.4q2-1 4-.4M15 12.4q2-1 4-.4"/></symbol>
  <symbol id="design" viewBox="0 0 24 24"><path d="m9 16 10-14 3 3-12 12M8 15c-5-1-3 4-7 6 6 1 10-1 9-4M5 2v7M2 5.5h6M18 14v6m-3-3h6"/></symbol>
  <symbol id="brush" viewBox="0 0 24 24"><path d="M5 15 18 2a2 2 0 0 1 3 3L9 18M5 15c-3 0-1 4-4 6 4 1 10-1 8-3Z"/></symbol>
  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+ <symbol id="venue-hall" viewBox="0 0 32 28"><path d="M2 10q7 0 14-7 7 7 14 7l-3 3H5zM7 13v10m5-10v10m8-10v10m5-10v10M5 23h22M2 26h28M16 3V1"/></symbol>
+ <symbol id="venue-centenary" viewBox="0 0 32 28"><path d="M2 26h28M4 26V10h6V7h12v3h6v16M2 13h28M7 16v2m4-2v2m10-2v2m4-2v2M7 21v2m4-2v2m10-2v2m4-2v2m-11 3v-8a2 2 0 0 1 4 0v8M16 7V1l6 2-6 2"/></symbol>
 </svg>
 <main id="atelier" data-step="0">
  <div class="panorama" aria-hidden="true"></div>
@@ -105,6 +108,27 @@
   <button id="next" class="next"><span></span><svg><use href="#arrow"/></svg></button>
  </footer>
 </main>
+<dialog id="patternLibrary" aria-labelledby="patternTitle">
+ <header>
+  <h2 id="patternTitle">青花纹样库</h2><span id="patternCount" role="status"></span>
+  <button id="closePatterns" type="button" aria-label="关闭纹样库" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </header>
+ <div class="pattern-filters">
+  <div id="patternEras" role="group" aria-label="按朝代筛选"></div>
+  <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input id="patternSearch" type="search" autocomplete="off" aria-label="搜索纹样或朝代" placeholder="搜纹样或朝代，如莲、康熙">
+  </label>
+ </div>
+ <div class="pattern-body">
+  <div id="patternList" role="group" aria-label="馆藏纹样"></div>
+  <section class="pattern-proof" aria-label="贴花预览">
+   <div class="pattern-disc"><canvas id="patternPreview" width="384" height="384" aria-hidden="true"></canvas></div>
+   <div class="pattern-caption"><small id="patternEra"></small><h3 id="patternName"></h3></div>
+   <p id="patternNote" role="status"></p>
+   <button type="button" class="primary" id="applyPattern" disabled>贴到器身<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </section>
+ </div>
+</dialog>
 <dialog id="referenceBook" aria-labelledby="sourceTitle">
  <header><h2 id="sourceTitle">看图借形</h2><button id="closeReference" aria-label="关闭器形参考"><svg><use href="#close"/></svg></button></header>
  <p>手作参考按轮廓相似度排序，选一件调节借形程度。只借轮廓，不自动添加图案。</p>
@@ -117,9 +141,14 @@
  <a href="legacy.html">进入旧版工坊，查看原有档案和作品 ↗</a>
 </dialog>
 <dialog id="publishDialog" aria-labelledby="publicTitle">
- <header><h2 id="publicTitle">加入用户共创区</h2></header>
- <form id="publishForm"><p>作品、署名、尺寸、工艺参数和 AI 评语将公开。其他访客可以查看、下载图纸和三维模型。请确认你有分享这些内容的权利。</p>
+ <div class="eyeline">申请入展 <i></i> 公开确认</div>
+ <h2 id="publicTitle"></h2>
+ <p id="exhibitSummary"></p>
+ <form id="publishForm">
+ <p id="themeTip" hidden>本馆纪念中国人民解放军建军一百周年，请确认作品符合这一主题。</p>
+ <p>本次只在所选展馆公开作品、署名、尺寸、工艺参数和 AI 评语。访客可以下载图纸和三维模型。请确认你有权分享这些内容。</p>
  <label>展出署名 <input id="author" maxlength="16" placeholder="匿名创作者" autocomplete="off"></label>
+ <p id="shareError" role="alert"></p>
  <div class="pair"><button type="button" id="cancelShare">暂不公开</button><button class="primary" type="submit" id="share">确认公开</button></div></form>
 </dialog>
 <dialog id="connection" aria-labelledby="connectionTitle">
@@ -134,15 +163,16 @@
 <script src="../library/ai.js"></script>
 <script src="../../assets/js/qing-lines.js?v=kiln31"></script>
 <script src="../../assets/js/qing-audio.js?v=kiln31"></script>
-<script src="../../assets/js/assistant.js?v=kiln37"></script>
+<script src="../../assets/js/assistant.js?v=kiln44"></script>
 <script src="../../assets/js/vendor/three.min.js"></script>
 <script src="atelier-prints.js?v=kiln36"></script>
-<script src="atelier-ink.js?v=kiln41"></script>
-<script src="atelier-glaze.js?v=kiln43"></script>
-<script src="atelier-design.js?v=kiln43"></script>
-<script src="atelier-guides.js?v=kiln43"></script>
-<script src="atelier-wheel.js?v=kiln43"></script>
-<script src="atelier-export.js?v=kiln39"></script>
-<script src="atelier-review.js?v=kiln43"></script>
-<script src="atelier.js?v=kiln43"></script>
+<script src="atelier-ink.js?v=kiln47"></script>
+<script src="atelier-patterns.js?v=kiln47"></script>
+<script src="atelier-glaze.js?v=kiln48"></script>
+<script src="atelier-design.js?v=kiln48"></script>
+<script src="atelier-guides.js?v=kiln48"></script>
+<script src="atelier-wheel.js?v=kiln48"></script>
+<script src="atelier-export.js?v=kiln48"></script>
+<script src="atelier-review.js?v=kiln45"></script>
+<script src="atelier.js?v=kiln48"></script>
 </body></html>

@@ -7,116 +7,66 @@
 <title>3D展馆 · 云游｜瓷光集·数字瓷意馆</title>
 <link rel="stylesheet" href="../../assets/css/assistant.css">
 <link rel="stylesheet" href="../../assets/css/qing-audio.css?v=kiln30">
-<style>
-  *{box-sizing:border-box}
-  html,body{height:100%;margin:0;background:#0b1520;color:#f3ead9;overflow:hidden;
-    font-family:"Songti SC",STSong,SimSun,"Microsoft YaHei",serif}
-  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-  #stage:active{cursor:grabbing}
-  .topbar{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
-    padding:14px 22px;background:linear-gradient(#08121ae6,#08121a00);pointer-events:none}
-  .topbar *{pointer-events:auto}
-  .brand{display:flex;align-items:baseline;gap:12px;letter-spacing:.14em}
-  .brand b{font-size:19px;font-weight:600}
-  .brand span{font:12px/1.4 system-ui,sans-serif;color:#e3bd79;letter-spacing:.18em}
-  .topbar a{color:#efe1c4;font:13px/1.4 system-ui,sans-serif;text-decoration:none;border:1px solid #d9c28c66;
-    padding:7px 14px;border-radius:999px;background:#0c1c28a8;backdrop-filter:blur(6px)}
-  .topbar a:hover{color:#fff;border-color:#e3bd79}
-  #zone{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;
-    font:600 13px/1 system-ui,sans-serif;letter-spacing:.22em;color:#f4e9d0;
-    background:#0b1a25b8;border:1px solid #c9a22755;border-radius:999px;padding:9px 18px;backdrop-filter:blur(4px)}
-  #dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;
-    background:#fff8e8cc;box-shadow:0 0 6px #000a;z-index:3;pointer-events:none;opacity:.75}
-  .panel{position:fixed;z-index:5}
-  #hints{left:22px;bottom:78px;max-width:min(430px,60vw);font:12.5px/1.8 system-ui,"Microsoft YaHei",sans-serif;
-    color:#dfe8ee;background:#08131cc4;border:1px solid #ffffff1f;border-radius:12px;padding:12px 15px;backdrop-filter:blur(6px)}
-  #hints b{color:#f1d9a3;font-weight:600}
-  #hints kbd{display:inline-block;border:1px solid #ffffff44;border-radius:4px;padding:0 5px;margin:0 1px;
-    font:11px/1.6 ui-monospace,Consolas,monospace;background:#ffffff12}
-  #jumps{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-  #jumps button{font:13px/1 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.08em;color:#f2e7d0;
-    background:#0c1c2ac8;border:1px solid #d9c28c66;border-radius:999px;padding:10px 18px;cursor:pointer;backdrop-filter:blur(6px)}
-  #jumps button:hover{color:#fff;border-color:#e3bd79;background:#143049d9}
-  #loading{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:radial-gradient(120% 90% at 50% 30%,#16384a,#08131c 70%);transition:opacity .7s}
-  #loading.hide{opacity:0;pointer-events:none}
-  #loading h1{font-size:clamp(26px,4vw,44px);font-weight:500;letter-spacing:.16em;margin:0 0 6px}
-  #loading p{margin:6px 0;color:#cfdde6;font:13px/1.8 system-ui,sans-serif;letter-spacing:.14em}
-  #loading .tip{color:#8fa5b4;font-size:12px;letter-spacing:.1em}
-  #loading .bar{width:min(360px,60vw);height:3px;background:#ffffff22;border-radius:2px;overflow:hidden;margin:18px 0 6px}
-  #loading .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8ec6ea,#f1d08a);transition:width .2s}
-  #err{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;max-width:80vw;
-    background:#3a1616ee;border:1px solid #ff9b9b66;color:#ffdcdc;padding:16px 20px;border-radius:10px;font:14px/1.7 system-ui}
-  #pad{display:none;position:fixed;left:16px;bottom:96px;z-index:6;grid-template-columns:repeat(3,52px);
-    grid-template-rows:repeat(2,52px);gap:6px}
-  #pad button{font-size:20px;color:#fff;background:#0c1c2acc;border:1px solid #d9c28c66;border-radius:12px;backdrop-filter:blur(4px)}
-  #pad button:active{background:#143049e6}
-  @media (pointer:coarse){ #pad{display:grid} #hints{display:none} }
-  @media (max-width:760px){ #hints{display:none} #jumps button{font-size:12px;padding:9px 10px} #zone{top:58px;font-size:12px;padding:7px 14px} #jumps{left:12px;right:12px;transform:none;bottom:56px} }
-</style>
 <link rel="stylesheet" href="../../assets/css/nav.css?v=kiln36">
-<link rel="stylesheet" href="community.css?v=kiln37">
+<link rel="stylesheet" href="community.css?v=kiln46">
+<link rel="stylesheet" href="walkthrough.css?v=museum2">
 </head>
 <body data-page="main">
 <script src="../../assets/data/site.config.js?v=kiln36"></script>
 <script src="../../assets/js/site.js?v=kiln36"></script>
 
 <canvas id="stage" aria-label="第一视角云游展厅 3D 画面"></canvas>
-<div id="dot"></div>
-
-<div id="zone">大厅 · 中庭</div>
-
-<div id="hints" class="panel">
-  <b>第一视角 · 眼高锁定 1.80m</b><br>
-  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 行走　<kbd>Shift</kbd> 加速　拖动鼠标转向<br>
-  点击画面进入沉浸视角（<kbd>Esc</kbd> 退出）　按 <kbd>R</kbd> 回到大厅
+<div id="dot" aria-hidden="true"></div>
+<div id="tour">
+  <div class="tour-links">
+    <a id="returnBook" href="../../index.html#hall">← 返回书页</a>
+    <button id="communityOpen" aria-haspopup="dialog">大厅共享展馆</button>
+    <a id="specialText" href="centenary.html" hidden>特展导读</a>
+  </div>
+  <span id="zone" role="status">大厅 · 中庭</span>
+  <button id="openPlan" aria-label="放大展馆地图，查看位置、朝向或前往展厅" aria-keyshortcuts="M" aria-haspopup="dialog" title="放大展馆地图 (M)">
+    <span class="plan-label"><span>展馆地图</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></span>
+    <span class="plan-sheet"><img src="mini-plan.svg" width="820" height="580" alt=""><i id="miniPin" class="plan-pin" aria-hidden="true"></i></span>
+  </button>
 </div>
-
-<nav class="panel" id="jumps" aria-label="机位">
-  <a class="hall-return" href="../../index.html#hall">返回书页</a>
-  <button data-jump="hall">大厅</button>
-  <button data-jump="tsy">唐宋元厅</button>
-  <button data-jump="gate">东门</button>
-  <button id="communityOpen">用户共创区</button>
-  <button data-jump="full">全屏</button>
-</nav>
-
-<div id="pad" aria-hidden="true">
-  <button data-move="w" style="grid-column:2;grid-row:1">▲</button>
-  <button data-move="a" style="grid-column:1;grid-row:2">◀</button>
-  <button data-move="s" style="grid-column:2;grid-row:2">▼</button>
-  <button data-move="d" style="grid-column:3;grid-row:2">▶</button>
-</div>
-
-<dialog id="community" aria-labelledby="communityTitle">
- <header><div><small>瓷光集　/　云游展馆</small><h2 id="communityTitle">用户共创区</h2></div><button id="communityClose">返回展厅　×</button></header>
- <div id="communityStatus" role="status"></div>
- <section id="communityBody" hidden>
-  <div class="community-view"><div id="communityStage" aria-label="可拖动环视的展品"></div><div id="measure" hidden><span></span></div><button id="zoomRead" title="重置视角">100%</button></div>
-  <article><small id="artist"></small><h3 id="pieceName"></h3><p id="pieceDetails"></p><p id="pieceComment"></p>
-   <div><button id="pieceSvg">剖面图纸 · SVG</button><button id="pieceGlb">带纹样模型 · GLB</button></div>
-   <small>拖动看四周，滚轮看细节。GLB 可导入 Blender。</small>
-  </article>
- </section>
- <div id="communityList"></div><button id="loadMore" hidden>更多作品</button>
- <footer><span>开窑成功，且 AI 评审超过 90 分的作品可自愿展出。</span><a href="../ai/index.html?v=kiln43">去制瓷工坊 ↗</a></footer>
+<dialog id="planDialog" aria-labelledby="planTitle">
+  <header><h2 id="planTitle">展馆地图</h2><button id="planScale">查看原图</button><button id="planClose" aria-label="关闭地图" autofocus>×</button></header>
+  <div id="planScroll"><div id="planImage" class="plan-sheet">
+    <img src="floor-plan.png" width="940" height="880" alt="青花瓷云游博物馆平面图。中庭以西是唐宋元厅和明厅，东侧依次为清厅、民国厅和现代厅，北侧通过连接走廊前往建军百年主题展厅。">
+    <i id="fullPin" class="plan-pin" aria-hidden="true"></i>
+  </div></div>
+  <p><span id="planLocation"></span><span>点展厅可直达</span></p>
 </dialog>
-<div id="loading">
-  <h1>瓷光集·数字瓷意馆</h1>
-  <p>正在进入 3D 展馆…</p>
-  <div class="bar"><i></i></div>
-  <p><span id="pct">0%</span></p>
-  <p class="tip">第一视角 · 眼高锁定 1.80m · 大厅 / 唐宋元厅</p>
+<button id="signHint" aria-haspopup="dialog" hidden>查看共创作品　↗</button>
+<div id="hints"><span><b>WASD / 方向键</b> 行走</span><span>拖动转向 · 滚轮近看</span><span>单击沉浸 · Esc 退出</span><span><b>M</b> 地图</span><span class="touch">滑动转向 · 按住方向键行走</span></div>
+<nav id="jumps" aria-label="展厅直达">
+  <div id="rooms">
+    <button data-jump="hall">大厅</button>
+    <button data-jump="tsy">唐宋元厅</button>
+    <button data-jump="ming">明代厅</button>
+    <button data-jump="qing">清代厅</button>
+    <button data-jump="republic">民国厅</button>
+    <button data-jump="modern">现代厅</button>
+    <button data-jump="centenary">建军百年特展</button>
+  </div>
+  <button id="fullscreen" data-jump="full" aria-label="切换全屏">全屏</button>
+</nav>
+<div id="pad" role="group" aria-label="行走方向">
+  <button data-move="w" aria-label="前进">▲</button><button data-move="a" aria-label="左移">◀</button>
+  <button data-move="s" aria-label="后退">▼</button><button data-move="d" aria-label="右移">▶</button>
 </div>
-<div id="err"></div>
-
+<dialog id="community" data-gallery="hall" aria-labelledby="communityTitle"></dialog>
+<div id="loading" role="status"><small>瓷光集　/　云游展馆</small><h1 id="loadRoom">云游展馆</h1><p>第一视角 · 眼高 1.80 米　/　正在布展…</p></div>
+<div id="err" role="alert" hidden><p id="errorText"></p><button id="retryRoom">重新载入</button><button id="closeError">关闭</button></div>
 <script defer src="../library/ai.js"></script>
 <script defer src="../../assets/js/qing-lines.js?v=kiln31"></script>
 <script defer src="../../assets/js/qing-audio.js?v=kiln31"></script>
-<script defer src="../../assets/js/assistant.js?v=kiln36"></script>
+<script defer src="../../assets/js/assistant.js?v=kiln45"></script>
 <script src="three_bundle.js"></script>
-<script src="museum_data.js"></script>
-<script src="walkthrough.js"></script>
-<script defer src="community.js?v=kiln43"></script>
+<script src="museum_data.js?v=museum2"></script>
+<script src="museum-walk.js?v=museum2"></script>
+<script src="museum-map.js?v=museum2"></script>
+<script src="walkthrough.js?v=museum2"></script>
+<script defer src="community.js?v=kiln46"></script>
 </body>
 </html>

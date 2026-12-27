@@ -13,6 +13,10 @@
  async function fromImage(src,name){
   if(typeof src!=='string'||src.length>12e6+40||!/^data:image\/(png|jpeg|webp);base64,/.test(src))throw Error('Invalid image');
   const image=new Image();image.src=src;await image.decode();
+  return imageMask(image,name);
+ }
+ // The museum supplies a decoded local image. Only the printable ink goes into the work.
+ function imageMask(image,name,archive=false){
   const w=image.naturalWidth,h=image.naturalHeight;
   if(Math.min(w,h)<32||Math.max(w,h)>4096)throw Error('Invalid dimensions');
   const c=Object.assign(document.createElement('canvas'),{width:side,height:side}).getContext('2d');
@@ -22,7 +26,9 @@
   let mask='',weight=0;
   for(let i=0;i<pixels.length;i+=4){
    // Strip the white paper without flattening the original brushwork and washes.
-   const density=Math.round(clamp((248-pixels[i]*.7-pixels[i+1]*.3)/218,0,1)*pixels[i+3]);
+   // Neutral shadows in photographs of old dishes are not part of the blue decoration.
+   const blue=archive?clamp((pixels[i+2]-pixels[i])/16,0,1):1;
+   const density=Math.round(clamp((248-pixels[i]*.7-pixels[i+1]*.3)/218,0,1)*pixels[i+3]*blue);
    weight+=density;mask+=String.fromCharCode(density);
   }
   if(weight<side*side*.28||weight>side*side*248)throw Error('Empty image');
@@ -164,6 +170,6 @@
   if(line.kind==='wash')return Array.isArray(line.runs)&&line.runs.length%3===0&&line.runs.every((n,i)=>Number.isInteger(n)&&num(n,i%3===2?1:0,i%3===1?H-1:i%3===0?W-1:W-line.runs[i-2]));
   return !line.kind&&num(line.size,1,52)&&Array.isArray(line.points)&&line.points.length>0&&line.points.every(p=>Array.isArray(p)&&p.length===2&&num(p[0],0,1)&&num(p[1],0,1));
  }
- const api={W,H,palette,wrap,offset,artwork,fromImage,bitmap,stamp,repeat,hit,transfer,paint,fill,valid};
+ const api={W,H,palette,wrap,offset,artwork,fromImage,imageMask,bitmap,stamp,repeat,hit,transfer,paint,fill,valid};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.KilnInk=api;
 })();

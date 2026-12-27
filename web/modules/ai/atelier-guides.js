@@ -111,7 +111,7 @@
  }
  // Project a low-resolution version of the same surface if WebGL is unavailable.
  function projected(c,{model,scale,flat,angle,cos,sin,section,lump,accessories,sy=1}){
-  const columns=64,points=[],faces=[],texture=flat.getContext('2d').getImageData(0,0,flat.width,flat.height).data;
+  const height=KilnGlaze.bodyHeight,columns=64,points=[],faces=[],texture=flat.getContext('2d').getImageData(0,0,flat.width,flat.height).data;
   for(let i=0;i<=columns;i++){
    const a=tau*(i/columns-.5),row=[];points.push(row);
    for(const [j,pt] of section.entries()){
@@ -120,7 +120,7 @@
     const p=[x*scale,(z*sin-y*sy*cos)*scale,z*cos+y*sy*sin];row.push(p);
     if(!i||!j)continue;
     const q=points[i-1][j],r=points[i-1][j-1],s=row[j-1];
-    const k=4*(clamp(Math.floor((1-pt.v)*flat.height),0,flat.height-1)*flat.width+Math.floor((i-.5)/columns*flat.width));
+    const k=4*(clamp(Math.floor((1-pt.v)*height),0,height-1)*flat.width+Math.floor((i-.5)/columns*flat.width));
     const light=pt.k*(.76+.22*Math.cos(a+angle+.65));
     faces.push({depth:(p[2]+q[2]+s[2]+r[2])/4,p,q,r,s,k,light});
    }
@@ -134,8 +134,8 @@
    }
    for(let i=0;i<index.length;i+=3){
     const p=vertices[index[i]],q=vertices[index[i+1]],r=vertices[index[i+2]],j=index[i]*2;
-    const k=4*(Math.floor((1-uv[j+1])*flat.height)*flat.width+Math.floor(uv[j]*flat.width));
-    faces.push({depth:(p[2]+q[2]+r[2])/3,p,q,r,s:r,k,light:(p[3]+q[3]+r[3])/3});
+    const k=4*(Math.floor((1-uv[j+1])*height)*flat.width+Math.floor(uv[j]*flat.width));
+    faces.push({depth:(p[2]+q[2]+r[2])/3,p,q,r,s:r,k,triangle:i,light:(p[3]+q[3]+r[3])/3});
    }
   }
   c.lineWidth=1;faces.sort((a,b)=>a.depth-b.depth);
@@ -143,6 +143,22 @@
    c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.lineTo(r[0],r[1]);c.lineTo(s[0],s[1]);c.closePath();
    c.fillStyle=c.strokeStyle=`rgb(${texture[k]*light},${texture[k+1]*light},${texture[k+2]*light})`;c.fill();c.stroke();
   }
+  // The software renderer has no raycaster. Pick in reverse paint order, so
+  // a handle on the back cannot steal a brush stroke meant for the body.
+  if(!accessories)return null;
+  return (x,y)=>{
+   const {index,pos}=accessories;
+   const cross=(a,b)=>(a[0]-x)*(b[1]-y)-(a[1]-y)*(b[0]-x);
+   const inside=(u,v,w)=>u>=0&&v>=0&&w>=0||u<=0&&v<=0&&w<=0;
+   for(let i=faces.length-1;i>=0;i--){
+    const {p,q,r,s,triangle}=faces[i],a=cross(q,r),b=cross(r,p),d=cross(p,q),sum=a+b+d;
+    if(triangle===undefined){if(inside(a,b,d)||inside(-b,cross(r,s),cross(s,p)))return null;continue;}
+    if(!inside(a,b,d)||Math.abs(sum)<1e-7)continue;
+    const coord=k=>(pos[index[triangle]*3+k]*a+pos[index[triangle+1]*3+k]*b+pos[index[triangle+2]*3+k]*d)/sum;
+    return {vertex:index[triangle],x:coord(0),y:coord(1),z:coord(2)};
+   }
+   return null;
+  };
  }
  window.KilnGuides={draw,projected};
 })();

@@ -47,8 +47,26 @@ const ids=['intro','process','centenary','studio','motifs','hall','glossary'];
  assert.equal(new Set(links).size,7);await click('.return-cover');await arrived('cover');
  await p.unroute('**/api/health');await p.route('**/api/health',r=>r.fulfill({json:{configured:true}}));let body;
  await p.route('**/api/chat',r=>{body=r.request().postDataJSON();return r.fulfill({json:{answer:'模拟服务返回：双扉'}});});
- await p.goto(base+'#hall');await p.reload();await p.waitForFunction(()=>window.LIB_AI?.online());await arrived('hall');await click('#qing');await p.fill('#xq-input','现在怎么进去？');await p.press('#xq-input','Enter');await p.getByText(/模拟服务返回/).waitFor();assert.match(body.context.join(' '),/青花门/);assert.equal(body.question,'现在怎么进去？');
- for(const link of links.filter(url=>url.includes('modules/exhibitions/'))){await p.goto(new URL(link,base).href);await p.waitForSelector('.porcelain-room canvas');await click('.room-caption button:last-child');assert.equal(await p.locator('.porcelain-room').getAttribute('data-piece'),'1');await hold(500);await shot(link.includes('centenary')?'room-special':'room-main');}
+ await p.goto(base+'#hall');await p.reload();await p.waitForFunction(()=>window.LIB_AI?.online());await arrived('hall');await p.locator('#qing').dblclick();await p.waitForSelector('#xq-assistant.open #xq-panel');await p.fill('#xq-input','现在怎么进去？');await p.press('#xq-input','Enter');await p.getByText(/模拟服务返回/).waitFor();assert.match(body.context.join(' '),/青花门/);assert.equal(body.question,'现在怎么进去？');
+ // The museum is now a walk-through hall and an illustrated anniversary preview.
+ for(const link of links.filter(url=>url.includes('modules/exhibitions/'))){
+  await p.goto(new URL(link,base).href);const special=link.includes('centenary');
+  if(!special)await p.waitForSelector('#loading',{state:'hidden'});
+  await p.waitForSelector(special?'main figure img':'#stage');await click('#qing-map-key');
+  assert.match(await p.locator('.qm-next').innerText(),special?/拱窗/:/用户共创区/);
+  await p.keyboard.press('Escape');
+  if(special)assert.equal(await p.locator('main figure').count(),2);
+  else{
+   await click('#openPlan');await p.waitForSelector('#planDialog[open]');
+   assert.equal(await p.locator('#planImage img').evaluate(n=>n.naturalWidth),940);
+   await click('#planImage [data-destination=centenary]');
+   await p.waitForSelector('body[data-room=centenary]');
+   assert.match(await p.innerText('#communityOpen'),/建军百年/);
+   await click('#jumps [data-jump=tsy]');await p.waitForFunction(()=>/唐宋元/.test(document.querySelector('#zone').textContent));
+   assert.match(await p.innerText('#communityOpen'),/大厅/);
+  }
+  await hold(500);await shot(special?'room-special':'room-main');
+ }
  assert.deepEqual(errors,[]);console.log('7 different entries, 21 notes, moving guide, interactive pages, offline answers and simulated online route: OK');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

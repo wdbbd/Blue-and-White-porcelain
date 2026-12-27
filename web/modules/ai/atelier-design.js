@@ -1,6 +1,7 @@
 /* Shape measurements are in virtual centimetres. Nodes run from foot to rim. */
 (()=>{
  'use strict';
+ const KilnInk=typeof module!=='undefined'&&module.exports?require('./atelier-ink.js'):window.KilnInk;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const forms={
   '梅瓶':[31,[5.1,5.2,5.35,5.68,6.25,6.94,7.75,8.48,9,9.18,8.74,7.1,3.03,2.2,2.75]],
@@ -64,8 +65,31 @@
    radii:model.radii.map((r,i)=>mix(r,ref.radii[i]))};
  }
  const glazes={'月白釉':'#e3ecef','影青釉':'#97cbc3','暖玉釉':'#e8c294'};
+ // Keep the original glaze colours of works saved in the custom-mixing edition.
+ function readGlazeMix(mix){
+  if(!mix||typeof mix!=='object'||Array.isArray(mix))throw Error('Invalid glaze');
+  const {h,s,l}=mix;
+  if(![h,s,l].every(Number.isInteger)||h< -40||h>250||s<0||s>100||l<32||l>96)throw Error('Invalid glaze');
+  return {h,s,l};
+ }
+ function glazeColor(m){
+  if(!m.glazeMix)return glazes[m.glaze];
+  const {h,s,l}=readGlazeMix(m.glazeMix),light=l/100,a=s/100*Math.min(light,1-light);
+  const channel=n=>{
+   const k=(n+h/30+12)%12;
+   return Math.round(255*(light-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');
+  };
+  return '#'+[0,8,4].map(channel).join('');
+ }
+ const glazeTitle=m=>m.glazeMix?`${m.glaze} · 自调 ${glazeColor(m).toUpperCase()}`:m.glaze;
  const motifs=Object.keys(globalThis.KilnPrints||{});
  const rubric=[['器形美感',35],['纹样特色与美感',40],['制作质量',25]];
+ // The gateway and both exhibition pages share the same inclusive cutoff and destinations.
+ const exhibitScore=80;
+ const galleries={
+  hall:{title:'大厅共享展馆',page:'index.html'},
+  centenary:{title:'建军百年共享展馆',page:'index.html?room=centenary'}
+ };
  const titles=['拉坯定形','落笔绘青','浸釉润色','入窑候火','开窑落款'];
  const round=x=>Math.round(x*100)/100;
  // The profile and wall share 15 stations (foot to rim); thicknesses are radial mm.
@@ -200,12 +224,21 @@
   const a=nodes[Math.max(0,i-1)],b=nodes[i],c=nodes[i+1],d=nodes[Math.min(end,i+2)];
   return clamp(b+.5*p*(c-a+p*(2*a-5*b+4*c-d+p*(3*(b-c)+d-a))),1.55,12.8);
  }
+ function glazeAdvice(m){
+  if(m.dose<.42)return '釉层太薄，烧后容易发涩。把厚度调到 0.45 mm 以上，再检查有没有漏釉。';
+  if(m.dose>.9)return '这层釉有些厚，容易往器足流。先把厚度减到 0.90 mm 以内。';
+  if(m.coated>=.96)return `这件${formTitle(m)}可以试烧了。转一圈看看${hasParts(m)?'接缝和边缘':'口沿和器足'}，检查有没有露出暖色的底坯。`;
+  if(m.coated>0)return '转到背面看看，露出暖色底坯的地方还要补釉。'+(hasParts(m)?'按住各个部位单独补淋，覆盖到 96% 以上再烧。':'从干斑上沿往下淋，覆盖到 96% 以上再烧。');
+  const art=artTitle(m),base=art==='素面'?`这件${formTitle(m)}是素面，柔和的光泽更能衬出轮廓。`:
+   `这件${formTitle(m)}上的${art}${m.ink>76?'用色较浓，月白釉能衬出笔触的深浅。':'用色清淡，薄施影青釉能添一层水色。'}`;
+  return base+(pot(m)?'从盖钮往外淋，壶嘴和把手也要单独上釉。':m.form==='盖罐'?'从盖钮向盖沿慢慢淋，再转动罐身补釉。':m.form==='马克杯'?'别忘了转过杯子，给把手也淋一层。':'先沿口沿淋一圈，再转动器物检查背面。');
+ }
  function describe(m,step){
   return [
    '',
    '告诉我想画什么，我会在线生成一幅青花纹样。先在器身上预览，满意再贴上。',
-   `这件${artTitle(m)}作品，${m.ink>76?'青料偏浓，月白釉能衬出深浅。':'青料轻淡，影青釉能添一层水色。'}试试不同釉色，拖动淋釉，看看光泽。`,
-   `这是一次模拟试烧。${m.glaze}的发色会随火候改变。靠近目标时松开鼓风，再轻按补火。`,
+   step===2?glazeAdvice(m):'',
+   `这是一次模拟试烧。${glazeTitle(m)}的发色会随火候改变。靠近目标时松开鼓风，再轻按补火。`,
    `这一件从${formTitle(m)}起步，器高 ${round(m.height)} 厘米。${paintMap(m).count?'你在器身留下了 '+paintMap(m).count+' 笔。':''}要给它起个名字吗？`
   ][step];
  }
@@ -251,22 +284,27 @@
  function validate(raw,m,step){
   if(!raw||typeof raw!=='object'||typeof raw.reason!=='string'||!raw.reason.trim())throw Error('Invalid proposal');
   const r={...m},value=(x,a,b)=>{if(typeof x!=='number'||!Number.isFinite(x))throw Error('Invalid number');return round(clamp(x,a,b))};
-  const pick=(v,list)=>{if(!list.includes(v))throw Error('Unknown choice');return v};
-  if(step===2){r.glaze=pick(raw.glaze,Object.keys(glazes));r.gloss=Math.round(value(raw.gloss,20,100));r.dose=value(raw.dose,.2,1.2);}
   r.target=Math.round(value(raw.target,1230,1320)/5)*5;
+  if(step===2){
+   if(typeof raw.glaze!=='string'||!Object.hasOwn(glazes,raw.glaze))throw Error('Unknown glaze');
+   r.glaze=raw.glaze;delete r.glazeMix;
+   r.gloss=Math.round(value(raw.gloss,20,100));r.dose=Math.round(value(raw.dose,.45,.9)*20)/20;
+   return r;
+  }
   if(typeof raw.name!=='string'||!raw.name.trim()||typeof raw.meaning!=='string'||!raw.meaning.trim())throw Error('Missing title');
   r.name=raw.name.trim().slice(0,24);r.meaning=raw.meaning.trim().slice(0,135);
   return r;
  }
- const fields=[
-  {glaze:`选自${Object.keys(glazes)}`,gloss:'光泽 20~100',dose:'釉层厚度，用 0.45~0.90 之间的毫米数'},
-  {target:'模拟温度，影青釉约1265、月白釉1280、暖玉釉1290，取5的倍数'},
-  {name:'作品名，2~8字',meaning:'解读意境，40字以内',reason:'说清具体设计如何呼应构想，50字内'}
- ];
+ const fields={target:'模拟温度，影青釉约1265、月白釉1280、暖玉釉1290，取5的倍数',
+  name:'作品名，2~8字',meaning:'解读意境，40字以内',reason:'说清具体设计如何呼应构想，50字内'};
  function prompt(step,variation){
+  const schema=step===2?{
+   glaze:`按器形和纹样选自${Object.keys(glazes)}`,dose:'建议釉厚，0.45 到 0.90 毫米，步长 0.05',gloss:'光泽百分比，整数 20 到 100',target:fields.target,
+   reason:'结合这件器物的形状、纹样与用户意愿，解释厚薄和光泽如何影响观感，给出一个具体的淋釉动作或漏釉风险。70字以内。'
+  }:fields;
   return `你是瓷光集的陶艺设计师小青，当前工序「${titles[step]}」。之前已完成的工序不可修改。`+
    (variation?'按原意给一个不同的方案。':'按用户的要求提出方案。')+
-   '仅用于数字模拟。只返回一个合法 JSON 对象，不要 Markdown。以下字段必须全部返回，数值不带单位：'+JSON.stringify(Object.assign({},...fields.slice(step-2)));
+   '仅用于数字模拟。只返回一个合法 JSON 对象，不要 Markdown。以下字段必须全部返回，数值不带单位：'+JSON.stringify(schema);
  }
  // Check each capability independently. Chat credentials do not imply image access.
  async function probe(images=false,grading=false){
@@ -327,7 +365,7 @@
    // entry, an existing design, an earlier bitmap or a chat-generated path.
    body={prompt:[...history,...(variation?['保持题材，重新构图。']:[q])].join('；')};
   }else{
-   const {strokes,smooth,coatGrid,parts,sculpt,...measurements}=m;
+   const {strokes,smooth,coatGrid,partCoat,parts,sculpt,...measurements}=m;
    const decals=strokes.filter(s=>s.kind==='stamp').slice(-6).map(s=>[typeof s.art==='string'?s.art:s.art.name,s.u,s.v]);
    const context=['当前作品：'+JSON.stringify({...measurements,brush:paintMap(m),decals})];
    if(history.length)context.push('已采纳的修改方向：'+JSON.stringify(history));
@@ -371,6 +409,8 @@
   if(m?.spout!=null){try{readSpout(m)}catch{return false}}
   if(m?.handleWidth!=null){try{readHandleWidth(m)}catch{return false}}
   if(m?.sculpt!=null){try{readSculpt(m)}catch{return false}}
+  if(m?.glazeMix!=null){try{readGlazeMix(m.glazeMix)}catch{return false}}
+  if(m?.partCoat!=null&&(!Array.isArray(m.partCoat)||m.partCoat.length>24000||!m.partCoat.every(n=>num(n,0,1))))return false;
   return !!m&&(m.geometry!=null?validName(m.form):Object.hasOwn(forms,m.form))&&Object.hasOwn(glazes,m.glaze)&&(m.motif===''||motifs.includes(m.motif))&&
    (m.dose===undefined||num(m.dose,.2,1.2))&&(m.result===undefined||m.result?.passed===true&&Array.isArray(m.result.issues)&&!m.result.issues.length)&&
    (m.walls===undefined||Array.isArray(m.walls)&&m.walls.length===15&&m.walls.every(n=>num(n,2,10)))&&
@@ -413,9 +453,11 @@
  function fittings(m,outlineOnly=false){
   if(!hasParts(m)||m.solid)return null;
   const [reach,span,dome]=m.parts||[1,1,1],h=m.height,r=Math.max(...m.radii),lip=m.radii.at(-1);
-  const pos=[],uv=[],index=[],normal=[],outlines=[],cols=32;
+  const pos=[],uv=[],index=[],normal=[],outlines=[],regions=[],cols=32;
   let spoutPath,spoutRange,handlePath,handleRange;
-  function sweep(rows,joint=false){
+  // One mesh, separate glazeable surfaces. Do not charge the sealed underside
+  // of the lid or the bore inside a spout against exterior coverage.
+  function sweep(rows,joint=false,name='lid',outerRows=rows.length){
    const start=pos.length/3,left=[],right=[];
    rows.forEach(([x,y,tx,ty,size,v=.993],j)=>{
     const at=start+j*cols;
@@ -446,6 +488,7 @@
      index.push(a0-cols,a1-cols,a0,a1-cols,a1,a0);
     }
    });
+   if(!outlineOnly)regions.push({name,start,end:pos.length/3,first:start+(name==='lid'?cols:0),last:start+outerRows*cols});
    outlines.push([...left,...right.reverse()]);
   }
   // A hollow tapered S-shaped spout, or a solid strap handle. The opening uses
@@ -470,7 +513,7 @@
     rows.push([x+tx*w*.1,y+ty*w*.1,tx,ty,w*.84,.976],...inner);
    }
    const first=index.length;
-   sweep(rows,joint);
+   sweep(rows,joint,hollow?'spout':'handle',hollow?(rows.length+1)/2:rows.length);
    if(joint==='spout')spoutRange=[first,index.length];
    if(joint==='handle')handleRange=[first,index.length];
   }
@@ -578,8 +621,8 @@
    const len=Math.hypot(normal[i],normal[i+1],normal[i+2])||1;
    for(let j=0;j<3;j++)normal[i+j]/=len;
   }
-  return {pos,uv,normal,index,outlines,cols,spoutPath,spoutRange,handlePath,handleRange};
+  return {pos,uv,normal,index,outlines,regions,cols,spoutPath,spoutRange,handlePath,handleRange};
  }
- const api={rubric,section,fittings,readSculpt,sculptStroke,pot,newSpout,spoutLimits,readSpout,hasHandle,handleSpec,readHandleWidth,openForm,wall,sample,restore,readGeometry,validName,artTitle,hasParts,formTitle,references,closest,borrow,isWork,clamp,round,forms,glazes,motifs,titles,initial,preset,radius,describe,plan,probe};
+ const api={readGlazeMix,glazeColor,glazeTitle,rubric,exhibitScore,galleries,section,fittings,readSculpt,sculptStroke,pot,newSpout,spoutLimits,readSpout,hasHandle,handleSpec,readHandleWidth,openForm,wall,sample,restore,readGeometry,validName,artTitle,hasParts,formTitle,references,closest,borrow,isWork,clamp,round,forms,glazes,motifs,titles,initial,preset,radius,describe,plan,probe};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.KilnDesign=api;
 })();

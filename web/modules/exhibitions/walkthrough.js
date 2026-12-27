@@ -1,266 +1,280 @@
-/* ============================================================
-   3D 展馆 · 第一视角云游（青花瓷云游博物馆）
-   - 模型内嵌在 museum_data.js（base64），three + GLTFLoader 内嵌在 three_bundle.js
-     → 无论 http 服务还是直接 file:// 双击打开都能运行
-   - 第一视角高度锁死：camera.position.y === EYE（地面 0.48m + 眼高 1.80m）
-   - WASD/方向键移动，鼠标拖动/点击锁定转向，支持两厅（大厅、唐宋元厅）互相穿行
-   ============================================================ */
-/* 经典脚本：使用 three_bundle.js 暴露的 window.THREE / window.GLTFLoader */
-const THREE = window.THREE;
-const GLTFLoader = window.GLTFLoader;
-
-/* ---------- 关键常量：第一视角眼高锁死 ---------- */
-const FLOOR_Y = 0.48;      // 地面顶面（Blender z=0.48 → glTF y=0.48）
-const EYE_HEIGHT = 1.80;   // 眼高 1.80m
-const EYE = FLOOR_Y + EYE_HEIGHT;   // 相机所在高度，恒定不变 2.28m
-
-/* ---------- 可行走范围（glTF 坐标：x=Blender x, z=-Blender y） ---------- */
-const WALK_RECTS = [
-  { x0: 55.3, x1: 104.6, z0: -78.6, z1: -17.6 },   // 大厅
-  { x0: 1.0, x1: 53.7, z0: -38.9, z1: -17.6 },      // 唐宋元厅
-  { x0: 52.9, x1: 56.0, z0: -31.5, z1: -22.9 }      // 东侧门洞（大厅↔唐宋元厅）
-];
-const BLOCK_RECTS = [
-  { x0: 48.85, x1: 50.35, z0: -35.65, z1: -18.75 }  // 唐宋元入口介绍墙
-];
-const CIRCLES = [
-  { x: 20.0, z: -35.5, r: 2.75 }, { x: 36.0, z: -20.5, r: 2.75 },                 // 两根圆柱
-  { x: 16.5, z: -28.0, r: 3.3 }, { x: 27.5, z: -28.0, r: 3.3 }, { x: 38.5, z: -28.0, r: 3.3 } // 三座中央展柜
-];
-
-/* ---------- 机位 ---------- */
-const VIEWS = {
-  hall: { x: 80.0, z: -58.0, yaw: Math.PI },          // 大厅：面向北（+z）看中庭
-  tsy: { x: 46.6, z: -27.2, yaw: Math.PI / 2 },        // 唐宋元厅：面向西看展厅
-  gate: { x: 53.6, z: -27.2, yaw: Math.PI / 2 },       // 东门入口（介绍墙外）
-};
-
-const canvas = document.getElementById('stage');
-const zoneEl = document.getElementById('zone');
-const loadingEl = document.getElementById('loading');
-const pctEl = document.getElementById('pct');
-const barEl = document.querySelector('#loading .bar i');
-const errEl = document.getElementById('err');
-
-let renderer, scene, camera, clock;
-let yaw = VIEWS.hall.yaw, pitch = 0;
-let px = VIEWS.hall.x, pz = VIEWS.hall.z;
-let model = null;
-const keys = Object.create(null);
-let dragging = false, lastX = 0, lastY = 0, dragDist = 0;
-
-const clampPitch = () => { pitch = Math.max(-1.05, Math.min(1.05, pitch)); };
-
-function inRect(x, z, r) { return x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1; }
-function walkable(x, z) { return WALK_RECTS.some(r => inRect(x, z, r)); }
-
-/* 返回可行的新位置（含滑动&圆形避让），不可行返回 null */
-function resolve(x, z) {
-  if (!walkable(x, z)) return null;
-  if (BLOCK_RECTS.some(r => inRect(x, z, r))) return null;
-  let ax = x, az = z;
-  for (const c of CIRCLES) {
-    const dx = ax - c.x, dz = az - c.z, d = Math.hypot(dx, dz);
-    if (d < c.r) {
-      if (d < 1e-4) { ax += c.r; } else { ax = c.x + dx / d * c.r; az = c.z + dz / d * c.r; }
-    }
-  }
-  if (!walkable(ax, az)) return null;
-  if (BLOCK_RECTS.some(r => inRect(ax, az, r))) return null;
-  return [ax, az];
-}
-
-function setup() {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b1520);
-  scene.fog = new THREE.Fog(0x0b1520, 120, 320);
-
-  camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 500);
-  camera.rotation.order = 'YXZ';
-  camera.position.set(px, EYE, pz);
-  camera.rotation.set(pitch, yaw, 0);
-
-  /* 光：没有导出场景灯，用环境+两盏方向光模拟展陈照明（颜色/强度可在后续由配色同学调） */
-  scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x33404a, 1.35));
-  scene.add(new THREE.AmbientLight(0xffffff, 0.22));
-  const key = new THREE.DirectionalLight(0xfff1dc, 2.1);
-  key.position.set(30, 40, -70);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0xbfd9ff, 0.85);
-  fill.position.set(95, 32, -24);
-  scene.add(fill);
-
-  clock = new THREE.Clock();
-
-  /* 加载内嵌模型（base64 → ArrayBuffer → GLTFLoader.parse） */
-  function showErr(msg) {
-    if (errEl) { errEl.style.display = 'block'; errEl.textContent = msg; }
-    console.error(msg);
-  }
-  function b64ToBuffer(b64) {
-    const bin = atob(b64);
-    const len = bin.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes.buffer;
-  }
-  const b64 = window.__MUSEUM_GLB_B64 || '';
-  if (!b64) { showErr('未找到模型数据 museum_data.js'); }
-  else {
-    if (pctEl) pctEl.textContent = '解码中…';
-    if (barEl) barEl.style.width = '45%';
-    setTimeout(() => {
-      let buf;
-      try { buf = b64ToBuffer(b64); } catch (e) { showErr('模型解码失败：' + (e && e.message ? e.message : e)); return; }
-      if (pctEl) pctEl.textContent = '载入中…';
-      if (barEl) barEl.style.width = '80%';
-      const loader = new GLTFLoader();
-      loader.parse(buf, '', (gltf) => {
-        model = gltf.scene;
-        const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-        model.traverse((o) => {
-          if (!o.isMesh) return;
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          for (const m of mats) {
-            if (!m) continue;
-            if (m.transparent) { m.depthWrite = false; }
-            if (m.map) m.map.anisotropy = maxAniso;
-          }
-        });
-        scene.add(model);
-        if (pctEl) pctEl.textContent = '100%';
-        if (barEl) barEl.style.width = '100%';
-        loadingEl.classList.add('hide');
-        animate();
-      }, (e) => showErr('模型解析失败：' + (e && e.message ? e.message : e)));
-    }, 40);
-  }
-
-  window.addEventListener('resize', onResize);
-  onResize();
-  bindControls();
-}
-
-function onResize() {
-  const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-}
-
-function bindControls() {
-  /* 点击画布 → 锁定鼠标视角；按住拖动 → 也可转向（兼容不支持锁定/触屏） */
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    dragging = true; dragDist = 0; lastX = e.clientX; lastY = e.clientY;
-    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (document.pointerLockElement === canvas) return;
-    if (!dragging) return;
-    const dx = e.clientX - lastX, dy = e.clientY - lastY;
-    lastX = e.clientX; lastY = e.clientY;
-    dragDist += Math.abs(dx) + Math.abs(dy);
-    yaw -= dx * 0.0032; pitch -= dy * 0.0032; clampPitch();
-  });
-  const endDrag = (e) => {
-    if (dragging && dragDist < 5 && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
-      try { canvas.requestPointerLock(); } catch (_) {}
-    }
-    dragging = false;
+/* Cloud museum: coordinates match the source building plan, in metres.
+   Blender (x,y,z) maps to Three (x,z,-y). Each JS package holds one gzipped
+   GLB so that it can be loaded on demand even from a local file:// copy. */
+(() => {
+  'use strict';
+  const T = window.THREE, $ = id => document.getElementById(id);
+  const canvas = $('stage'), overlay = $('loading');
+  const {eye, floor, roomAt, canWalk, advance} = window.MuseumWalk;
+  // [label, eye x, eye y, look-at x, look-at y, look-at elevation]
+  const views = {
+    hall: ['大厅 · 中庭', 80, 34, 80, 48, 4.1],
+    tsy: ['唐宋元厅', 43.6, 28, 27.5, 28, 3.4],
+    ming: ['明代厅', 27.2, 50.6, 27.2, 62, 3.1],
+    qing: ['清代厅', 138, 29.2, 125, 34.5, 3.1],
+    republic: ['民国厅', 142, 56, 131.5, 62, 2.8],
+    modern: ['现代厅', 132.7, 71.6, 133, 80, 3.8],
+    centenary: ['建军百年特展厅', 74, 101, 80, 109, 3.1],
+    corridor: ['连接走廊', 80, 84, 80, 96, 3.4],
+    shared: ['建军百年 · 共创作品', 77.4, 116.8, 77.4, 121.86, 2.94],
   };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', () => { dragging = false; });
-
-  document.addEventListener('mousemove', (e) => {
-    if (document.pointerLockElement === canvas) {
-      yaw -= e.movementX * 0.0024; pitch -= e.movementY * 0.0024; clampPitch();
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('room');
+  const entry = requested === 'centenary' && params.get('spot') === 'shared' ? 'shared'
+    : requested !== 'shared' && Object.hasOwn(views, requested) ? requested : 'hall';
+  const startFov = 68;
+  const keys = new Set(), rooms = new Map(), jobs = new Map(), pending = new Map();
+  const doors = [
+    ['hall','tsy',54.4,27.2], ['tsy','ming',12.8,40], ['ming','hall',54.4,84],
+    ['hall','qing',105.6,27.2], ['qing','republic',147.2,51.2],
+    ['republic','modern',115.2,68.8], ['modern','hall',105.6,84],
+    ['hall','centenary',80,88], ['hall','centenary',94.4,88],
+  ];
+  let x=80, y=34, yaw=0, pitch=0, current='', nearby='', loading=false, drag, frame=0, last=0;
+  let renderer, sun, ambient, scene, camera, retryRoom=entry;
+  const loaded = id => rooms.has(id);
+  const updateMap = window.MuseumMap({jump, views, release() { clearInput(); unlock(); }});
+  function unlock() { if(document.pointerLockElement === canvas) document.exitPointerLock?.(); }
+  function clearInput() { keys.clear(); drag=null; }
+  function fail(room) {
+    retryRoom=room; loading=false; overlay.hidden=true;
+    $('err').hidden=false;
+    $('errorText').textContent=views[room][0]+'暂时未能载入。请确认展馆的 rooms 文件夹完整，或稍后重试。';
+  }
+  function init() {
+    renderer = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+    renderer.outputColorSpace=T.SRGBColorSpace;
+    renderer.toneMapping=T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.08;
+    scene=new T.Scene(); scene.background=new T.Color(0x142538);
+    scene.fog=new T.Fog(0x172737,38,100);
+    camera=new T.PerspectiveCamera(startFov,1,.06,190);camera.rotation.order='YXZ';
+    ambient=new T.HemisphereLight(0xfff9ed,0xbac6df,1.64);scene.add(ambient);
+    sun=new T.DirectionalLight(0xffebc9,1.4);sun.position.set(18,32,23);scene.add(sun);
+    const fill=new T.DirectionalLight(0xd6e6ff,.85);fill.position.set(-21,20,-17);scene.add(fill);
+    const glow=new T.PointLight(0xffedcb,9,9,1.75);camera.add(glow);scene.add(camera);
+    resize(); bind(); jump(entry);
+  }
+  function resize() {
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6,Math.sqrt(3400000/(innerWidth*innerHeight))));
+    renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();dirty();
+  }
+  // A package registers just once. Remove the script node and release its encoded payload.
+  window.PorcelainRoom=(id,b64)=>pending.get(id)?.(b64);
+  function fetchPackage(id) {
+    return new Promise((resolve,reject)=>{
+      const tag=document.createElement('script');
+      const clean=()=>{clearTimeout(timer);pending.delete(id);tag.remove()};
+      const error=()=>{clean();reject(Error('Missing gallery package: '+id))};
+      const timer=setTimeout(error,60000);
+      pending.set(id,bytes=>{clean();resolve(bytes)});
+      tag.src='rooms/'+id+'.js?v=museum1';tag.onerror=error;
+      tag.onload=()=>{if(pending.has(id))error()};document.head.append(tag);
+    });
+  }
+  async function decode(id) {
+    const b64=await fetchPackage(id);
+    let bytes;
+    if (Uint8Array.fromBase64) bytes=Uint8Array.fromBase64(b64);
+    else {
+      const text=atob(b64);bytes=new Uint8Array(text.length);
+      for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
     }
-  });
-
-  window.addEventListener('keydown', (e) => {
-    const k = e.key.toLowerCase();
-    keys[k] = true;
-    if (k === 'r') jump('hall');
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
-  });
-  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
-  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-
-  /* 机位按钮 */
-  document.querySelectorAll('[data-jump]').forEach((btn) => {
-    btn.addEventListener('click', () => jump(btn.dataset.jump));
-  });
-
-  /* 触屏方向键 */
-  document.querySelectorAll('[data-move]').forEach((btn) => {
-    const k = btn.dataset.move;
-    const on = (e) => { e.preventDefault(); keys[k] = true; };
-    const off = (e) => { e.preventDefault(); keys[k] = false; };
-    btn.addEventListener('pointerdown', on);
-    btn.addEventListener('pointerup', off);
-    btn.addEventListener('pointercancel', off);
-    btn.addEventListener('pointerleave', off);
-  });
-}
-
-function jump(name) {
-  if (name === 'full') {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-    else document.exitFullscreen && document.exitFullscreen();
-    return;
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const buffer=await new Response(stream).arrayBuffer();
+    const {scene:group}=await new window.GLTFLoader().parseAsync(buffer,'');
+    const aniso=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    // Align the finished surfaces to y=0 instead of raising the visitor at door seams.
+    group.position.y=-floor[id];
+    group.traverse(o=>{
+      if (!o.isMesh) return;
+      const m=o.material;
+      // The continuous subfloor also covers doorways. Bias it behind the room tiles.
+      if(id==='shell' && m.name==='MUSEUM_Mat_Floor'){
+        m.polygonOffset=true; m.polygonOffsetFactor=1; m.polygonOffsetUnits=2;
+      }
+      if(m.transparent){m.depthWrite=false;m.forceSinglePass=true}
+      if(m.map)m.map.anisotropy=aniso;
+    });
+    group.visible=false;group.name=id;scene.add(group);rooms.set(id,group);
+    updateVisibility();dirty();return group;
   }
-  const v = VIEWS[name] || VIEWS.hall;
-  px = v.x; pz = v.z; yaw = v.yaw; pitch = 0;
-  if (document.pointerLockElement) document.exitPointerLock && document.exitPointerLock();
-  if (camera) { camera.position.set(px, EYE, pz); camera.rotation.set(pitch, yaw, 0); }
-}
-
-function updateZone() {
-  if (!zoneEl) return;
-  let name;
-  if (px < 54) name = '唐宋元厅';
-  else name = '大厅 · 中庭';
-  if (zoneEl.textContent !== name) zoneEl.textContent = name;
-}
-
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-
-  /* 移动 */
-  let mf = 0, mr = 0;
-  if (keys['w'] || keys['arrowup']) mf += 1;
-  if (keys['s'] || keys['arrowdown']) mf -= 1;
-  if (keys['a'] || keys['arrowleft']) mr -= 1;
-  if (keys['d'] || keys['arrowright']) mr += 1;
-
-  if (mf || mr) {
-    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
-    const rx = Math.cos(yaw), rz = -Math.sin(yaw);
-    let vx = fx * mf + rx * mr, vz = fz * mf + rz * mr;
-    const len = Math.hypot(vx, vz) || 1;
-    vx /= len; vz /= len;
-    const run = (keys['shift'] || keys['shiftleft'] || keys['shiftright']) ? 2.0 : 1.0;
-    const sp = 3.6 * run * dt;
-    const nx = px + vx * sp, nz = pz + vz * sp;
-    let r = resolve(nx, nz) || resolve(nx, pz) || resolve(px, nz);
-    if (r) { px = r[0]; pz = r[1]; }
+  function load(id) {
+    if(rooms.has(id))return Promise.resolve(rooms.get(id));
+    if(!jobs.has(id))jobs.set(id,decode(id).finally(()=>jobs.delete(id)));
+    return jobs.get(id);
   }
-
-  /* 第一视角高度锁死 —— 每帧强制相机 y = EYE，不做任何上下浮动 */
-  camera.position.set(px, EYE, pz);
-  camera.rotation.set(pitch, yaw, 0);
-
-  if (model) renderer.render(scene, camera);
-  updateZone();
-}
-
-if (canvas) setup(); else console.error('missing #stage canvas');
+  function dispose(group) {
+    const maps=new Set();group.removeFromParent();
+    group.traverse(o=>{
+      if(!o.isMesh)return;
+      o.geometry.dispose();if(o.material.map)maps.add(o.material.map);o.material.dispose();
+    });
+    for(const map of maps){map.dispose();map.image?.close?.()}
+  }
+  function updateVisibility() {
+    for(const [id,group] of rooms)group.visible=id==='shell'||id===current||id===nearby;
+    // Keep the last room in memory for quick turnarounds, not the whole museum.
+    if(loading)return;
+    for(const [id,group] of rooms){
+      if(rooms.size<=3)break;
+      if(!group.visible){dispose(group);rooms.delete(id)}
+    }
+  }
+  function changeRoom(id) {
+    // Keep a room switch distinct from following a same-document #community link.
+    // On arrival preserve the workshop's original deep link until the visitor closes it.
+    if(current){
+      const url=new URL(location.href);
+      url.searchParams.delete('spot');
+      if(id==='hall' && y<80)url.searchParams.delete('room');
+      else url.searchParams.set('room',id==='hall'?'corridor':id);
+      if(url.hash.startsWith('#community'))url.hash='';
+      try{history.replaceState(history.state,'',url)}catch{} // file:// may forbid changing the query
+    }
+    current=id;document.body.dataset.room=id;
+    // Select the neighbouring room before evicting an old package, including at a doorway.
+    approachDoor();
+    for(const b of document.querySelectorAll('#rooms button')){
+      if (b.dataset.jump===id) b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');
+    }
+    const link=$('returnBook');link.href='../../index.html#'+(id==='centenary'?'centenary':'hall');
+    $('specialText').hidden=id!=='centenary';
+    const title=id==='centenary'?'建军一百周年 · 纪念展厅':views[id][0];document.title=title+'｜瓷光集·数字瓷意馆';
+    ambient.intensity=id==='modern'?1.32:1.74;sun.intensity=id==='centenary'?1.16:1.38;
+    const group=rooms.get(id);rooms.delete(id);rooms.set(id,group);
+    updateVisibility();
+    window.dispatchEvent(new CustomEvent('museum-room',{detail:{id}}));
+  }
+  async function jump(id) {
+    if(id==='full'){
+      try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}return;
+    }
+    if(loading||!Object.hasOwn(views,id))return;
+    const [label,tx,ty,lookX,lookY,lookZ]=views[id], room=roomAt(tx,ty);
+    if(!canWalk(tx,ty))return;
+    clearInput();unlock();$('err').hidden=true;
+    if(!rooms.has(room)||!rooms.has('shell')){
+      loading=true;$('loadRoom').textContent=label;overlay.hidden=false;
+      try {await Promise.all([load('shell'),load(room)])}
+      catch(e){console.warn('展厅加载失败',e);fail(id);return}
+      loading=false;
+    }
+    x=tx;y=ty;yaw=Math.atan2(x-lookX,lookY-y);pitch=Math.atan2(lookZ-floor[room]-eye,Math.hypot(x-lookX,y-lookY));
+    camera.fov=startFov;camera.updateProjectionMatrix();changeRoom(room);overlay.hidden=true;dirty();
+  }
+  function approachDoor() {
+    let next='',distance=12;
+    for(const [a,b,dx,dy] of doors){
+      if(current!==a&&current!==b)continue;
+      const d=Math.hypot(dx-x,dy-y);if(d<distance){distance=d;next=current===a?b:a}
+    }
+    if(next===nearby)return;
+    nearby=next;updateVisibility();
+    if(next&&!rooms.has(next))load(next).catch(()=>{
+      if(next===nearby&&!loading){
+        retryRoom=next;$('err').hidden=false;
+        $('errorText').textContent=views[next][0]+'加载失败。可以重试或沿原路返回。';
+      }
+    });
+  }
+  // The navy-and-gold board behind the central case is a real part of the GLB.
+  // Only its front face can be picked, from the free aisle in front of the board.
+  const sign=$('signHint'), hit=new T.Raycaster(), pointer=new T.Vector2(), anchor=new T.Vector3();
+  function nearBoard() {
+    return current==='centenary' && y<121.85 && y>112 && x>74 && x<81 && Math.hypot(x-77.4,y-121.86)<9.5;
+  }
+  function pickSign(event) {
+    if(!nearBoard())return false;
+    if(document.pointerLockElement===canvas)pointer.set(0,0);
+    else pointer.set(2*event.clientX/innerWidth-1,1-2*event.clientY/innerHeight);
+    hit.setFromCamera(pointer,camera);
+    const ray=hit.ray;
+    if(ray.direction.z>=0)return false;
+    const p=ray.at((-121.86-ray.origin.z)/ray.direction.z,anchor);
+    return p.x>=75.32 && p.x<=79.48 && p.y>=1.74-floor.centenary && p.y<=4.14-floor.centenary;
+  }
+  function positionSign() {
+    if(!nearBoard()){sign.hidden=true;return;}
+    const p=anchor.set(77.4,4.3-floor.centenary,-121.86).project(camera);
+    sign.hidden=p.z>1 || p.z<0 || Math.abs(p.x)>.75 || Math.abs(p.y)>.66;
+    if(!sign.hidden){sign.style.left=(1+p.x)*50+'%';sign.style.top=(1-p.y)*50+'%'}
+  }
+  function openWorks(){clearInput();unlock();$('communityOpen').click()}
+  function dirty(){ if(!frame)frame=requestAnimationFrame(draw); }
+  function draw(time) {
+    frame=0;const dt=Math.min(.055,Math.max(0,(time-last)/1000));last=time;
+    if(!current||loading||document.hidden)return;
+    if(keys.size&&!document.querySelector('dialog[open]')){
+      const f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));
+      const r=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+      if(f||r){
+        const dist=(keys.has('shift')?8:4.4)*dt/Math.hypot(f,r);
+        const dx=dist*(-Math.sin(yaw)*f+Math.cos(yaw)*r);
+        const dy=dist*(Math.cos(yaw)*f+Math.sin(yaw)*r);
+        ({x,y}=advance(x,y,dx,dy,loaded));
+        const id=roomAt(x,y);
+        if(id!==current)changeRoom(id);else approachDoor();
+        dirty();
+      }
+    }
+    camera.position.set(x,eye,-y);camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);
+    updateMap(x,y,yaw,current);positionSign();
+  }
+  function turn(dx,dy,s) {
+    yaw-=dx*s;pitch=T.MathUtils.clamp(pitch-dy*s,-1.38,1.38);dirty();
+  }
+  function bind() {
+    window.addEventListener('resize',resize);window.addEventListener('blur',clearInput);
+    document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)clearInput()});
+    document.addEventListener('visibilitychange',()=>{clearInput();dirty()});
+    document.addEventListener('focusin',e=>{if(e.target.closest('input,textarea,dialog')){clearInput();unlock()}});
+    sign.onclick=openWorks;
+    canvas.onpointerdown=e=>{
+      if(e.button!==0||!e.isPrimary)return;
+      if(!document.pointerLockElement)canvas.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};
+    };
+    canvas.onpointermove=e=>{
+      if(document.pointerLockElement===canvas||drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.hypot(dx,dy);
+      turn(dx,dy,e.pointerType==='touch'?.005:.0035);
+    };
+    canvas.onpointerup=e=>{
+      if(drag?.id!==e.pointerId)return;
+      if(drag.moved<4&&pickSign(e)){openWorks();return;}
+      if(drag.moved<4&&e.pointerType==='mouse'&&!document.pointerLockElement){
+        try{canvas.requestPointerLock?.()?.catch(()=>{})}catch{}
+      }
+      drag=null;
+    };
+    canvas.onpointercancel=()=>drag=null;
+    document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas)turn(e.movementX,e.movementY,.0024)});
+    canvas.addEventListener('wheel',e=>{e.preventDefault();camera.fov=T.MathUtils.clamp(camera.fov+Math.sign(e.deltaY)*4,31,80);camera.updateProjectionMatrix();dirty()},{passive:false});
+    window.addEventListener('keydown',e=>{
+      if(e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable=true],dialog,#xq-panel')||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return;
+      const k=e.key.toLowerCase();if(k==='r')jump('hall');
+      if(!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k))return;
+      if(k!=='shift')e.preventDefault();keys.add(k);dirty();
+    });
+    window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+    for(const b of document.querySelectorAll('[data-jump]'))b.onclick=()=>jump(b.dataset.jump);
+    for(const b of document.querySelectorAll('[data-move]')){
+      const k=b.dataset.move;
+      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k);dirty()};
+      b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>keys.delete(k);
+    }
+    $('retryRoom').onclick=()=>{
+      if(current && retryRoom===nearby){$('err').hidden=true;nearby='';approachDoor()}
+      else jump(retryRoom);
+    };
+    $('closeError').onclick=()=>$('err').hidden=true;
+    if(!document.fullscreenEnabled)$('fullscreen').hidden=true;
+  }
+  try{init()}catch(e){
+    overlay.hidden=true;$('err').hidden=false;$('retryRoom').hidden=true;
+    $('errorText').textContent='此浏览器暂时无法启动三维展馆，请使用支持 WebGL 的浏览器并开启硬件加速。';
+    console.warn(e);
+  }
+})();
